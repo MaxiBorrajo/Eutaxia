@@ -29,6 +29,21 @@ function patchAnthropicCaching(model: AnyModel): void {
   };
 }
 
+/**
+ * Anthropic signs thinking blocks against the exact conversation prefix, so
+ * rewriting earlier messages (compaction, summary) makes the API reject the
+ * request with "Invalid `signature` in `thinking` block".
+ */
+function hasSignedThinking(messages: BaseMessage[]): boolean {
+  return messages.some((m) =>
+    Array.isArray(m.content) &&
+    m.content.some((b) => {
+      const type = (b as { type?: unknown } | null)?.type;
+      return type === "thinking" || type === "redacted_thinking";
+    })
+  );
+}
+
 const isCacheControlRejection = (error: unknown) =>
   /cache_control/i.test(error instanceof Error ? error.message : String(error));
 
@@ -114,6 +129,7 @@ export function applyTokenSavings<T extends BaseChatModel>(
 
   if (transforms || cachingPatched) {
     const prepare = async (messages: BaseMessage[]): Promise<BaseMessage[]> => {
+      if (hasSignedThinking(messages)) return messages;
       let out = messages;
       if (cfg.deterministicCompaction) {
         try {

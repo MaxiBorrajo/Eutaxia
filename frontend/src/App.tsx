@@ -1,4 +1,5 @@
 import { ThemeProvider } from "next-themes";
+import { AccentPicker } from "./components/AccentPicker";
 import { useRef, useState } from "react";
 import { FilePlus, Upload } from "lucide-react";
 import { ImportFlowDialog } from "@/features/executions/components/ImportFlowDialog";
@@ -267,6 +268,8 @@ function App() {
         </ModelsProvider>
 
         <ErrorDetailsDialog />
+
+        {import.meta.env.DEV && <AccentPicker />}
 
         <ToastPortal>
           <ToastViewport>

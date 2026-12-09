@@ -143,14 +143,14 @@ export function ExecutionResultSidebar({
     >
       <div
         onMouseDown={startResizing}
-        className="absolute left-0 inset-y-0 w-1.5 -translate-x-1/2 cursor-ew-resize hover:bg-emerald-500/50 transition-colors z-50 group"
+        className="absolute left-0 inset-y-0 w-1.5 -translate-x-1/2 cursor-ew-resize hover:bg-ring/50 transition-colors z-50 group"
       >
         <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-1 h-8 rounded-full bg-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
       <div className="p-4 border-b border-border/80 bg-card/80 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+          <div className="size-7 rounded-lg bg-success-muted border border-success/20 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="size-4 text-success" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -178,7 +178,7 @@ export function ExecutionResultSidebar({
             className="size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80"
           >
             {copied ? (
-              <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Check className="size-3.5 text-success" />
             ) : (
               <Copy className="size-3.5" />
             )}

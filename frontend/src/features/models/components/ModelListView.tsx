@@ -42,7 +42,7 @@ function SupportBadge({ support }: { support?: ToolSupport }) {
     return <Badge variant="destructive">No tool support</Badge>;
   }
   if (support?.status === "unknown") {
-    return <Badge variant="outline">Tools unverified</Badge>;
+    return <Badge variant="warning">Tools unverified</Badge>;
   }
   return null;
 }
@@ -136,7 +136,7 @@ export function ModelListView({
                       <div className="flex-1 min-w-0">
                         <p className="font-mono text-sm font-semibold flex items-center flex-wrap gap-2 mb-2">
                           {model.name}
-                          {isActive && <Badge variant="default">Active</Badge>}
+                          {isActive && <Badge variant="brand">Active</Badge>}
                           <SupportBadge support={support} />
                         </p>
                         <p className="text-xs text-muted-foreground">

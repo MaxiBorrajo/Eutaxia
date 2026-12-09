@@ -4,6 +4,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   EllipsisVertical,
+  type LucideIcon,
 } from "lucide-react";
 import { Button } from "./ui/button.tsx";
 import { ScrollArea } from "./ui/scroll-area.tsx";
@@ -63,6 +64,7 @@ export interface AppSidebarProps {
   deleteItem?: (itemId: string) => Promise<void>;
   unreadItemIds: Set<string>;
   sidebarTitle: string;
+  itemIcon: LucideIcon;
   entityName: string;
   loadingMessage?: string;
   newTitle?: string;
@@ -86,6 +88,7 @@ export function AppSidebar({
   loadingMessage,
   emptyTitle,
   itemMenuOptions,
+  itemIcon: ItemIcon,
 }: AppSidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -124,7 +127,7 @@ export function AppSidebar({
 
   if (isCollapsed) {
     return (
-      <div className="flex h-screen w-12 shrink-0 flex-col items-center gap-2 border-r border-border bg-card py-3">
+      <div className="flex h-screen w-12 shrink-0 flex-col items-center gap-2 border-r border-sidebar-border bg-sidebar text-sidebar-foreground py-3">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -140,7 +143,7 @@ export function AppSidebar({
   }
 
   return (
-    <div className="flex h-screen w-64 shrink-0 flex-col border-r border-border bg-card p-3">
+    <div className="flex h-screen w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground p-3">
       <div className="flex items-center justify-between px-2">
         <span className="text-sm font-medium text-foreground">
           {sidebarTitle}
@@ -184,13 +187,16 @@ export function AppSidebar({
             return (
               <div
                 key={item.id}
-                className={`p-2 group flex items-center gap-2 rounded-lg text-sm cursor-pointer transition-colors ${
+                className={`relative overflow-hidden p-2 group flex items-center gap-2 rounded-lg text-sm cursor-pointer transition-colors ${
                   item.id === activeId
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                    ? "bg-brand-muted text-foreground before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-brand"
+                    : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
                 }`}
                 onClick={() => selectItem(item.id)}
               >
+                <ItemIcon
+                  className={`size-3.5 shrink-0 ${item.id === activeId ? "text-brand" : ""}`}
+                />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
                     {unreadItemIds.has(item.id) && item.id !== activeId && (

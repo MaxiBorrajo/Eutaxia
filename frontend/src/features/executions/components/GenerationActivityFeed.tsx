@@ -78,7 +78,7 @@ export function GenerationActivityFeed({
                     entry.kind === "error"
                       ? "text-destructive"
                       : entry.kind === "waiting"
-                        ? "text-primary"
+                        ? "text-brand"
                         : entry.kind === "answered"
                           ? "text-foreground"
                           : "text-muted-foreground"

@@ -64,8 +64,8 @@ export function RunControlsBar({
           className={cn(
             "group flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium transition-all select-none",
             busy
-              ? "bg-primary/10 text-primary cursor-wait"
-              : "text-foreground hover:bg-muted/90 hover:text-foreground active:bg-muted",
+              ? "bg-muted text-foreground cursor-wait"
+              : "bg-brand text-brand-foreground hover:bg-brand/85",
             (isThinking || busy) && !busy && "opacity-50 cursor-not-allowed"
           )}
           title={
@@ -81,7 +81,7 @@ export function RunControlsBar({
             </>
           ) : (
             <>
-              <Play className="size-3.5 fill-emerald-600 dark:fill-emerald-400 text-emerald-600 dark:text-emerald-400 transition-transform group-hover:scale-110" />
+              <Play className="size-3.5 fill-current transition-transform group-hover:scale-110" />
               <span className="font-medium">Run Execution</span>
             </>
           )}
@@ -115,10 +115,10 @@ export function RunControlsBar({
           <button
             type="button"
             onClick={onShowResult}
-            className="group flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 active:bg-emerald-500/20 transition-all"
+            className="group flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-foreground hover:bg-accent active:bg-accent transition-all"
             title="View Execution Result & State"
           >
-            <CircleCheckBig className="size-3.5 text-emerald-600 dark:text-emerald-400 transition-transform group-hover:scale-110" />
+            <CircleCheckBig className="size-3.5 text-foreground transition-transform group-hover:scale-110" />
             <span className="hidden @2xl:inline">Result</span>
           </button>
         )}
@@ -151,7 +151,7 @@ export function RunControlsBar({
             {missedCount > 0 && (
               <span
                 aria-label="Missed scheduled runs"
-                className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-amber-500"
+                className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-warning"
               />
             )}
           </button>
@@ -212,8 +212,8 @@ export function RunControlsBar({
           >
             {isCopied ? (
               <>
-                <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span className="hidden @2xl:inline text-emerald-600 dark:text-emerald-400 font-medium">Copied!</span>
+                <Check className="size-3.5 text-foreground" />
+                <span className="hidden @2xl:inline text-foreground font-medium">Copied!</span>
               </>
             ) : (
               <>

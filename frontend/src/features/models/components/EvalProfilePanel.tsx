@@ -34,10 +34,10 @@ const LEVEL_LABEL: Record<ProfileLevel, string> = {
   poor: "Poor",
 };
 
-const LEVEL_VARIANT: Record<ProfileLevel, "default" | "secondary" | "outline" | "destructive"> = {
-  "very-good": "default",
-  good: "secondary",
-  fair: "outline",
+const LEVEL_VARIANT: Record<ProfileLevel, "success" | "warning" | "destructive"> = {
+  "very-good": "success",
+  good: "success",
+  fair: "warning",
   poor: "destructive",
 };
 
@@ -254,13 +254,13 @@ function MetricRow({
         </p>
       )}
       {metric.lowConfidence && (
-        <p className="text-xs text-amber-600 dark:text-amber-500" data-testid="eval-metric-low-confidence">
+        <p className="text-xs text-warning" data-testid="eval-metric-low-confidence">
           Low confidence — too few cases to tell this model apart from others.
         </p>
       )}
       {status?.stale && (
         <p
-          className="flex items-start gap-1 text-xs text-amber-600 dark:text-amber-500"
+          className="flex items-start gap-1 text-xs text-warning"
           data-testid="eval-metric-stale"
         >
           <AlertTriangle size={12} className="mt-0.5 shrink-0" />
@@ -478,7 +478,7 @@ function EvaluateForm({
       )}
 
       {needsConfirmation && (
-        <label className="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-500">
+        <label className="flex items-start gap-2 text-xs text-warning">
           <input
             type="checkbox"
             className="mt-0.5 size-3.5 accent-primary"

@@ -78,7 +78,7 @@ function RunLog({ runs }: { runs: ScheduleRun[] }) {
                 run.status === "failed"
                   ? "text-destructive"
                   : run.status === "missed"
-                    ? "text-amber-600 dark:text-amber-400"
+                    ? "text-warning"
                     : ""
               }
               title={run.error ?? undefined}
@@ -196,10 +196,10 @@ export function SchedulesModal({
           {editing === null && missed.length > 0 && (
             <div
               role="alert"
-              className="flex flex-col gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-xs"
+              className="flex flex-col gap-2 rounded-md border border-warning/40 bg-warning-muted p-3 text-xs"
             >
               <div className="flex items-start gap-2">
-                <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
+                <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0 text-warning" />
                 <p>
                   Eutaxia was not running for{" "}
                   {missed.reduce((n, r) => n + r.missedCount, 0)} scheduled
@@ -325,7 +325,7 @@ export function SchedulesModal({
           {editing === null && background && (
             <section className="flex flex-col gap-2 border-t border-border pt-3">
               {needsBackground && (
-                <p className="text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-warning">
                   Schedules only run while Eutaxia is open. Turn both on so it
                   starts with your computer and keeps running when closed.
                 </p>

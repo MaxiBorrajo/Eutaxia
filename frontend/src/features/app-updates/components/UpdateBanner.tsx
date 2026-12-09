@@ -58,7 +58,7 @@ export function UpdateBanner() {
             href={status.downloadUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-primary hover:underline"
+            className="font-medium underline"
           >
             Download
           </a>
@@ -68,7 +68,7 @@ export function UpdateBanner() {
             className="flex items-center gap-1 text-muted-foreground hover:text-foreground"
             title="Copy the download link"
           >
-            {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+            {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
           </button>
         </>
       )}

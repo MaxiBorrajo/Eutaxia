@@ -20,8 +20,8 @@ function RecordingControls({ voice, startedAt }: { voice: VoiceInput; startedAt:
   }, []);
 
   return (
-    <div className="flex items-center gap-1 rounded-md border border-destructive/40 px-1.5">
-      <span className="size-2 animate-pulse rounded-full bg-destructive" />
+    <div className="flex items-center gap-1 rounded-md border border-brand/40 px-1.5">
+      <span className="size-2 animate-pulse rounded-full bg-brand" />
       <span className="w-9 text-xs tabular-nums text-foreground" aria-live="polite">
         {formatElapsed(now - startedAt)}
       </span>

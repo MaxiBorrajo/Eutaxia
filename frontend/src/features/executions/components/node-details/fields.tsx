@@ -105,7 +105,7 @@ export function KeyValueEditor({
       <button
         type="button"
         onClick={() => onChange({ ...value, [`key_${entries.length + 1}`]: "" })}
-        className="flex w-fit items-center gap-1 text-[11px] text-primary hover:underline"
+        className="flex w-fit items-center gap-1 text-[11px] link"
       >
         <Plus className="size-3" /> Add
       </button>

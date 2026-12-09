@@ -3,6 +3,7 @@ import { Handle } from "@xyflow/react";
 import { handlePositions } from "./layoutDirection";
 import type { LayoutDirection } from "./layoutDirection";
 import {
+  AlertCircle,
   Bot,
   Brain,
   Globe,
@@ -37,19 +38,19 @@ export interface StandardNodeData {
 function getToolIcon(toolName: string) {
   const lower = toolName.toLowerCase();
   if (lower.includes("search") && lower.includes("web")) {
-    return <Globe className="size-3.5 text-cyan-400 shrink-0" />;
+    return <Globe className="size-3.5 text-chart-1 shrink-0" />;
   }
   if (lower.includes("read") && lower.includes("web")) {
-    return <FileText className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />;
+    return <FileText className="size-3.5 text-chart-2 shrink-0" />;
   }
   if (lower.includes("file") || lower.includes("folder")) {
-    return <FileCode className="size-3.5 text-amber-400 shrink-0" />;
+    return <FileCode className="size-3.5 text-chart-3 shrink-0" />;
   }
   if (lower.includes("shell") || lower.includes("bash") || lower.includes("terminal")) {
-    return <Terminal className="size-3.5 text-purple-400 shrink-0" />;
+    return <Terminal className="size-3.5 text-chart-4 shrink-0" />;
   }
   if (lower.includes("time") || lower.includes("date") || lower.includes("clock")) {
-    return <Clock className="size-3.5 text-orange-400 shrink-0" />;
+    return <Clock className="size-3.5 text-chart-3 shrink-0" />;
   }
   return <Wrench className="size-3.5 text-muted-foreground shrink-0" />;
 }
@@ -74,51 +75,51 @@ export function StandardNode({
   const showTools = isExpanded || isExecuting || isSelected;
 
   let borderColor = "border-border";
-  let boxShadow = "0 8px 24px -4px rgba(0,0,0,0.5)";
+  let boxShadow = "0 8px 24px -4px var(--shadow-color)";
 
   if (isUpdating) {
-    borderColor = "border-amber-500";
-    boxShadow = "0 0 24px rgba(245, 158, 11, 0.4)";
+    borderColor = "border-warning";
+    boxShadow = "0 0 24px color-mix(in srgb, var(--warning) 40%, transparent)";
   } else if (isExecuting) {
-    borderColor = "border-emerald-500";
-    boxShadow = "0 0 28px rgba(16, 185, 129, 0.55)";
+    borderColor = "border-brand";
+    boxShadow = "0 0 28px color-mix(in srgb, var(--brand) 55%, transparent)";
   } else if (data.hasError) {
     borderColor = "border-destructive";
     boxShadow = "0 0 20px color-mix(in srgb, var(--destructive) 45%, transparent)";
   } else if (isSelected) {
-    borderColor = "border-primary";
-    boxShadow = "0 0 16px color-mix(in srgb, var(--primary) 40%, transparent)";
+    borderColor = "border-brand";
+    boxShadow = "0 0 16px color-mix(in srgb, var(--brand) 40%, transparent)";
   }
 
   const getHeaderTheme = () => {
     switch (data.type) {
       case "start":
         return {
-          bg: "bg-emerald-500/10 border-b border-emerald-500/20 text-emerald-600 dark:text-emerald-400",
+          bg: "bg-chart-2/10 border-b border-chart-2/20 text-chart-2",
           icon: <PlayCircle className="size-3.5" />,
           label: "START NODE",
         };
       case "end":
         return {
-          bg: "bg-rose-500/10 border-b border-rose-500/20 text-rose-400",
+          bg: "bg-chart-5/10 border-b border-chart-5/20 text-chart-5",
           icon: <Flag className="size-3.5" />,
           label: "END NODE",
         };
       case "plugin":
         return {
-          bg: "bg-blue-500/10 border-b border-blue-500/20 text-blue-400",
+          bg: "bg-chart-1/10 border-b border-chart-1/20 text-chart-1",
           icon: <Puzzle className="size-3.5" />,
           label: `PLUGIN: ${String(data.config?.pluginId || "TOOL").toUpperCase()}`,
         };
       case "llm":
         return hasTools
           ? {
-              bg: "bg-amber-500/15 border-b border-amber-500/25 text-amber-300",
+              bg: "bg-chart-3/15 border-b border-chart-3/25 text-chart-3",
               icon: <Bot className="size-3.5" />,
               label: "AUTONOMOUS AGENT",
             }
           : {
-              bg: "bg-purple-500/10 border-b border-purple-500/20 text-purple-400",
+              bg: "bg-chart-4/10 border-b border-chart-4/20 text-chart-4",
               icon: <Brain className="size-3.5" />,
               label: "LLM REASONER",
             };
@@ -153,14 +154,19 @@ export function StandardNode({
           <span>{headerTheme.label}</span>
         </div>
         {isExecuting ? (
-          <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-            <span className="size-1.5 rounded-full bg-emerald-400 animate-ping" />
+          <div className="flex items-center gap-1 text-brand">
+            <span className="size-1.5 rounded-full bg-brand animate-ping" />
             <span className="text-[9px] font-bold">RUNNING</span>
           </div>
         ) : isUpdating ? (
-          <div className="flex items-center gap-1 text-amber-400">
-            <span className="size-1.5 rounded-full bg-amber-400 animate-ping" />
+          <div className="flex items-center gap-1 text-warning">
+            <span className="size-1.5 rounded-full bg-warning animate-ping" />
             <span className="text-[9px] font-bold">EDITING</span>
+          </div>
+        ) : data.hasError ? (
+          <div className="flex items-center gap-1 text-destructive">
+            <AlertCircle className="size-3" />
+            <span className="text-[9px] font-bold">ERROR</span>
           </div>
         ) : data.config?.model ? (
           <span className="text-[9px] text-foreground opacity-90 truncate max-w-22.5">
@@ -234,7 +240,7 @@ export function StandardNode({
                       key={plugin}
                       className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs font-mono transition-all duration-200 ${
                         isToolActive
-                          ? "bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.4)] ring-1 ring-emerald-500/40"
+                          ? "bg-brand-muted border-brand text-brand shadow-[0_0_12px_color-mix(in_srgb,var(--brand)_40%,transparent)] ring-1 ring-brand/40"
                           : "bg-muted/60 border-border/80 text-muted-foreground hover:border-muted-foreground/40 hover:bg-muted/90"
                       }`}
                     >
@@ -246,8 +252,8 @@ export function StandardNode({
                       </div>
 
                       {isToolActive && (
-                        <div className="flex items-center gap-1 shrink-0 bg-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
-                          <span className="size-1.5 rounded-full bg-emerald-400 animate-ping" />
+                        <div className="flex items-center gap-1 shrink-0 bg-brand-muted px-1.5 py-0.5 rounded text-[9px] font-bold text-brand">
+                          <span className="size-1.5 rounded-full bg-brand animate-ping" />
                           RUNNING
                         </div>
                       )}

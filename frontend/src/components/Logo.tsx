@@ -30,7 +30,7 @@ function LogoMark({ size, animated, className, ...props }: LogoMarkProps) {
           <rect key={`${x}-${y}`} x={x} y={y} width={8} height={8} fill="currentColor" />
         ))}
         {ACCENT_BLOCKS.map(([x, y]) => (
-          <rect key={`${x}-${y}`} x={x} y={y} width={8} height={8} className="logo-accent fill-primary" />
+          <rect key={`${x}-${y}`} x={x} y={y} width={8} height={8} className="fill-brand [.bg-brand_&]:fill-current" />
         ))}
       </g>
     </svg>
@@ -38,8 +38,16 @@ function LogoMark({ size, animated, className, ...props }: LogoMarkProps) {
 }
 
 /** Loading indicator: the animated mark, sized like an icon. */
-export function LogoLoader({ size = 16, ...props }: LogoMarkProps) {
-  return <LogoMark size={size} animated {...props} />;
+export function LogoLoader({ size = 16, className, ...props }: LogoMarkProps) {
+  // Inside a button it takes the button's text colour.
+  return (
+    <LogoMark
+      size={size}
+      animated
+      className={cn("text-brand [button_&]:text-current", className)}
+      {...props}
+    />
+  );
 }
 
 interface LogoProps {

@@ -1,7 +1,6 @@
 import { ThemeProvider } from "next-themes";
-import { AccentPicker } from "./components/AccentPicker";
 import { useRef, useState } from "react";
-import { FilePlus, Upload } from "lucide-react";
+import { FilePlus, MessageSquare, Upload, Workflow } from "lucide-react";
 import { ImportFlowDialog } from "@/features/executions/components/ImportFlowDialog";
 import { ErrorDetailsDialog } from "@/components/ErrorDetailsDialog";
 import {
@@ -97,6 +96,7 @@ function AppContent() {
     {
       entityName: "Chat",
       sidebarTitle: "Chats",
+      itemIcon: MessageSquare,
       loadingMessage: "Loading chats...",
       newTitle: "New chat",
       emptyTitle: "No chats yet",
@@ -123,6 +123,7 @@ function AppContent() {
     {
       entityName: "Execution",
       sidebarTitle: "Executions",
+      itemIcon: Workflow,
       loadingMessage: "Loading executions...",
       newTitle: "New execution",
       emptyTitle: "No executions yet",
@@ -268,8 +269,6 @@ function App() {
         </ModelsProvider>
 
         <ErrorDetailsDialog />
-
-        {import.meta.env.DEV && <AccentPicker />}
 
         <ToastPortal>
           <ToastViewport>

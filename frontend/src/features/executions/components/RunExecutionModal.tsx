@@ -122,7 +122,7 @@ export function RunExecutionModal({
                 </div>
               ))}
           {graph?.stateSchema && !graph.stateSchema["input"] && (
-            <p className="text-sm text-yellow-600">
+            <p className="text-sm text-warning">
               Warning: The graph does not have a standard 'input' property
               defined in its state schema.
             </p>

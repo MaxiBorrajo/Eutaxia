@@ -162,7 +162,7 @@ function TurnView({
         {turn.status === "done" && (
           <div className="flex flex-col gap-2">
             <p className="flex items-start gap-1.5">
-              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
               <span>{turn.summary ?? "Plugin draft ready"}</span>
             </p>
             {hasChanges(turn) && (
@@ -259,7 +259,7 @@ function StepView({ step }: { step: ThreadStep }) {
         {tool.status === "running" ? (
           <LogoLoader className="size-3.5 shrink-0" />
         ) : tool.status === "ok" ? (
-          <Icon className="size-3.5 shrink-0" />
+          <Icon className="size-3.5 shrink-0 text-success" />
         ) : (
           <XCircle className="size-3.5 shrink-0 text-destructive" />
         )}

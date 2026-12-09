@@ -18,7 +18,7 @@ export function FilterChip({ active, onClick, children, testId }: FilterChipProp
       className={cn(
         "inline-flex h-7 items-center rounded-full border px-3 text-xs font-medium transition-colors",
         active
-          ? "border-primary bg-primary/15 text-primary"
+          ? "border-brand bg-brand-muted text-foreground"
           : "border-border text-muted-foreground hover:bg-muted",
       )}
     >

@@ -107,7 +107,7 @@ function SvgPreview({ svg }: { svg: string }) {
     return <p className="p-2 text-xs text-muted-foreground">This drawing could not be displayed; see the code.</p>;
   }
   return (
-    <div className="flex justify-center bg-white p-3">
+    <div className="flex justify-center bg-paper p-3">
       <img
         src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
         alt="SVG drawing"

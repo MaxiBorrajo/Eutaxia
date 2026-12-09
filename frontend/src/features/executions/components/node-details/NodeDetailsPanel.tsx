@@ -137,7 +137,7 @@ function NodeBody({
           {node.type === "llm" && onSelectAllLlm && (
             <>
               {" "}
-              <button type="button" className="text-primary hover:underline" onClick={onSelectAllLlm}>
+              <button type="button" className="link" onClick={onSelectAllLlm}>
                 Select all {llmCount} LLM nodes
               </button>
             </>

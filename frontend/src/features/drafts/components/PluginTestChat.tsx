@@ -290,7 +290,7 @@ function ToolRunView({ run }: { run: TestToolRun }) {
         {run.status === "running" ? (
           <LogoLoader className="size-3.5 shrink-0" />
         ) : run.status === "ok" ? (
-          <Wrench className="size-3.5 shrink-0" />
+          <Wrench className="size-3.5 shrink-0 text-success" />
         ) : (
           <XCircle className="size-3.5 shrink-0 text-destructive" />
         )}

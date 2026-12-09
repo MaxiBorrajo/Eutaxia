@@ -132,7 +132,7 @@ export function ImportFlowDialog({
           ))}
 
           {preview && preview.missingPlugins.length > 0 && (
-            <p className="text-amber-600">
+            <p className="text-warning">
               Missing plugins: {preview.missingPlugins.join(", ")}.
               {preview.unbundledMissingPlugins.length > 0 &&
                 ` Not included in the file: ${preview.unbundledMissingPlugins.join(", ")}.`}{" "}
@@ -202,7 +202,7 @@ export function ImportFlowDialog({
           )}
 
           {preview && preview.secretWarnings.length > 0 && (
-            <p className="text-amber-600">
+            <p className="text-warning">
               {preview.secretWarnings.length} field(s) look like they contain a
               secret. Review the execution after importing.
             </p>

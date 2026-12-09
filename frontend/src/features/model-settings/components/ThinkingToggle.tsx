@@ -65,12 +65,12 @@ export function ThinkingToggle() {
       }
       className={`flex items-center gap-2 rounded-md px-2 py-0.5 outline-none focus-visible:ring-1 focus-visible:ring-ring ${
         enabled
-          ? "bg-primary/10 text-primary/70 ring-1 ring-primary/20 hover:bg-primary/20"
+          ? "bg-primary/10 text-foreground ring-1 ring-primary/20 hover:bg-primary/20"
           : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
       }`}
     >
       {enabled ? (
-        <Brain className="size-4 text-primary/50" />
+        <Brain className="size-4 text-foreground" />
       ) : (
         <Bot className="size-4 text-muted-foreground" />
       )}
@@ -78,7 +78,7 @@ export function ThinkingToggle() {
         {enabled ? "Reason" : "Direct"}
       </span>
       {reasonsAnyway && (
-        <span className="size-1.5 rounded-full bg-amber-500" aria-label="This model reasons anyway" />
+        <span className="size-1.5 rounded-full bg-warning" aria-label="This model reasons anyway" />
       )}
     </button>
   );

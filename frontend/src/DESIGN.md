@@ -22,36 +22,44 @@ Nunca escribas una escala cruda de Tailwind. Ni `bg-zinc-900`, ni `text-amber-40
 
 Todo color sale de un token semántico:
 
-| Uso | Token |
-|---|---|
-| Fondo de la app | `bg-background` |
-| Fondo de tarjeta / panel elevado | `bg-card` |
-| Texto principal | `text-foreground` |
-| Texto secundario, labels, timestamps | `text-muted-foreground` |
-| Bordes y divisores | `border-border` |
-| Fondo de input | `bg-input` |
-| Anillo de foco | `ring-ring` |
-| Acento del agente | `text-primary` / `bg-primary` |
-| Error | `text-destructive` / `bg-destructive` (carmesí, para no confundirlo con el rojo del agente) |
+La base es neutra: el color aparece solo si informa algo.
+
+| Color | Token | Uso |
+|---|---|---|
+| neutro | `background`, `card`, `foreground`, `muted-foreground`, `primary` | Botones secundarios, filtros, etiquetas de capacidad, tamaños |
+| marca | `brand`, `brand-muted` | Botón de acción principal, logo, ítem o tab activa, filtro seleccionado, links, ejecución en curso |
+| éxito | `success`, `success-muted` | Compatible con el hardware, ejecución correcta, evaluación aprobada |
+| advertencia | `warning`, `warning-muted` | Entra justo, requiere atención |
+| error | `destructive`, `destructive-muted` | No entra, falló, acciones destructivas |
+
+Además:
+
+- Badges de estado: fondo `*-muted` y texto del color pleno (`<Badge variant="success">`).
+- Filtro seleccionado: `bg-brand-muted border-brand text-foreground` (`FilterChip`).
+- Botón deshabilitado: contorno y texto `muted-foreground`, sin relleno (`ui/button`). La excepción es Send del chat, que deshabilitado queda rojo atenuado.
+- Cards e inputs llevan borde (`border-border`, `border-input`).
+- Tipos de nodo, archivo y resultado usan `chart-1` a `chart-5`; los documentos renderizados, `bg-paper`.
 
 Si necesitás un color que ningún token cubre, el problema es el diseño, no el token. Traelo a discusión en vez de hardcodear un hex.
 
-### El rojo es del agente
+### La marca es roja, la interfaz es neutra
 
-`primary` es `#FF453A`. No es "el color lindo de la marca para resaltar cosas". Representa la presencia de la IA. Se usa únicamente en:
+`--brand` se usa en:
 
-- Mensajes de Eutaxia (avatar, indicador)
-- Plugin ejecutándose o seleccionado
-- Estado activo de un nodo
-- Los bloques rojos del logo
+- El logo y los detalles de identidad.
+- Ítem activo del sidebar: barra de 2px e icono, sobre `bg-brand-muted` (`AppSidebar`).
+- Tab activa: subrayado (`tab-underline`).
+- Spinners (`LogoLoader`), barras de progreso (`ui/progress`) y flujos o agentes en ejecución.
+- Nodo seleccionado y conexiones activas del constructor de flujos.
+- Links (`<a href>` ya lo toma; para controles con aspecto de link, `link`), switches encendidos y selección de texto.
 
-Un botón de "Cancelar", un link de ayuda o un badge de versión **no llevan rojo**. Si dudás, no lo lleva.
+No se usa en botones secundarios, focus de inputs, gráficos ni estados de error. El botón de acción principal es rojo sólido (`bg-brand text-brand-foreground`, variante `default`); los secundarios son neutros y los destructivos, rojo suave. Como `primary` casi no se distingue del texto, un link necesita subrayado.
 
-Consecuencia directa: **no hay warnings amarillos.** Un estado de advertencia se comunica con borde e icono, no con color. El único estado que usa color propio es el error, con `destructive`. Si aparece un toast amarillo en algún lado, se pisa con la identidad del agente y hay que sacarlo.
+Los errores y las acciones destructivas siempre llevan icono o texto, porque el rojo se parece al de marca.
 
-### Base cálida
+### Base neutra
 
-Los neutros están tintados hacia el cálido (cera, propóleo), no hacia el azul. Es la diferencia entre esto y cualquier dashboard genérico. No mezcles grises fríos de Tailwind con los tokens; se nota inmediatamente.
+Los neutros son grises apenas fríos. No mezcles escalas de Tailwind con los tokens.
 
 ---
 
@@ -132,11 +140,11 @@ Un fénix en bloques sobre una grilla de 8×8: ocho bloques neutros y dos pares 
 Reglas de uso:
 
 - Se usa desde `@/components/Logo`. No copies el SVG a otro archivo.
-- Los bloques neutros heredan `currentColor`; los rojos son siempre `fill-primary` (sobre un botón `bg-primary` heredan el color del texto para no desaparecer).
+- Los bloques neutros heredan `currentColor`; los rojos son siempre `fill-brand`.
 - Animado, alterna entre el logo y su espejo cada 1,2 s. Con `prefers-reduced-motion` queda quieto.
-- La animación se usa en el chat nuevo (`<Logo animated />`) y como indicador de carga (`LogoLoader`). No uses spinners de `lucide-react`.
+- La animación se usa solo como indicador de carga (`LogoLoader`); el logo del chat nuevo queda quieto. No uses spinners de `lucide-react`.
 
-El favicon y los íconos de la app en `public/` son el mismo dibujo con los colores hardcodeados (`#EDEDED` y `#FF453A`) sobre `#141414`, porque ahí no hay tokens disponibles.
+El favicon y los íconos de la app en `public/` son el mismo dibujo con los colores hardcodeados (`#FAFAFA` y `#FF453A`) sobre `#0B0B0D`, porque ahí no hay tokens disponibles.
 
 ---
 
@@ -197,7 +205,7 @@ No son extras, son requisitos de cualquier componente que se mergea:
 
 1. ¿El color existe como token? Si no, no lo uses.
 2. ¿Es texto que el sistema ejecuta o identifica? Mono. ¿Es texto que alguien lee? Sans.
-3. ¿El elemento representa a la IA o a un plugin activo? Puede llevar rojo. Si no, no.
+3. ¿Está en la lista de usos de `brand`? Puede llevarlo. Si no, no.
 4. ¿Estás por instalar algo? Preguntá.
 
 ---

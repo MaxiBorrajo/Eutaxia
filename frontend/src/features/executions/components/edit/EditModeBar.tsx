@@ -61,7 +61,7 @@ export function EditModeBar({
   return (
     <div className="inline-flex items-stretch divide-x divide-border/80 overflow-hidden rounded-xl border border-border bg-card/90 shadow-2xl backdrop-blur-md">
       <div className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-muted-foreground">
-        <span className={cn("size-2 rounded-full", isDirty ? "bg-amber-400" : "bg-muted-foreground/50")} />
+        <span className={cn("size-2 rounded-full", isDirty ? "bg-warning" : "bg-muted-foreground/50")} />
         {isDirty ? "Unsaved changes" : "Editing"}
       </div>
       <button
@@ -112,7 +112,7 @@ export function EditModeBar({
         type="button"
         onClick={onSave}
         disabled={disabled || isSaving || !isDirty}
-        className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 transition-colors hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-brand text-brand-foreground transition-colors hover:bg-brand/85 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted-foreground"
       >
         {isSaving ? <LogoLoader className="size-3.5" /> : <Save className="size-3.5" />}
         Save

@@ -168,7 +168,7 @@ function FileCard({
       className={cn(
         "group/file relative rounded-xl border text-foreground transition-colors",
         showSnippet ? "w-72" : "w-60",
-        problem ? "border-destructive/30 bg-destructive/10" : "border-border bg-card hover:border-foreground/20",
+        problem ? "border-destructive/30 bg-destructive-muted" : "border-border bg-card hover:border-foreground/20",
         removing && "opacity-50",
       )}
     >

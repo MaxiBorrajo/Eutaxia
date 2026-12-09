@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import type { BeeContext } from "../../../../core/microkernel/bee-plugin.ts";
 import CounterPlugin from "../../../../plugins/counter/index.ts";
 
@@ -15,18 +15,18 @@ async function withRegisteredPlugin(
   pluginName: string,
   fn: (context: BeeContext) => Promise<void>,
 ) {
-  const hive = HiveMicrokernel.getInstance();
+  const kernel = EutaxiaMicrokernel.getInstance();
   const tempDir = await Deno.makeTempDir();
-  hive.configure({ dataDir: tempDir, configDir: tempDir });
+  kernel.configure({ dataDir: tempDir, configDir: tempDir });
 
   const plugin = new ContextCapturingPlugin();
   plugin.name = pluginName;
-  await hive.register(plugin);
+  await kernel.register(plugin);
 
   try {
     await fn(capturedContext!);
   } finally {
-    await hive.unregister(pluginName);
+    await kernel.unregister(pluginName);
     capturedContext = undefined;
   }
 }

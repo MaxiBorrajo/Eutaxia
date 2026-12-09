@@ -14,8 +14,8 @@ const cand = (model: string): Candidate => ({
 
 Deno.test("loadEvalSignals - averages the mapped categories; unevaluated models and unmapped tasks give no signal", async () => {
   const dir = await Deno.makeTempDir();
-  const prev = Deno.env.get("HIVEAI_EVAL_DIR");
-  Deno.env.set("HIVEAI_EVAL_DIR", dir);
+  const prev = Deno.env.get("EUTAXIA_EVAL_DIR");
+  Deno.env.set("EUTAXIA_EVAL_DIR", dir);
   try {
     await Deno.mkdir(join(dir, "profiles"), { recursive: true });
     await Deno.writeTextFile(join(dir, "profiles", "qwen3-8b.json"), JSON.stringify({
@@ -27,8 +27,8 @@ Deno.test("loadEvalSignals - averages the mapped categories; unevaluated models 
     assertEquals(signals, { "ollama:qwen3:8b": { value: 0.8, lowConfidence: false } });
     assertEquals(await loadEvalSignals([cand("qwen3:8b")], DEFAULT_CATALOG, "chat"), {});
   } finally {
-    if (prev === undefined) Deno.env.delete("HIVEAI_EVAL_DIR");
-    else Deno.env.set("HIVEAI_EVAL_DIR", prev);
+    if (prev === undefined) Deno.env.delete("EUTAXIA_EVAL_DIR");
+    else Deno.env.set("EUTAXIA_EVAL_DIR", prev);
     await Deno.remove(dir, { recursive: true }).catch(() => {});
   }
 });

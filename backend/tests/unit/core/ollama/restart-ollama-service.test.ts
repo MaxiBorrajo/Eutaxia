@@ -18,7 +18,8 @@ Deno.test("buildLinuxScript - writes every set variable into one drop-in and res
 Deno.test("buildLinuxScript - with nothing set removes the drop-in", () => {
   const script = buildLinuxScript(EMPTY_OLLAMA_SERVER_ENV);
 
-  assertStringIncludes(script, "rm -f '/etc/systemd/system/ollama.service.d/hiveai-server-env.conf'");
+  assertStringIncludes(script, "rm -f '/etc/systemd/system/ollama.service.d/eutaxia-server-env.conf'");
+  assertStringIncludes(script, "'/etc/systemd/system/ollama.service.d/hiveai-server-env.conf'");
   assertEquals(script.includes("OLLAMA_"), false);
 });
 

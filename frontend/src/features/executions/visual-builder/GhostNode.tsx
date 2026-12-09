@@ -12,7 +12,7 @@ const BEE_PHRASES = [
   "Aligning worker bees...",
   "Refining royal jelly...",
   "Structuring cells...",
-  "Mapping the hive...",
+  "Mapping the graph...",
 ];
 
 export function GhostNode({ data }: { data?: { label?: string; direction?: LayoutDirection } }) {

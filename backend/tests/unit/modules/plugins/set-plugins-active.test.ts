@@ -1,25 +1,25 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import CounterPlugin from "../../../../plugins/counter/index.ts";
 import { setPluginsActive } from "../../../../modules/plugins/use-cases/set-plugins-active.ts";
 
-async function makeHiveWithTwoPlugins() {
+async function makeKernelWithTwoPlugins() {
   const tempDir = await Deno.makeTempDir();
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: tempDir });
-  await hive.register(new CounterPlugin());
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: tempDir });
+  await kernel.register(new CounterPlugin());
 
   const second = new CounterPlugin();
   second.name = "counter-2";
-  await hive.register(second);
+  await kernel.register(second);
 
-  return { hive, tempDir };
+  return { kernel, tempDir };
 }
 
 Deno.test("setPluginsActive rolls back already-applied changes when a later change fails", async () => {
-  const { hive, tempDir } = await makeHiveWithTwoPlugins();
+  const { kernel, tempDir } = await makeKernelWithTwoPlugins();
   try {
-    const result = await setPluginsActive(hive, [
+    const result = await setPluginsActive(kernel, [
       { name: "counter", active: true },
       { name: "does-not-exist", active: true },
     ]);
@@ -29,54 +29,54 @@ Deno.test("setPluginsActive rolls back already-applied changes when a later chan
       assertEquals(result.failedPlugin, "does-not-exist");
     }
 
-    assertFalse(hive.isActive("counter"));
-    assertFalse(hive.isActive("does-not-exist"));
+    assertFalse(kernel.isActive("counter"));
+    assertFalse(kernel.isActive("does-not-exist"));
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }
 });
 
 Deno.test("setPluginsActive rolls back a deactivation followed by a failing activation", async () => {
-  const { hive, tempDir } = await makeHiveWithTwoPlugins();
+  const { kernel, tempDir } = await makeKernelWithTwoPlugins();
   try {
-    await hive.activate("counter");
+    await kernel.activate("counter");
 
-    const result = await setPluginsActive(hive, [
+    const result = await setPluginsActive(kernel, [
       { name: "counter", active: false },
       { name: "does-not-exist", active: true },
     ]);
 
     assertFalse(result.ok);
-    assert(hive.isActive("counter"));
+    assert(kernel.isActive("counter"));
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }
 });
 
 Deno.test("setPluginsActive applies all changes when every change succeeds", async () => {
-  const { hive, tempDir } = await makeHiveWithTwoPlugins();
+  const { kernel, tempDir } = await makeKernelWithTwoPlugins();
   try {
-    const result = await setPluginsActive(hive, [
+    const result = await setPluginsActive(kernel, [
       { name: "counter", active: true },
       { name: "counter-2", active: true },
     ]);
 
     assert(result.ok);
-    assert(hive.isActive("counter"));
-    assert(hive.isActive("counter-2"));
+    assert(kernel.isActive("counter"));
+    assert(kernel.isActive("counter-2"));
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }
 });
 
 Deno.test("setPluginsActive with an empty changes array applies nothing and reports success", async () => {
-  const { hive, tempDir } = await makeHiveWithTwoPlugins();
+  const { kernel, tempDir } = await makeKernelWithTwoPlugins();
   try {
-    const result = await setPluginsActive(hive, []);
+    const result = await setPluginsActive(kernel, []);
 
     assert(result.ok);
-    assertFalse(hive.isActive("counter"));
-    assertFalse(hive.isActive("counter-2"));
+    assertFalse(kernel.isActive("counter"));
+    assertFalse(kernel.isActive("counter-2"));
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

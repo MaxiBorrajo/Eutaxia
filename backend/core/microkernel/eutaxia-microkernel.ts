@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import type { BeeContext, BeePlugin } from "./bee-plugin.ts";
 import { assertPluginShape } from "./plugin-conformance.ts";
-import { HiveConfig, type HiveSettings } from "./hive-settings.ts";
+import { EutaxiaConfig, type EutaxiaSettings } from "./eutaxia-settings.ts";
 import { humanInteractionQueue } from "./human-interaction.ts";
 import { reportPluginStep } from "./step-capture.ts";
 import { type DynamicStructuredTool, tool } from "@langchain/core/tools";
@@ -22,12 +22,12 @@ import { getSecretStore } from "../secrets/index.ts";
 
 export type { TestSuiteQualityReport };
 
-export class HiveMicrokernel {
-  private static instance: HiveMicrokernel;
+export class EutaxiaMicrokernel {
+  private static instance: EutaxiaMicrokernel;
   private plugins: Map<string, BeePlugin> = new Map();
   private activePlugins: Set<string> = new Set();
   private pluginStateRepository: PluginStateRepository | undefined;
-  private config = new HiveConfig({
+  private config = new EutaxiaConfig({
     dataDir: "",
     configDir: "",
     model: "",
@@ -40,15 +40,15 @@ export class HiveMicrokernel {
     callbackBaseUrl: "",
   });
 
-  public static getInstance(): HiveMicrokernel {
+  public static getInstance(): EutaxiaMicrokernel {
     if (!this.instance) {
-      this.instance = new HiveMicrokernel();
+      this.instance = new EutaxiaMicrokernel();
     }
 
     return this.instance;
   }
 
-  configure(patch: Partial<HiveSettings>): void {
+  configure(patch: Partial<EutaxiaSettings>): void {
     this.config.set(patch);
   }
 
@@ -122,7 +122,7 @@ export class HiveMicrokernel {
 
     if (existing) {
       console.warn(
-        `WARNING: The bee '${beePlugin.name}' was already part of the hive. Replacing her in the swarm.`,
+        `WARNING: The bee '${beePlugin.name}' was already part of the kernel. Replacing her in the swarm.`,
       );
       await existing.dispose?.();
       this.plugins.delete(beePlugin.name);
@@ -139,7 +139,7 @@ export class HiveMicrokernel {
 
     await beePlugin.initialize(context);
 
-    console.log(`Welcoming bee into the hive: '${beePlugin.name}'`);
+    console.log(`Welcoming bee into the kernel: '${beePlugin.name}'`);
     this.plugins.set(beePlugin.name, beePlugin);
   }
 
@@ -184,12 +184,12 @@ export class HiveMicrokernel {
 
     if (!plugin) {
       console.warn(
-        `WARNING: Tried to send bee '${name}' away from the hive, but she was never found in the swarm.`,
+        `WARNING: Tried to send bee '${name}' away from the kernel, but she was never found in the swarm.`,
       );
       return;
     }
 
-    console.log(`Sending bee away from the hive: '${name}'`);
+    console.log(`Sending bee away from the kernel: '${name}'`);
     await plugin.dispose?.();
     this.plugins.delete(name);
     this.activePlugins.delete(name);
@@ -386,7 +386,7 @@ export class HiveMicrokernel {
     const plugin = this.getPlugin(name);
 
     if (!plugin) {
-      const errorMessage = `ERROR: Bee '${name}' is not part of the hive.`;
+      const errorMessage = `ERROR: Bee '${name}' is not part of the kernel.`;
       console.error(errorMessage);
       return { success: false, message: errorMessage };
     }

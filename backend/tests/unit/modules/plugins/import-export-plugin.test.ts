@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { join } from "node:path";
 import { BlobWriter, Uint8ArrayReader, ZipReader, ZipWriter } from "@zip-js/zip-js";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import { handleImportPlugin } from "../../../../modules/plugins/use-cases/import-plugin.ts";
 import { zipTsFolder } from "../../../../core/files/zip-folder.ts";
 
@@ -22,28 +22,28 @@ function uploadRequest(file: File): Request {
   return new Request("http://localhost/api/plugins/import", { method: "POST", body: form });
 }
 
-async function makeHive() {
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: await Deno.makeTempDir() });
-  return hive;
+async function makeKernel() {
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: await Deno.makeTempDir() });
+  return kernel;
 }
 
 Deno.test("importing a plugin zip installs it with the local interface file", async () => {
-  const hive = await makeHive();
+  const kernel = await makeKernel();
   const source = await Deno.readTextFile(new URL("index.ts", COUNTER_DIR));
   const zip = await zipOf({
     "counter/index.ts": source,
     "counter/bee-plugin.ts": "// stale, must be ignored",
   });
 
-  const res = await handleImportPlugin(hive, uploadRequest(zip), headers);
+  const res = await handleImportPlugin(kernel, uploadRequest(zip), headers);
   assertEquals(res.status, 200);
   try {
-    const dir = await hive.getExternalPluginDir("counter");
+    const dir = await kernel.getExternalPluginDir("counter");
     assert(dir);
     assertFalse((await Deno.readTextFile(join(dir, "bee-plugin.ts"))).includes("stale"));
   } finally {
-    await hive.removeExternalPlugin("counter");
+    await kernel.removeExternalPlugin("counter");
   }
 });
 
@@ -59,26 +59,26 @@ Deno.test("exporting a plugin never includes bee-plugin.ts", async () => {
 });
 
 Deno.test("a plugin zip that breaks the interface fails with 422 and nothing is installed", async () => {
-  const hive = await makeHive();
+  const kernel = await makeKernel();
   const broken = (await Deno.readTextFile(new URL("index.ts", COUNTER_DIR))).replace(
     /async process\([^)]*\)[^{]*\{/,
     "process(): number {\n    return 1;\n  }\n  async other() {",
   );
   const res = await handleImportPlugin(
-    hive,
+    kernel,
     uploadRequest(await zipOf({ "index.ts": broken })),
     headers,
   );
   assertEquals(res.status, 422);
   const body = await res.json();
   assert(body.errors[0].includes("BeePlugin interface"));
-  assertEquals(await hive.getExternalPluginDir("counter"), undefined);
+  assertEquals(await kernel.getExternalPluginDir("counter"), undefined);
 });
 
 Deno.test("non-zip uploads and missing files are rejected", async () => {
-  const hive = await makeHive();
+  const kernel = await makeKernel();
   const bad = new File(["nope"], "x.zip");
-  assertEquals((await handleImportPlugin(hive, uploadRequest(bad), headers)).status, 400);
+  assertEquals((await handleImportPlugin(kernel, uploadRequest(bad), headers)).status, 400);
   const empty = new Request("http://localhost/x", { method: "POST", body: new FormData() });
-  assertEquals((await handleImportPlugin(hive, empty, headers)).status, 400);
+  assertEquals((await handleImportPlugin(kernel, empty, headers)).status, 400);
 });

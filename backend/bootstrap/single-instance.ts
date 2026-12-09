@@ -58,6 +58,11 @@ async function ownerIsAlive(path: string): Promise<boolean> {
   return info?.port ? await pingOwner(info.port) : false;
 }
 
+/** True when another process owns this data directory and answers. */
+export function isInstanceAlive(dataDir: string): Promise<boolean> {
+  return ownerIsAlive(join(dataDir, "instance.json"));
+}
+
 export async function claimInstance(dataDir: string): Promise<InstanceClaim> {
   Deno.mkdirSync(dataDir, { recursive: true });
   const path = join(dataDir, "instance.json");

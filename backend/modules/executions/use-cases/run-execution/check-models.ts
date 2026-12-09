@@ -6,7 +6,7 @@ import {
   PROVIDER_LABELS,
 } from "../../../../core/ai/providers/types.ts";
 import type { ToolSupport } from "../../../../core/ai/providers/tool-support.ts";
-import type { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import type { LangGraphAbstraction } from "../../../../core/ai/visual-builder/types.ts";
 import { getSecretStore } from "../../../../core/secrets/index.ts";
 import { getORM } from "../../../../infrastructure/db/orm.ts";
@@ -36,9 +36,9 @@ export interface ModelCheckDeps {
 
 export function applyDefaultModel(
   graph: LangGraphAbstraction,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
 ): LangGraphAbstraction {
-  const current = getCurrentModelRef(hive.getConfig());
+  const current = getCurrentModelRef(kernel.getConfig());
   if (!current.model) return graph;
   for (const node of graph.nodes) {
     if (node.type !== "llm" || node.config?.model) continue;

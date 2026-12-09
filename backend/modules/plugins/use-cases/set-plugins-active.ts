@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 import { getPlugins } from "./get-plugins/get-plugins.ts";
 
@@ -8,23 +8,23 @@ export interface PluginActiveChange {
 }
 
 export async function setPluginsActive(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   changes: PluginActiveChange[],
 ): Promise<{ ok: true } | { ok: false; failedPlugin: string }> {
   const applied: PluginActiveChange[] = [];
 
   for (const change of changes) {
     const success = change.active
-      ? await hive.activate(change.name)
-      : await hive.deactivate(change.name);
+      ? await kernel.activate(change.name)
+      : await kernel.deactivate(change.name);
 
     if (!success) {
       for (const previous of applied.reverse()) {
         const wasActive = !previous.active;
         if (wasActive) {
-          await hive.activate(previous.name);
+          await kernel.activate(previous.name);
         } else {
-          await hive.deactivate(previous.name);
+          await kernel.deactivate(previous.name);
         }
       }
       return { ok: false, failedPlugin: change.name };
@@ -37,7 +37,7 @@ export async function setPluginsActive(
 }
 
 export async function handleSetPluginsActive(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   request: Request,
   headers: Record<string, string>,
 ): Promise<Response> {
@@ -51,17 +51,17 @@ export async function handleSetPluginsActive(
     });
   }
 
-  const result = await setPluginsActive(hive, changes);
+  const result = await setPluginsActive(kernel, changes);
 
   if (!result.ok) {
     return ResponseBuilder.error(
       [
         `Failed to update plugin '${result.failedPlugin}'. No changes were applied.`,
       ],
-      getPlugins(hive),
+      getPlugins(kernel),
       { headers, status: 409 },
     );
   }
 
-  return ResponseBuilder.success(getPlugins(hive), { headers });
+  return ResponseBuilder.success(getPlugins(kernel), { headers });
 }

@@ -1,23 +1,23 @@
 import { assert, assertEquals } from "@std/assert";
 import { Hono } from "hono";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import CounterPlugin from "../../../../plugins/counter/index.ts";
 import { pluginsRouter } from "../../../../modules/plugins/router.ts";
 
 async function makeTestApp() {
   const tempDir = await Deno.makeTempDir();
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: tempDir });
-  await hive.register(new CounterPlugin());
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: tempDir });
+  await kernel.register(new CounterPlugin());
 
-  const app = new Hono<{ Variables: { hive: HiveMicrokernel } }>();
+  const app = new Hono<{ Variables: { kernel: EutaxiaMicrokernel } }>();
   app.use("*", async (c, next) => {
-    c.set("hive", hive);
+    c.set("kernel", kernel);
     await next();
   });
   app.route("/api/plugins", pluginsRouter);
 
-  return { app, hive, tempDir };
+  return { app, kernel, tempDir };
 }
 
 Deno.test("GET /api/plugins lists registered plugins as inactive by default", async () => {
@@ -37,7 +37,7 @@ Deno.test("GET /api/plugins lists registered plugins as inactive by default", as
 });
 
 Deno.test("POST /api/plugins/:name/activate activates a registered plugin", async () => {
-  const { app, hive, tempDir } = await makeTestApp();
+  const { app, kernel, tempDir } = await makeTestApp();
   try {
     const res = await app.request("/api/plugins/counter/activate", {
       method: "POST",
@@ -46,7 +46,7 @@ Deno.test("POST /api/plugins/:name/activate activates a registered plugin", asyn
 
     const body = await res.json();
     assert(body.success);
-    assert(hive.isActive("counter"));
+    assert(kernel.isActive("counter"));
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

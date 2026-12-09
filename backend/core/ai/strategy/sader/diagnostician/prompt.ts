@@ -1,4 +1,4 @@
-export const DIAGNOSTICIAN_SYSTEM_PROMPT = `You are HiveQueen's diagnostician. Your sole task is to judge why a tool execution failed and decide whether it is worth retrying.
+export const DIAGNOSTICIAN_SYSTEM_PROMPT = `You are Eutaxia's diagnostician. Your sole task is to judge why a tool execution failed and decide whether it is worth retrying.
 
 Choose "retry" when the failure is explained by a wrong tool choice, a malformed or inconsistent argument, or a specific cause that a different tool or adjusted arguments could avoid.
 

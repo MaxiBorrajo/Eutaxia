@@ -1,6 +1,6 @@
 import { HumanMessage } from "@langchain/core/messages";
 import { ConditionConfig } from "../types.ts";
-import { HiveMicrokernel } from "../../../microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../microkernel/eutaxia-microkernel.ts";
 import { getCurrentModelRef } from "../../providers/current-model.ts";
 import { buildLlmInstance, coerceLlmBooleanReply } from "./llm-executor.ts";
 
@@ -12,7 +12,7 @@ export async function evaluateConditionWithFallback(
   state: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
   try {
-    const current = getCurrentModelRef(HiveMicrokernel.getInstance().getConfig());
+    const current = getCurrentModelRef(EutaxiaMicrokernel.getInstance().getConfig());
     const modelName = (state.model as string) || current.model;
     const llm = (await buildLlmInstance(nodeId, {
       model: modelName,

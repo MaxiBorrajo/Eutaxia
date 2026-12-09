@@ -7,7 +7,7 @@ import { createSseResponse, type SseSend } from "../../../../core/api/sse.ts";
 import { ResponseBuilder } from "../../../../core/api/response.ts";
 import type { AppDatabase } from "../../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../../infrastructure/db/repositories/execution-repository.ts";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import { executionContextStorage } from "../../../../core/microkernel/human-interaction.ts";
 import {
   buildStateSchema,
@@ -84,12 +84,12 @@ async function loadGraph(
 }
 
 function compileExecutionGraph(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   abstraction: LangGraphAbstraction,
 ): CompiledGraph {
   const toolProvider: ToolProvider = {
     getTool: (name: string) => {
-      const tool = hive.getTool(name);
+      const tool = kernel.getTool(name);
       if (!tool) throw new Error(`Tool ${name} not found`);
       return tool;
     },
@@ -98,7 +98,7 @@ function compileExecutionGraph(
   return compileGraph(
     abstraction,
     buildStateSchema(abstraction.stateSchema),
-    createPluginNodeRegistry(hive),
+    createPluginNodeRegistry(kernel),
     toolProvider,
   );
 }
@@ -167,7 +167,7 @@ async function linkUsageToRun(
 /**
  * The visual-builder result can report files a plugin wrote to the user's
  * real filesystem (ExecutionResult.files, absolute paths — not managed by
- * Hive). To make "files this run produced" visible/downloadable from the
+ * kernel). To make "files this run produced" visible/downloadable from the
  * execution history, copy their bytes into attachment storage as "output"
  * attachments linked to this run's history id.
  */
@@ -217,13 +217,13 @@ async function captureOutputAttachments(
  */
 async function resolveInputAttachments(
   db: AppDatabase,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   attachmentIds: number[],
   send: SseSend,
 ): Promise<Record<string, unknown>> {
   if (attachmentIds.length === 0) return {};
 
-  const config = hive.getConfig();
+  const config = kernel.getConfig();
   const modelRef = normalizeModelRef(config.get("model"), {
     provider: config.get("modelProvider"),
     keyId: config.get("modelKeyId"),
@@ -252,7 +252,7 @@ const EXECUTION_RECURSION_LIMIT = 60;
 
 export async function runExecution(
   db: AppDatabase,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   id: number,
   inputState: Record<string, unknown> | undefined,
   headers: Record<string, string>,
@@ -272,7 +272,7 @@ export async function runExecution(
     }
 
     const { abstraction, graphId, orchestrator: recordedOrchestrator } = loaded;
-    const missingPlugins = findMissingPlugins(abstraction, hive);
+    const missingPlugins = findMissingPlugins(abstraction, kernel);
     if (missingPlugins.length > 0) {
       return ResponseBuilder.error(
         [
@@ -284,7 +284,7 @@ export async function runExecution(
         { headers, status: 422 },
       );
     }
-    const stoppedPlugins = findStoppedExternalPlugins(abstraction, hive);
+    const stoppedPlugins = findStoppedExternalPlugins(abstraction, kernel);
     if (stoppedPlugins.length > 0) {
       return ResponseBuilder.error(
         [
@@ -296,7 +296,7 @@ export async function runExecution(
         { headers, status: 422 },
       );
     }
-    applyDefaultModel(abstraction, hive);
+    applyDefaultModel(abstraction, kernel);
     const { problems, warnings } = await checkGraphModels(
       abstraction,
       defaultModelCheckDeps(),
@@ -308,13 +308,13 @@ export async function runExecution(
         { headers, status: 422 },
       );
     }
-    const app = compileExecutionGraph(hive, abstraction);
+    const app = compileExecutionGraph(kernel, abstraction);
     const keys = new ApiKeyRepository(db);
     const findKeyAlias = async (keyId: string) =>
       (await keys.findById(keyId))?.alias;
     const orchestrator = await resolveOrchestrator(
       recordedOrchestrator,
-      getCurrentModelRef(hive.getConfig()),
+      getCurrentModelRef(kernel.getConfig()),
       findKeyAlias,
     );
     const nodes = await snapshotNodes(abstraction, findKeyAlias);
@@ -338,7 +338,7 @@ export async function runExecution(
             try {
               const attachmentState = await resolveInputAttachments(
                 db,
-                hive,
+                kernel,
                 attachmentIds,
                 send,
               );
@@ -375,14 +375,14 @@ export async function runExecution(
             );
             await linkUsageToRun(db, usageGroupId, historyId);
             await captureOutputAttachments(
-              hive.getConfig().get("dataDir"),
+              kernel.getConfig().get("dataDir"),
               new AttachmentRepository(db),
               id,
               historyId,
               finalState,
             );
             await createDeliverableFiles(
-              hive.getConfig().get("dataDir"),
+              kernel.getConfig().get("dataDir"),
               new AttachmentRepository(db),
               id,
               historyId,

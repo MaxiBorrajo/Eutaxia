@@ -61,7 +61,7 @@ export function ExecutionResultSidebar({
     startResizing,
     toggleMaximize,
   } = useResizableSidebar({
-    storageKey: "hiveai_result_sidebar_width",
+    storageKey: "eutaxia_result_sidebar_width",
     minWidth: 380,
     defaultWidth: 540,
     reservedViewportWidth: 300,

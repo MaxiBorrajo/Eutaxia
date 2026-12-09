@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { readModelSettings } from "../../model-settings/lib/settings-store.ts";
 import { getPluginContextCost } from "../lib/plugin-context-cost.ts";
 import type { FitContext, KvCacheType } from "../types.ts";
@@ -12,14 +12,14 @@ export interface FitContextDetails {
 }
 
 export async function getFitContext(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
 ): Promise<FitContextDetails> {
   const settings = await readModelSettings();
   const value = (name: string) =>
     settings.find((s) => s.name === name)?.currentValue;
   const nCtx = Number(value("n_ctx"));
   const kv = value("kv_cache_type") as KvCacheType;
-  const cost = getPluginContextCost(hive);
+  const cost = getPluginContextCost(kernel);
   return {
     context: {
       nCtx: Number.isFinite(nCtx) && nCtx > 0 ? nCtx : DEFAULT_N_CTX,

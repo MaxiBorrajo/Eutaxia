@@ -137,7 +137,7 @@ export type WizardStep = "when" | "input" | "settings" | "accept";
 export const STEP_TITLE: Record<WizardStep, string> = {
   when: "When should it run?",
   input: "What should it receive?",
-  settings: "Keep HiveAI running",
+  settings: "Keep Eutaxia running",
   accept: "Before you schedule it",
 };
 

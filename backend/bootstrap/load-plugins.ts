@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { HiveMicrokernel } from "../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../core/microkernel/eutaxia-microkernel.ts";
 
 // Every active tool is sent with each model request. These two rarely matter
 // (the date is already in the system prompt; counters are a demo), so new
@@ -19,31 +19,31 @@ export function shouldActivateByDefault(
 }
 
 export async function loadPlugins(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   pluginsDir: string,
 ): Promise<void> {
   for await (const entry of Deno.readDir(pluginsDir)) {
     if (!entry.isDirectory) continue;
     try {
-      await hive.loadAndRegister(join(pluginsDir, entry.name));
+      await kernel.loadAndRegister(join(pluginsDir, entry.name));
     } catch (error) {
       console.error(`Failed to load bundled plugin '${entry.name}':`, error);
     }
   }
 
-  for (const plugin of hive.getRegisteredPlugins()) {
-    const persisted = await hive.getPersistedActiveState(plugin.name);
+  for (const plugin of kernel.getRegisteredPlugins()) {
+    const persisted = await kernel.getPersistedActiveState(plugin.name);
     if (shouldActivateByDefault(plugin.name, persisted)) {
-      await hive.activate(plugin.name);
+      await kernel.activate(plugin.name);
     }
   }
 
-  await hive.loadPersistedExternalPlugins();
+  await kernel.loadPersistedExternalPlugins();
 
-  await hive.restorePersistedActiveStates();
+  await kernel.restorePersistedActiveStates();
 
   console.log(
     "Registered plugins:",
-    hive.getRegisteredPlugins().map((p) => p.name),
+    kernel.getRegisteredPlugins().map((p) => p.name),
   );
 }

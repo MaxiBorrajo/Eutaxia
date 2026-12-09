@@ -1,6 +1,6 @@
 import { createSseResponse } from "../../../core/api/sse.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
-import { type HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import { type EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { SCOUT_RECURSION_LIMIT } from "../../../core/ai/strategy/scout/constants.ts";
 import {
   Scout,
@@ -435,7 +435,7 @@ export async function sendMessage(
   db: AppDatabase,
   chatId: number | null,
   userText: string,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   model: string,
   req: Request,
   headers: Record<string, string>,
@@ -458,14 +458,14 @@ export async function sendMessage(
     // leaves no chat or message behind and the client can restore the input.
     const modelOptions = await resolveModelOptions();
     const budget = attachmentBudget(
-      isCloudProvider(options.modelRef?.provider ?? hive.getConfig().get("modelProvider"))
+      isCloudProvider(options.modelRef?.provider ?? kernel.getConfig().get("modelProvider"))
         ? undefined
         : modelOptions.numCtx ?? OLLAMA_DEFAULT_NUM_CTX,
     );
     let attachmentParts: AttachmentContentPart[] = [];
     let sentChars = new Map<number, number>();
     if (attachmentIds.length > 0) {
-      const config = hive.getConfig();
+      const config = kernel.getConfig();
       const modelRef = options.modelRef ?? normalizeModelRef(model, {
         provider: config.get("modelProvider"),
         keyId: config.get("modelKeyId"),
@@ -515,16 +515,16 @@ export async function sendMessage(
     }
 
     console.log(
-      `/chat received. Active bees right now: [${hive
+      `/chat received. Active bees right now: [${kernel
         .getRegisteredPlugins()
-        .filter((p: BeePlugin) => hive.isActive(p.name))
+        .filter((p: BeePlugin) => kernel.isActive(p.name))
         .map((p: BeePlugin) => p.name)
         .join(", ")}]`,
     );
 
     const userMessageId = await persistUserMessage(
       db,
-      hive.getConfig().get("dataDir"),
+      kernel.getConfig().get("dataDir"),
       resolvedChatId,
       userText,
       attachmentIds,
@@ -537,7 +537,7 @@ export async function sendMessage(
 
     const excerpts = await searchChatFiles(
       db,
-      hive.getConfig().get("dataDir"),
+      kernel.getConfig().get("dataDir"),
       resolvedChatId,
       userText,
       sentChars,
@@ -571,7 +571,7 @@ export async function sendMessage(
       contextMessages.unshift(new SystemMessage(options.preamble));
     }
 
-    const config = hive.getConfig();
+    const config = kernel.getConfig();
     const modelProvider = options.modelRef?.provider ?? config.get("modelProvider");
     const modelKeyId = options.modelRef
       ? (options.modelRef.keyId ?? "")
@@ -674,7 +674,7 @@ export async function sendMessage(
           hasImage: attachmentParts.some((p) => p.type === "image"),
           hasDocument: attachmentParts.some((p) => p.type === "text"),
           currentRef: { provider: modelProvider, model, keyId: modelKeyId },
-          hive,
+          kernel,
         }),
     );
     if (modelSuggestion) send("model_suggestion", modelSuggestion);

@@ -1,11 +1,11 @@
 import type { ToolMessage } from "@langchain/core/messages/tool";
 import type { ToolCall } from "@langchain/core/messages/tool";
 import type { GraphNode } from "@langchain/langgraph/web";
-import type { HiveAIState, ChatStep } from "../graph.ts";
+import type { EutaxiaState, ChatStep } from "../graph.ts";
 import { runToolCall } from "../../shared/run-tool-call.ts";
 import { MAX_TOOL_CHAIN } from "../constants.ts";
 
-export const Executor: GraphNode<typeof HiveAIState> = async (state) => {
+export const Executor: GraphNode<typeof EutaxiaState> = async (state) => {
   if (state.pendingToolCalls.length === 0) {
     return { messages: [] };
   }
@@ -58,8 +58,8 @@ export const Executor: GraphNode<typeof HiveAIState> = async (state) => {
   };
 };
 
-export const shouldDiagnose = (state: typeof HiveAIState.State) => {
+export const shouldDiagnose = (state: typeof EutaxiaState.State) => {
   if (state.toolResults.some((r) => !r.ok)) return "Diagnostician";
   if (state.chainAttempts < MAX_TOOL_CHAIN) return "Solver";
-  return "HiveQueenResponder";
+  return "EutaxiaResponder";
 };

@@ -1,14 +1,14 @@
 import { assertEquals } from "@std/assert";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import { fetchCurrentModels } from "../../../../modules/models/use-cases/get-current-models.ts";
 
-Deno.test("fetchCurrentModels reflects whatever model is configured on the hive", async () => {
+Deno.test("fetchCurrentModels reflects whatever model is configured on the kernel", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
-    const hive = new HiveMicrokernel();
-    hive.configure({ dataDir: tempDir, model: "qwen3:8b" });
+    const kernel = new EutaxiaMicrokernel();
+    kernel.configure({ dataDir: tempDir, model: "qwen3:8b" });
 
-    assertEquals(fetchCurrentModels(hive), { model: "qwen3:8b", provider: "ollama", keyId: "" });
+    assertEquals(fetchCurrentModels(kernel), { model: "qwen3:8b", provider: "ollama", keyId: "" });
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }
@@ -17,11 +17,11 @@ Deno.test("fetchCurrentModels reflects whatever model is configured on the hive"
 Deno.test("fetchCurrentModels reflects a model change via configure()", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
-    const hive = new HiveMicrokernel();
-    hive.configure({ dataDir: tempDir, model: "qwen3:8b" });
-    hive.configure({ model: "lfm2.5" });
+    const kernel = new EutaxiaMicrokernel();
+    kernel.configure({ dataDir: tempDir, model: "qwen3:8b" });
+    kernel.configure({ model: "lfm2.5" });
 
-    assertEquals(fetchCurrentModels(hive), { model: "lfm2.5", provider: "ollama", keyId: "" });
+    assertEquals(fetchCurrentModels(kernel), { model: "lfm2.5", provider: "ollama", keyId: "" });
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

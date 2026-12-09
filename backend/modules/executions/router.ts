@@ -1,6 +1,6 @@
 import { parseId } from "../../core/api/errors.ts";
 import { Hono } from "hono";
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { getORM } from "../../infrastructure/db/orm.ts";
 import {
   requireEmbeddingModelAvailable,
@@ -24,14 +24,14 @@ import { importFlow, previewImport } from "./portability/import-flow.ts";
 import { runExecution } from "./use-cases/run-execution/run-execution.ts";
 
 export const executionsRouter = new Hono<{
-  Variables: { hive: HiveMicrokernel };
+  Variables: { kernel: EutaxiaMicrokernel };
 }>();
 
 executionsRouter.post("/generate", async (c) => {
-  const hive = c.get("hive");
-  const config = hive.getConfig();
+  const kernel = c.get("kernel");
+  const config = kernel.getConfig();
   const headers = { "content-type": "application/json" };
-  const guardError = requireModelsConfigured(hive, headers);
+  const guardError = requireModelsConfigured(kernel, headers);
   if (guardError) return guardError;
 
   const db = getORM();
@@ -40,7 +40,7 @@ executionsRouter.post("/generate", async (c) => {
   return generateExecution(
     db,
     config.get("model"),
-    hive,
+    kernel,
     body.content,
     body.executionId ? parseInt(body.executionId) : undefined,
     body.targetNodeId,
@@ -68,7 +68,7 @@ executionsRouter.post("/import/preview", async (c) => {
   const form = await c.req.formData().catch(() => undefined);
   return previewImport(
     getORM(),
-    c.get("hive"),
+    c.get("kernel"),
     await readFlowUpload(form),
     headers,
   );
@@ -89,7 +89,7 @@ executionsRouter.post("/import", async (c) => {
   }
   return importFlow(
     getORM(),
-    c.get("hive"),
+    c.get("kernel"),
     await readFlowUpload(form),
     {
       conflict: conflict === "new" || conflict === "overwrite" ? conflict : undefined,
@@ -101,7 +101,7 @@ executionsRouter.post("/import", async (c) => {
 
 executionsRouter.get("/:id/export", async (c) => {
   const headers = { "content-type": "application/json" };
-  return exportFlow(getORM(), c.get("hive"), parseId(c.req.param("id")), headers, {
+  return exportFlow(getORM(), c.get("kernel"), parseId(c.req.param("id")), headers, {
     confirmSecrets: c.req.query("confirmSecrets") === "1",
   });
 });
@@ -171,7 +171,7 @@ executionsRouter.post("/:id/judge-chat", async (c) => {
   const body = await c.req.json().catch(() => ({}));
   return judgeChat(
     getORM(),
-    c.get("hive"),
+    c.get("kernel"),
     parseId(c.req.param("id")),
     body,
     c.req.raw,
@@ -182,7 +182,7 @@ executionsRouter.post("/:id/judge-chat", async (c) => {
 executionsRouter.delete("/:id", async (c) => {
   const headers = { "content-type": "application/json" };
   const db = getORM();
-  const dataDir = c.get("hive").getConfig().get("dataDir");
+  const dataDir = c.get("kernel").getConfig().get("dataDir");
   return deleteExecution(db, parseId(c.req.param("id")), headers, dataDir);
 });
 
@@ -202,12 +202,12 @@ executionsRouter.put("/:id", async (c) => {
 
 executionsRouter.put("/:id/graph", async (c) => {
   const headers = { "content-type": "application/json" };
-  const hive = c.get("hive");
+  const kernel = c.get("kernel");
   const db = getORM();
   const body = await c.req.json().catch(() => ({}));
   return updateExecutionGraph(
     db,
-    hive,
+    kernel,
     parseId(c.req.param("id")),
     body.graph,
     body.stateSchema,
@@ -217,12 +217,12 @@ executionsRouter.put("/:id/graph", async (c) => {
 
 executionsRouter.post("/:id/run", async (c) => {
   const headers = { "content-type": "application/json" };
-  const hive = c.get("hive");
+  const kernel = c.get("kernel");
   const db = getORM();
   const body = await c.req.json().catch(() => ({}));
   return runExecution(
     db,
-    hive,
+    kernel,
     parseId(c.req.param("id")),
     body.input,
     headers,

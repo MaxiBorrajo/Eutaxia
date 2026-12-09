@@ -54,8 +54,10 @@ function shellQuote(value: string): string {
 
 export function buildLinuxScript(env: OllamaServerEnv): string {
   const overrideDir = "/etc/systemd/system/ollama.service.d";
-  const overridePath = `${overrideDir}/hiveai-server-env.conf`;
-  const legacyPath = `${overrideDir}/hiveai-kv-cache-type.conf`;
+  const overridePath = `${overrideDir}/eutaxia-server-env.conf`;
+  // Drop-ins written by earlier versions, including under the old app name.
+  const legacyPaths = ["hiveai-server-env.conf", "hiveai-kv-cache-type.conf"]
+    .map((name) => shellQuote(`${overrideDir}/${name}`));
 
   const lines = ENV_NAMES.filter((name) => env[name] !== null).map(
     (name) => `Environment="${name}=${env[name]}"`,
@@ -70,7 +72,7 @@ export function buildLinuxScript(env: OllamaServerEnv): string {
         ].join(" && ");
 
   return [
-    `rm -f ${shellQuote(legacyPath)}`,
+    `rm -f ${legacyPaths.join(" ")}`,
     applyStep,
     "systemctl daemon-reload",
     "systemctl restart ollama",

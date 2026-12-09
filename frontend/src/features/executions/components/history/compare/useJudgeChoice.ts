@@ -5,7 +5,7 @@ import {
   type ModelChoice,
 } from "@/features/models/lib/modelChoices";
 
-const judgeStorageKey = (executionId: string) => `hiveai.judge.${executionId}`;
+const judgeStorageKey = (executionId: string) => `eutaxia.judge.${executionId}`;
 
 function loadJudge(executionId: string): ModelChoice | null {
   try {

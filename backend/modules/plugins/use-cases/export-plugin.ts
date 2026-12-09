@@ -1,14 +1,14 @@
 import { saveToDownloads } from "../../../core/files/save-to-downloads.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { zipTsFolder } from "../../../core/files/zip-folder.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 
 export async function handleExportPlugin(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   headers: Record<string, string>,
 ): Promise<Response> {
-  const dir = await hive.getExternalPluginDir(name);
+  const dir = await kernel.getExternalPluginDir(name);
   if (!dir) {
     return ResponseBuilder.error(
       ["Plugin not found or not an imported (external) plugin."],

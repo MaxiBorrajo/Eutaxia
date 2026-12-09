@@ -1,7 +1,7 @@
 import { exportExecution } from "../api/exportExecution";
 import { reportSuccess } from "@/lib/toastManager";
 
-/** Exports the saved version of an execution as a .hiveai-flow.zip in Downloads. */
+/** Exports the saved version of an execution as a .eutaxia-flow.zip in Downloads. */
 export async function exportAndDownload(id: string) {
   let { data } = await exportExecution(id);
   if (!data) return;

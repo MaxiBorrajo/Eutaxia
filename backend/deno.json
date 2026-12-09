@@ -1,5 +1,5 @@
 {
-  "name": "hive-ai",
+  "name": "eutaxia",
   "version": "0.1.0",
   "exports": "./main.ts",
   "resolveJsonModule": true,
@@ -57,19 +57,19 @@
   "nodeModulesDir": "auto",
   "desktop": {
     "app": {
-      "name": "HiveAI",
+      "name": "Eutaxia",
       "icons": {
         "macos": "../frontend/public/icons/app.icns",
         "windows": "../frontend/public/icons/app.ico",
         "linux": "../frontend/public/icons/app.png"
       },
-      "deepLinks": ["hiveai"]
+      "deepLinks": ["eutaxia"]
     },
     "backend": "webview",
     "output": {
-      "macos": "../dist/HiveAI.app",
-      "windows": "../dist/HiveAI",
-      "linux": "../dist/hive-ai"
+      "macos": "../dist/Eutaxia.app",
+      "windows": "../dist/Eutaxia",
+      "linux": "../dist/eutaxia"
     }
   }
 }

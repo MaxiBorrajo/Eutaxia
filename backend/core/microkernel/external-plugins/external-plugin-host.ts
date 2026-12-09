@@ -23,7 +23,7 @@ interface Manifest {
 export class ExternalPluginProcessError extends Error {}
 
 function resolveDenoExecutable(): string {
-  return Deno.env.get("HIVEAI_DENO_BIN") || "deno";
+  return Deno.env.get("EUTAXIA_DENO_BIN") || "deno";
 }
 
 async function readFirstLine(

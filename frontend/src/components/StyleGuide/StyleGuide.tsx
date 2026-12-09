@@ -11,16 +11,16 @@ export function StyleGuide() {
       <div className="max-w-4xl mx-auto space-y-12">
         <section className="space-y-4">
           <div className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="HiveAI" width={48} height={48} />
+            <img src="/logo.png" alt="Eutaxia" width={48} height={48} />
             <span
               className="text-display text-lg"
               style={{ fontStretch: "118%" }}
             >
-              Hive<span className="text-primary">AI</span>
+              Eutaxia
             </span>
           </div>
           <p className="text-muted-foreground text-sm">
-            HiveAI — Style & Component Guide
+            Eutaxia — Style & Component Guide
           </p>
         </section>
 
@@ -145,7 +145,7 @@ export function StyleGuide() {
                   </AvatarFallback>
                 </Avatar>
                 <div className="space-y-1">
-                  <p className="text-sm">HiveAI</p>
+                  <p className="text-sm">Eutaxia</p>
                   <p className="text-xs font-mono text-muted-foreground">
                     Status: Active
                   </p>

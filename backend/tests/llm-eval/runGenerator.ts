@@ -1,4 +1,4 @@
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { selectCases } from "./caseSelection.ts";
 import { initORM } from "../../infrastructure/db/orm.ts";
 import type { LangGraphAbstraction, PluginInfo } from "../../core/ai/visual-builder/types.ts";
@@ -27,9 +27,9 @@ interface CaseOutcome {
 }
 
 
-function toPluginInfo(hive: HiveMicrokernel): PluginInfo[] {
-  return hive.getTools().map((t) => {
-    const plugin = hive.getPlugin(t.name);
+function toPluginInfo(kernel: EutaxiaMicrokernel): PluginInfo[] {
+  return kernel.getTools().map((t) => {
+    const plugin = kernel.getPlugin(t.name);
     const shape = (plugin?.schema as any)?.shape;
     const parameterKeys: string[] = [];
     let parametersDescription = "";
@@ -150,16 +150,16 @@ export async function runGeneratorSuite(
   const tempDir = await Deno.makeTempDir();
   await initORM(tempDir);
 
-  const hive = HiveMicrokernel.getInstance();
-  hive.configure({ dataDir: tempDir, model: executorRef.model });
+  const kernel = EutaxiaMicrokernel.getInstance();
+  kernel.configure({ dataDir: tempDir, model: executorRef.model });
   for (const PluginClass of ALL_PLUGINS) {
-    await hive.register(new PluginClass());
+    await kernel.register(new PluginClass());
   }
   for (const PluginClass of ALL_PLUGINS) {
-    await hive.activate(new PluginClass().name);
+    await kernel.activate(new PluginClass().name);
   }
 
-  const availablePlugins = toPluginInfo(hive);
+  const availablePlugins = toPluginInfo(kernel);
   const label = modelRefLabel(executorRef);
 
   const verdicts: EvalVerdict[] = [];

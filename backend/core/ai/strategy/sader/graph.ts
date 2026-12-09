@@ -13,7 +13,7 @@ import {
 } from "./abstention-verificator/node.ts";
 import { Diagnostician, shouldRetry } from "./diagnostician/node.ts";
 import { Executor, shouldDiagnose } from "./executor/node.ts";
-import { HiveQueenResponder } from "./responder/node.ts";
+import { EutaxiaResponder } from "./responder/node.ts";
 import { shouldRespond, Solver } from "./solver/node.ts";
 import { ChatStepSchema, type ChatStep } from "../shared/chat-step.ts";
 
@@ -23,7 +23,7 @@ const StepsValue = new ReducedValue(z.array(ChatStepSchema).default([]), {
   reducer: (current, next) => [...current, ...next],
 });
 
-export const HiveAIState = new StateSchema({
+export const EutaxiaState = new StateSchema({
   messages: MessagesValue,
   chatId: z.string(),
   currentPrompt: z.string(),
@@ -100,31 +100,31 @@ export const HiveAIState = new StateSchema({
   ),
 });
 
-export const HiveMind = new StateGraph(HiveAIState)
+export const EutaxiaGraph = new StateGraph(EutaxiaState)
   .addNode("Solver", Solver)
   .addNode("AbstentionVerificator", AbstentionVerificator)
   .addNode("Executor", Executor)
   .addNode("Diagnostician", Diagnostician)
-  .addNode("HiveQueenResponder", HiveQueenResponder)
+  .addNode("EutaxiaResponder", EutaxiaResponder)
   .addEdge(START, "Solver")
   .addConditionalEdges("Solver", shouldRespond, [
-    "HiveQueenResponder",
+    "EutaxiaResponder",
     "AbstentionVerificator",
     "Solver",
     "Executor",
   ])
   .addConditionalEdges("AbstentionVerificator", shouldConfirmAbstention, [
     "Solver",
-    "HiveQueenResponder",
+    "EutaxiaResponder",
   ])
   .addConditionalEdges("Executor", shouldDiagnose, [
-    "HiveQueenResponder",
+    "EutaxiaResponder",
     "Diagnostician",
     "Solver",
   ])
   .addConditionalEdges("Diagnostician", shouldRetry, [
-    "HiveQueenResponder",
+    "EutaxiaResponder",
     "Solver",
   ])
-  .addEdge("HiveQueenResponder", END)
+  .addEdge("EutaxiaResponder", END)
   .compile();

@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { AppError } from "../../core/api/errors.ts";
 import { ResponseBuilder } from "../../core/api/response.ts";
 import { getSecretStore } from "../../core/secrets/index.ts";
@@ -10,13 +10,13 @@ import { deletePluginConfig } from "./use-cases/delete-plugin-config.ts";
 import type { PluginConfigDeps } from "./types.ts";
 
 function depsFor(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   resolveFields?: PluginConfigDeps["resolveFields"],
 ): PluginConfigDeps {
   return {
     repo: new PluginConfigRepository(getORM()),
     secrets: getSecretStore(),
-    hive,
+    kernel,
     resolveFields,
   };
 }
@@ -32,13 +32,13 @@ function handleAppError(error: unknown, headers: Record<string, string>) {
 }
 
 export async function handleGetPluginConfig(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   headers: Record<string, string>,
   resolveFields?: PluginConfigDeps["resolveFields"],
 ): Promise<Response> {
   try {
-    const fields = await getPluginConfig(depsFor(hive, resolveFields), name);
+    const fields = await getPluginConfig(depsFor(kernel, resolveFields), name);
     return ResponseBuilder.success(fields, { headers });
   } catch (error) {
     return handleAppError(error, headers);
@@ -46,7 +46,7 @@ export async function handleGetPluginConfig(
 }
 
 export async function handleSetPluginConfig(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   key: string,
   request: Request,
@@ -55,7 +55,7 @@ export async function handleSetPluginConfig(
 ): Promise<Response> {
   try {
     const body = await request.json().catch(() => ({}));
-    await setPluginConfig(depsFor(hive, resolveFields), name, key, body.value);
+    await setPluginConfig(depsFor(kernel, resolveFields), name, key, body.value);
     return ResponseBuilder.success(undefined, { headers });
   } catch (error) {
     return handleAppError(error, headers);
@@ -63,14 +63,14 @@ export async function handleSetPluginConfig(
 }
 
 export async function handleDeletePluginConfig(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   key: string,
   headers: Record<string, string>,
   resolveFields?: PluginConfigDeps["resolveFields"],
 ): Promise<Response> {
   try {
-    await deletePluginConfig(depsFor(hive, resolveFields), name, key);
+    await deletePluginConfig(depsFor(kernel, resolveFields), name, key);
     return ResponseBuilder.success(undefined, { headers });
   } catch (error) {
     return handleAppError(error, headers);

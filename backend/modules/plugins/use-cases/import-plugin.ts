@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { ExternalPluginProcessError } from "../../../core/microkernel/external-plugins/external-plugin-host.ts";
 import { PluginConformanceError } from "../../../core/microkernel/plugin-conformance.ts";
 import {
@@ -12,7 +12,7 @@ import { ResponseBuilder } from "../../../core/api/response.ts";
 const MAX_TOTAL_BYTES = 5 * 1024 * 1024; //5MB
 
 export async function handleImportPlugin(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   req: Request,
   headers: Record<string, string>,
 ): Promise<Response> {
@@ -53,10 +53,10 @@ export async function handleImportPlugin(
     );
     const files = pluginFilesFromPluginZip(entries);
 
-    tempDir = await Deno.makeTempDir({ prefix: "hiveai-plugin-import-" });
+    tempDir = await Deno.makeTempDir({ prefix: "eutaxia-plugin-import-" });
     await writePluginFiles(tempDir, files);
 
-    const plugin = await hive.importExternalPlugin(tempDir);
+    const plugin = await kernel.importExternalPlugin(tempDir);
     return ResponseBuilder.success(
       { name: plugin.name, description: plugin.description },
       { headers },

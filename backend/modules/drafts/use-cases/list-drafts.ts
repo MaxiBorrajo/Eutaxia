@@ -1,11 +1,11 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { getDraftRepository } from "../lib/draft-context.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 
 export async function handleListDrafts(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   headers: Record<string, string>,
 ): Promise<Response> {
-  const drafts = await getDraftRepository(hive).list();
+  const drafts = await getDraftRepository(kernel).list();
   return ResponseBuilder.success({ drafts }, { headers });
 }

@@ -1,16 +1,16 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { Hono } from "hono";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import { draftsRouter } from "../../../../modules/drafts/router.ts";
 
 async function makeTestApp() {
   const tempDir = await Deno.makeTempDir();
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: tempDir });
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: tempDir });
 
-  const app = new Hono<{ Variables: { hive: HiveMicrokernel } }>();
+  const app = new Hono<{ Variables: { kernel: EutaxiaMicrokernel } }>();
   app.use("*", async (c, next) => {
-    c.set("hive", hive);
+    c.set("kernel", kernel);
     await next();
   });
   app.route("/api/drafts", draftsRouter);
@@ -19,7 +19,7 @@ async function makeTestApp() {
 }
 
 async function createDraft(
-  app: Hono<{ Variables: { hive: HiveMicrokernel } }>,
+  app: Hono<{ Variables: { kernel: EutaxiaMicrokernel } }>,
   name: string,
 ) {
   return app.request("/api/drafts", {

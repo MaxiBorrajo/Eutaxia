@@ -3,7 +3,7 @@ import { initORM } from "../../../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../../../infrastructure/db/repositories/execution-repository.ts";
 import { ApiKeyRepository } from "../../../../../infrastructure/db/repositories/api-key-repository.ts";
 import { ModelUsageRepository } from "../../../../../infrastructure/db/repositories/model-usage-repository.ts";
-import { HiveMicrokernel } from "../../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../../core/microkernel/eutaxia-microkernel.ts";
 import CounterPlugin from "../../../../../plugins/counter/index.ts";
 import { runExecution } from "../../../../../modules/executions/use-cases/run-execution/run-execution.ts";
 import { listRuns } from "../../../../../modules/executions/use-cases/list-runs.ts";
@@ -12,13 +12,13 @@ import type { LangGraphAbstraction } from "../../../../../core/ai/visual-builder
 
 async function setup() {
   const db = await initORM(await Deno.makeTempDir());
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: await Deno.makeTempDir() });
-  await hive.register(new CounterPlugin());
-  await hive.activate("counter");
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: await Deno.makeTempDir() });
+  await kernel.register(new CounterPlugin());
+  await kernel.activate("counter");
   return {
     db,
-    hive,
+    kernel,
     executions: new ExecutionRepository(db),
     keys: new ApiKeyRepository(db),
     usage: new ModelUsageRepository(db),
@@ -60,7 +60,7 @@ async function runOnce(
 ) {
   const res = await runExecution(
     s.db,
-    s.hive,
+    s.kernel,
     executionId,
     { counter_name: counter, action: "get" },
     {},
@@ -239,7 +239,7 @@ Deno.test("editing a graph by hand keeps the model that orchestrated it", async 
 
   const response = await updateExecutionGraph(
     s.db,
-    s.hive,
+    s.kernel,
     execution.id,
     edited,
     undefined,

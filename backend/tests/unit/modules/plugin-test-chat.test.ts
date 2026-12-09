@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { join } from "node:path";
-import { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import {
   buildPluginTool,
   sanitizeHistory,
@@ -36,9 +36,9 @@ Deno.test("sanitizeHistory keeps only well-formed turns and caps the length", ()
 });
 
 Deno.test("the plugin is exposed as a tool with its real input schema and really runs", async () => {
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: await Deno.makeTempDir() });
-  const handle = await hive.probeExternalPlugin(await pluginDir());
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: await Deno.makeTempDir() });
+  const handle = await kernel.probeExternalPlugin(await pluginDir());
   try {
     const props = (handle.jsonSchema as { properties?: Record<string, unknown> }).properties;
     assert(props && "action" in props && "name" in props, "schema should list the real params");
@@ -53,8 +53,8 @@ Deno.test("the plugin is exposed as a tool with its real input schema and really
 });
 
 Deno.test("installed plugin sources are readable, others are 404", async () => {
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: await Deno.makeTempDir() });
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: await Deno.makeTempDir() });
 
   const writer = new ZipWriter(new BlobWriter("application/zip"));
   await writer.add("counter/index.ts", new Blob([await Deno.readTextFile(COUNTER)]).stream());
@@ -62,20 +62,20 @@ Deno.test("installed plugin sources are readable, others are 404", async () => {
   const form = new FormData();
   form.append("file", zip, "counter.zip");
   const imported = await handleImportPlugin(
-    hive,
+    kernel,
     new Request("http://localhost/x", { method: "POST", body: form }),
     headers,
   );
   assertEquals(imported.status, 200);
 
   try {
-    const res = await handleGetPluginFiles(hive, "counter", headers);
+    const res = await handleGetPluginFiles(kernel, "counter", headers);
     assertEquals(res.status, 200);
     const names = (await res.json()).data.files.map((f: { name: string }) => f.name).sort();
     assertEquals(names, ["bee-plugin.ts", "index.ts"]);
 
-    assertEquals((await handleGetPluginFiles(hive, "nope", headers)).status, 404);
+    assertEquals((await handleGetPluginFiles(kernel, "nope", headers)).status, 404);
   } finally {
-    await hive.removeExternalPlugin("counter");
+    await kernel.removeExternalPlugin("counter");
   }
 });

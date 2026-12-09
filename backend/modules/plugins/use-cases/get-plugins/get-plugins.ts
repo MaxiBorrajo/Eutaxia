@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import type { BeePlugin } from "../../../../core/microkernel/bee-plugin.ts";
 import type { z } from "zod";
 import type { PluginParameterDto } from "../../types.ts";
@@ -15,16 +15,16 @@ function describeParameters(plugin: BeePlugin): PluginParameterDto[] {
   }));
 }
 
-export function getPlugins(hive: HiveMicrokernel): GetPluginsResponse {
-  return hive
+export function getPlugins(kernel: EutaxiaMicrokernel): GetPluginsResponse {
+  return kernel
     .getRegisteredPlugins()
     .map((plugin: BeePlugin) => ({
       name: plugin.name,
       description: plugin.description,
-      active: hive.isActive(plugin.name),
+      active: kernel.isActive(plugin.name),
       selectionTests: plugin.selectionTests || [],
       executionTests: plugin.executionTests || [],
-      isExternal: hive.isExternalPlugin(plugin.name),
+      isExternal: kernel.isExternalPlugin(plugin.name),
       parameters: describeParameters(plugin),
       configFields: plugin.configFields,
     }))
@@ -40,9 +40,9 @@ export function getPlugins(hive: HiveMicrokernel): GetPluginsResponse {
 }
 
 export function handleGetPlugins(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   headers: Record<string, string>,
 ): Response {
-  const plugins = getPlugins(hive);
+  const plugins = getPlugins(kernel);
   return ResponseBuilder.success(plugins, { headers });
 }

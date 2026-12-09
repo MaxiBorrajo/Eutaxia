@@ -4,14 +4,14 @@ import { getCurrentModelRef } from "../../../core/ai/providers/current-model.ts"
 import { isModelInUse } from "../../../core/ai/activity-tracker.ts";
 import { invalidateLocalNumCtx } from "../../../core/ai/providers/local-context.ts";
 import { EMBEDDING_MODEL } from "../../../core/memory/embeddings.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { getORM } from "../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../infrastructure/db/repositories/execution-repository.ts";
 import { findLocalModelUsage } from "./find-model-usage.ts";
 import { fetchModelInfo } from "./get-model-info.ts";
 
 export async function deleteModel(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string | undefined,
   headers: Record<string, string>,
 ): Promise<Response> {
@@ -30,7 +30,7 @@ export async function deleteModel(
     );
   }
 
-  const active = getCurrentModelRef(hive.getConfig());
+  const active = getCurrentModelRef(kernel.getConfig());
   if (active.provider === "ollama" && active.model === name) {
     return ResponseBuilder.error(
       [`'${name}' is the active model. Select another model before deleting it.`],
@@ -62,7 +62,7 @@ export async function deleteModel(
 }
 
 export async function getModelDeletionImpact(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   headers: Record<string, string>,
 ): Promise<Response> {
@@ -75,7 +75,7 @@ export async function getModelDeletionImpact(
   }
   const usage = await findLocalModelUsage(
     new ExecutionRepository(getORM()),
-    hive.getConfig(),
+    kernel.getConfig(),
     name,
   );
   return ResponseBuilder.success({

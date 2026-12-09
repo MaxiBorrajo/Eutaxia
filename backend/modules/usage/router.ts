@@ -1,12 +1,12 @@
 import { Hono } from "hono";
 import { ResponseBuilder } from "../../core/api/response.ts";
-import type { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { getORM } from "../../infrastructure/db/orm.ts";
 import { ModelUsageRepository } from "../../infrastructure/db/repositories/model-usage-repository.ts";
 import { parseUsageFilters } from "./parse-usage-filters.ts";
 
 export const usageRouter = new Hono<{
-  Variables: { hive: HiveMicrokernel };
+  Variables: { kernel: EutaxiaMicrokernel };
 }>();
 
 usageRouter.get("/", async (c) => {

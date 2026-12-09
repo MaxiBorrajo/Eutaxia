@@ -1,10 +1,10 @@
 import { Hono } from "hono";
-import type { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { handleGetHardware } from "./use-cases/get-hardware.ts";
 
 export const hardwareRouter = new Hono<{
-  Variables: { hive: HiveMicrokernel };
+  Variables: { kernel: EutaxiaMicrokernel };
 }>();
 
 hardwareRouter.get("/", (c) =>
-  handleGetHardware(c.get("hive"), { "content-type": "application/json" }));
+  handleGetHardware(c.get("kernel"), { "content-type": "application/json" }));

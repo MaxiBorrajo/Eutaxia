@@ -33,8 +33,8 @@ Deno.test("evalChildCommand - runs main.ts through deno in dev, the app binary i
   assertEquals(dev.args.at(-2), "eval-profile");
   assertEquals(dev.args[2].endsWith("main.ts"), true);
 
-  const packaged = evalChildCommand(["--executor=x"], "C:/Program Files/HiveAI/HiveAI.exe");
-  assertEquals(packaged, { command: "C:/Program Files/HiveAI/HiveAI.exe", args: ["eval-profile", "--executor=x"] });
+  const packaged = evalChildCommand(["--executor=x"], "C:/Program Files/Eutaxia/Eutaxia.exe");
+  assertEquals(packaged, { command: "C:/Program Files/Eutaxia/Eutaxia.exe", args: ["eval-profile", "--executor=x"] });
 });
 
 /** A fake child process whose output and exit the test controls. */

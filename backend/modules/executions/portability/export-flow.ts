@@ -5,7 +5,7 @@ import type {
   GraphNode,
   LangGraphAbstraction,
 } from "../../../core/ai/visual-builder/types.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import type { AppDatabase } from "../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../infrastructure/db/repositories/execution-repository.ts";
 import { saveToDownloads } from "../../../core/files/save-to-downloads.ts";
@@ -55,12 +55,12 @@ export function safeFlowFilename(name: string): string {
     .replace(/[^A-Za-z0-9._-]+/g, "_")
     .slice(0, MAX_FILENAME_STEM)
     .replace(/^_+|_+$/g, "");
-  return `${stem || "flow"}.hiveai-flow.zip`;
+  return `${stem || "flow"}.eutaxia-flow.zip`;
 }
 
 export async function exportFlow(
   db: AppDatabase,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   id: number,
   headers: Record<string, string>,
   options: {
@@ -93,7 +93,7 @@ export async function exportFlow(
 
     const requiredPlugins = collectRequiredPlugins(graph).map((name) => ({
       name,
-      external: hive.isExternalPlugin(name),
+      external: kernel.isExternalPlugin(name),
     }));
 
     // Exporting writes a file to disk, so secrets are reported first and the
@@ -109,7 +109,7 @@ export async function exportFlow(
     const bundledPlugins: Record<string, Record<string, Uint8Array>> = {};
     for (const { name, external } of requiredPlugins) {
       if (!external) continue;
-      const dir = await hive.getExternalPluginDir(name);
+      const dir = await kernel.getExternalPluginDir(name);
       if (!dir) continue;
       bundledPlugins[name] = await readPluginFiles(dir);
     }

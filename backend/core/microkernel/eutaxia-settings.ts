@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
 import type { ModelProvider } from "../ai/providers/types.ts";
 
-export interface HiveSettings {
+export interface EutaxiaSettings {
   dataDir: string;
   configDir: string;
   model: string;
@@ -17,18 +17,18 @@ export interface HiveSettings {
 }
 
 const PERSISTED_KEYS = ["model", "modelProvider", "modelKeyId", "ollamaKvCacheType", "ollamaFlashAttention", "ollamaServerPromptDismissed", "runInBackground"] as const;
-type PersistedSettings = Pick<HiveSettings, (typeof PERSISTED_KEYS)[number]>;
+type PersistedSettings = Pick<EutaxiaSettings, (typeof PERSISTED_KEYS)[number]>;
 
 const SETTINGS_FILE_NAME = "settings.json";
 
-export class HiveConfig {
-  constructor(private settings: HiveSettings) {}
+export class EutaxiaConfig {
+  constructor(private settings: EutaxiaSettings) {}
 
-  get<K extends keyof HiveSettings>(key: K): HiveSettings[K] {
+  get<K extends keyof EutaxiaSettings>(key: K): EutaxiaSettings[K] {
     return this.settings[key];
   }
 
-  set(patch: Partial<HiveSettings>): void {
+  set(patch: Partial<EutaxiaSettings>): void {
     Object.assign(this.settings, patch);
     this.persist();
   }
@@ -60,7 +60,7 @@ export class HiveConfig {
         ),
       )
       .catch((error) => {
-        console.error("Failed to persist Hive settings:", error);
+        console.error("Failed to persist Eutaxia settings:", error);
       });
   }
 
@@ -78,7 +78,7 @@ export class HiveConfig {
       Object.assign(this.settings, known);
     } catch (error) {
       if (!(error instanceof Deno.errors.NotFound)) {
-        console.error("Failed to load Hive settings:", error);
+        console.error("Failed to load Eutaxia settings:", error);
       }
     }
   }

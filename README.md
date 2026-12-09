@@ -1,8 +1,8 @@
-# HiveAI
+# Eutaxia
 
 Agente de IA de escritorio con arquitectura de plugins. Corre modelos localmente y se extiende con módulos reutilizables que funcionan igual con un modelo local o uno en la nube.
 
-El problema que ataca no es el costo ni la privacidad: es que hoy todo lo que construís sobre una IA (MCPs, reglas, extensiones, conocimiento acumulado) queda atado al ecosistema cerrado de un único proveedor. HiveAI es la capa neutral que falta — construís una extensión una vez y la usás con el modelo que quieras, sin reescribirla.
+El problema que ataca no es el costo ni la privacidad: es que hoy todo lo que construís sobre una IA (MCPs, reglas, extensiones, conocimiento acumulado) queda atado al ecosistema cerrado de un único proveedor. Eutaxia es la capa neutral que falta — construís una extensión una vez y la usás con el modelo que quieras, sin reescribirla.
 
 > Trabajo Integrador de Programación — Universidad Nacional de Quilmes.
 
@@ -72,10 +72,10 @@ Al finalizar, el ejecutable listo para usar se encontrará dentro de la carpeta 
 
 Cada merge a `main` publica solo la próxima versión de patch (`v0.1.0` → `v0.1.1`) con `.github/workflows/release.yml`; el último tag `v*` es la fuente de verdad y no se commitea nada de vuelta. Los cambios que solo tocan `*.md` no generan release. Para probar los builds sin publicar, pusheá una rama `release-test/<nombre>` (solo compila) o, ya en `main`, corré el workflow a mano (*Actions → Release → Run workflow*) con `dry_run` activado.
 
-- **Qué se publica:** un instalador por plataforma, con la versión en el nombre: `HiveAI-X.Y.Z-linux-x86_64.deb` (se abre con doble clic en la tienda de software) y `HiveAI-X.Y.Z-windows-x86_64.msi`. macOS no se publica por ahora.
+- **Qué se publica:** un instalador por plataforma, con la versión en el nombre: `Eutaxia-X.Y.Z-linux-x86_64.deb` (se abre con doble clic en la tienda de software) y `Eutaxia-X.Y.Z-windows-x86_64.msi`. macOS no se publica por ahora.
 - **Cómo se entera la app:** `GET /api/app/update` (`backend/modules/app-updates/`) compara la versión compilada en el binario (`Deno.desktopVersion`) con la última release de GitHub, cacheado una hora. El frontend muestra un aviso con el link al instalador de ese sistema; el usuario lo descarga e instala encima.
 - **Por qué no se actualiza solo:** `Deno.autoUpdate` parchea un archivo junto al ejecutable, y el `.deb` instala en `/usr/lib` (de root) y en Windows Deno no puede reemplazar la DLL cargada. Si en algún momento se vuelve a una carpeta portable en Linux, se podría retomar (ver el historial de git).
-- **En desarrollo** no hay versión compilada y no avisa nada. Para ver el aviso, levantá el backend con `HIVEAI_VERSION_OVERRIDE=0.0.1`.
+- **En desarrollo** no hay versión compilada y no avisa nada. Para ver el aviso, levantá el backend con `EUTAXIA_VERSION_OVERRIDE=0.0.1`.
 
 ---
 
@@ -103,7 +103,7 @@ Al agregar un test nuevo, creá su archivo en `tests/unit/<misma-ruta-que-el-có
 
 **Mockear el LLM:** cualquier test que pase por un nodo del grafo (`ChatOllama`, `Scout.stream`, etc.) debe mockear la respuesta del modelo — no depender de que Ollama esté corriendo. El LLM es no determinístico y lento; lo que se testea acá es que el grafo/routing reaccione bien a una respuesta dada, no la calidad de esa respuesta. Para eso está el eval de LLM (ver abajo).
 
-**Cuidado con los singletons:** `HiveMicrokernel` y el cliente de la base de datos (`infrastructure/db/orm.ts`) son singletons de proceso. Para tests, instanciá tu propio `new HiveMicrokernel()` en vez de `HiveMicrokernel.getInstance()`, y apuntá `dataDir`/`configDir` a un `Deno.makeTempDir()` — así los tests no interfieren entre sí ni tocan datos reales del usuario. Excepción: `initORM()` también es singleton de proceso, así que varios tests en el mismo archivo terminan compartiendo la misma DB temporal — usá nombres únicos por test para no pisarte con otros tests del mismo archivo.
+**Cuidado con los singletons:** `EutaxiaMicrokernel` y el cliente de la base de datos (`infrastructure/db/orm.ts`) son singletons de proceso. Para tests, instanciá tu propio `new EutaxiaMicrokernel()` en vez de `EutaxiaMicrokernel.getInstance()`, y apuntá `dataDir`/`configDir` a un `Deno.makeTempDir()` — así los tests no interfieren entre sí ni tocan datos reales del usuario. Excepción: `initORM()` también es singleton de proceso, así que varios tests en el mismo archivo terminan compartiendo la misma DB temporal — usá nombres únicos por test para no pisarte con otros tests del mismo archivo.
 
 ### Cobertura (coverage)
 

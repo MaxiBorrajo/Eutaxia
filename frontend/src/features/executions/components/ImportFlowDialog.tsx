@@ -16,7 +16,7 @@ import {
 import { reportSuccess, reportWarning } from "@/lib/toastManager";
 
 interface ImportFlowDialogProps {
-  /** The chosen .hiveai-flow.zip, or null while the dialog is closed. */
+  /** The chosen .eutaxia-flow.zip, or null while the dialog is closed. */
   file: File | null;
   onClose: () => void;
   onImported: (executionId: string) => void;

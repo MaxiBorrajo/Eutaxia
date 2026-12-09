@@ -239,11 +239,11 @@ function SettingsStep({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        Schedules only run while HiveAI is open. Turn both on so it starts with
+        Schedules only run while Eutaxia is open. Turn both on so it starts with
         your computer and keeps running when you close the window.
       </p>
       <label className="flex items-center justify-between gap-3 text-sm">
-        Open HiveAI when I log in
+        Open Eutaxia when I log in
         <Switch
           checked={background?.launchAtLogin ?? false}
           onCheckedChange={(launchAtLogin) => onChange({ launchAtLogin })}

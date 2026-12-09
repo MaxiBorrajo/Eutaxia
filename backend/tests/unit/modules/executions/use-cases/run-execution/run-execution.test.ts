@@ -1,18 +1,18 @@
 import { assertEquals, assertExists } from "@std/assert";
 import { initORM } from "../../../../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../../../../infrastructure/db/repositories/execution-repository.ts";
-import { HiveMicrokernel } from "../../../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../../../core/microkernel/eutaxia-microkernel.ts";
 import CounterPlugin from "../../../../../../plugins/counter/index.ts";
 import { runExecution } from "../../../../../../modules/executions/use-cases/run-execution/run-execution.ts";
 import type { LangGraphAbstraction } from "../../../../../../core/ai/visual-builder/types.ts";
 
-async function makeHiveWithCounter() {
+async function makeKernelWithCounter() {
   const tempDir = await Deno.makeTempDir();
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: tempDir });
-  await hive.register(new CounterPlugin());
-  await hive.activate("counter");
-  return hive;
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: tempDir });
+  await kernel.register(new CounterPlugin());
+  await kernel.activate("counter");
+  return kernel;
 }
 
 async function makeRepo() {
@@ -69,16 +69,16 @@ async function readSseStream(response: Response): Promise<{ events: string[]; do
 
 Deno.test("runExecution - returns 404 when the execution id does not exist", async () => {
   const repo = await makeRepo();
-  const hive = await makeHiveWithCounter();
+  const kernel = await makeKernelWithCounter();
   const db = (repo as any).db;
 
-  const res = await runExecution(db, hive, 999_999, {}, {});
+  const res = await runExecution(db, kernel, 999_999, {}, {});
   assertEquals(res.status, 404);
 });
 
 Deno.test("runExecution - returns 404 when the execution has no associated graph", async () => {
   const repo = await makeRepo();
-  const hive = await makeHiveWithCounter();
+  const kernel = await makeKernelWithCounter();
   const db = (repo as any).db;
 
   const execution = await repo.create({
@@ -87,13 +87,13 @@ Deno.test("runExecution - returns 404 when the execution has no associated graph
     updatedAt: Date.now(),
   });
 
-  const res = await runExecution(db, hive, execution.id, {}, {});
+  const res = await runExecution(db, kernel, execution.id, {}, {});
   assertEquals(res.status, 404);
 });
 
 Deno.test("runExecution - runs a single plugin node end to end and persists history", async () => {
   const repo = await makeRepo();
-  const hive = await makeHiveWithCounter();
+  const kernel = await makeKernelWithCounter();
   const db = (repo as any).db;
 
   const execution = await repo.create({
@@ -111,7 +111,7 @@ Deno.test("runExecution - runs a single plugin node end to end and persists hist
 
   const res = await runExecution(
     db,
-    hive,
+    kernel,
     execution.id,
     { counter_name: "run-execution-test-counter", action: "increment" },
     {},
@@ -135,7 +135,7 @@ Deno.test("runExecution - runs a single plugin node end to end and persists hist
 
 Deno.test("runExecution - a second run on the same execution increments the iteration counter", async () => {
   const repo = await makeRepo();
-  const hive = await makeHiveWithCounter();
+  const kernel = await makeKernelWithCounter();
   const db = (repo as any).db;
 
   const execution = await repo.create({
@@ -154,7 +154,7 @@ Deno.test("runExecution - a second run on the same execution increments the iter
 
   const firstRes = await runExecution(
     db,
-    hive,
+    kernel,
     execution.id,
     { counter_name: "run-execution-iter-counter", action: "get" },
     {},
@@ -164,7 +164,7 @@ Deno.test("runExecution - a second run on the same execution increments the iter
 
   const secondRes = await runExecution(
     db,
-    hive,
+    kernel,
     execution.id,
     { counter_name: "run-execution-iter-counter", action: "get" },
     {},
@@ -175,7 +175,7 @@ Deno.test("runExecution - a second run on the same execution increments the iter
 
 Deno.test("runExecution - a plugin node referencing an unregistered tool fails fast with a 422 listing the missing plugins (checked before compiling the graph)", async () => {
   const repo = await makeRepo();
-  const hive = await makeHiveWithCounter();
+  const kernel = await makeKernelWithCounter();
   const db = (repo as any).db;
 
   const execution = await repo.create({
@@ -208,7 +208,7 @@ Deno.test("runExecution - a plugin node referencing an unregistered tool fails f
   });
   await repo.update(execution.id, { lastGraphId: graph.id });
 
-  const res = await runExecution(db, hive, execution.id, {}, {});
+  const res = await runExecution(db, kernel, execution.id, {}, {});
   assertEquals(res.status, 422);
   const body = await res.json();
   assertEquals(body.data.missingPlugins, ["does-not-exist"]);
@@ -217,9 +217,9 @@ Deno.test("runExecution - a plugin node referencing an unregistered tool fails f
 Deno.test("runExecution: a built-in plugin switched off for the chat still runs in an execution", async () => {
   const db = await initORM(await Deno.makeTempDir());
   const repo = new ExecutionRepository(db);
-  const hive = await makeHiveWithCounter();
-  await hive.deactivate("counter");
-  assertEquals(hive.isActive("counter"), false);
+  const kernel = await makeKernelWithCounter();
+  await kernel.deactivate("counter");
+  assertEquals(kernel.isActive("counter"), false);
 
   const now = Date.now();
   const execution = await repo.create({ name: "inactive-builtin", createdAt: now, updatedAt: now });
@@ -231,7 +231,7 @@ Deno.test("runExecution: a built-in plugin switched off for the chat still runs 
   });
   await repo.update(execution.id, { lastGraphId: graph.id });
 
-  const res = await runExecution(db, hive, execution.id, { counter_name: "x", action: "increment" }, {});
+  const res = await runExecution(db, kernel, execution.id, { counter_name: "x", action: "increment" }, {});
   assertEquals(res.status, 200);
   const { events, done } = await readSseStream(res);
   assertEquals(events.includes("error"), false);
@@ -241,10 +241,10 @@ Deno.test("runExecution: a built-in plugin switched off for the chat still runs 
 Deno.test("runExecution: an imported plugin that is not active is refused up front, with its name", async () => {
   const db = await initORM(await Deno.makeTempDir());
   const repo = new ExecutionRepository(db);
-  const hive = await makeHiveWithCounter();
+  const kernel = await makeKernelWithCounter();
   // Stand-in for an imported plugin: external, and its subprocess is not running.
-  hive.isExternalPlugin = (name: string) => name === "counter";
-  await hive.deactivate("counter");
+  kernel.isExternalPlugin = (name: string) => name === "counter";
+  await kernel.deactivate("counter");
 
   const now = Date.now();
   const execution = await repo.create({ name: "stopped-external", createdAt: now, updatedAt: now });
@@ -256,15 +256,15 @@ Deno.test("runExecution: an imported plugin that is not active is refused up fro
   });
   await repo.update(execution.id, { lastGraphId: graph.id });
 
-  const res = await runExecution(db, hive, execution.id, {}, {});
+  const res = await runExecution(db, kernel, execution.id, {}, {});
   assertEquals(res.status, 422);
   const body = await res.json();
   assertEquals(body.data.inactivePlugins, ["counter"]);
   assertEquals(body.errors[0].includes("Activate them in Plugins"), true);
 
   // Once it is active again, the same execution is accepted.
-  await hive.activate("counter");
-  const ok = await runExecution(db, hive, execution.id, { counter_name: "x", action: "increment" }, {});
+  await kernel.activate("counter");
+  const ok = await runExecution(db, kernel, execution.id, { counter_name: "x", action: "increment" }, {});
   assertEquals(ok.status, 200);
   await ok.body?.cancel();
 });

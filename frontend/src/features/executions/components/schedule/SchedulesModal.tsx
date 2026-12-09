@@ -159,7 +159,7 @@ export function SchedulesModal({
             <DialogTitle>Schedule</DialogTitle>
             {editing === null && (
               <DialogDescription>
-                Run this execution on its own. HiveAI must be open (it can stay
+                Run this execution on its own. Eutaxia must be open (it can stay
                 in the background) at the scheduled time.
               </DialogDescription>
             )}
@@ -201,7 +201,7 @@ export function SchedulesModal({
               <div className="flex items-start gap-2">
                 <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
                 <p>
-                  HiveAI was not running for{" "}
+                  Eutaxia was not running for{" "}
                   {missed.reduce((n, r) => n + r.missedCount, 0)} scheduled
                   run(s). They were <strong>not</strong> run automatically.
                 </p>
@@ -326,12 +326,12 @@ export function SchedulesModal({
             <section className="flex flex-col gap-2 border-t border-border pt-3">
               {needsBackground && (
                 <p className="text-xs text-amber-600 dark:text-amber-400">
-                  Schedules only run while HiveAI is open. Turn both on so it
+                  Schedules only run while Eutaxia is open. Turn both on so it
                   starts with your computer and keeps running when closed.
                 </p>
               )}
               <label className="flex items-center justify-between gap-3 text-sm">
-                Open HiveAI when I log in
+                Open Eutaxia when I log in
                 <Switch
                   checked={background.launchAtLogin}
                   onCheckedChange={(launchAtLogin) =>
@@ -349,7 +349,7 @@ export function SchedulesModal({
                 />
               </label>
               <p className="text-xs text-muted-foreground">
-                Closing the window keeps HiveAI running, so scheduled runs
+                Closing the window keeps Eutaxia running, so scheduled runs
                 continue.
               </p>
             </section>

@@ -1,5 +1,5 @@
 import type { LangGraphAbstraction } from "../../../core/ai/visual-builder/types.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 
 /** Names of plugins referenced by plugin nodes and LLM nodes. */
 export function collectRequiredPlugins(graph: LangGraphAbstraction): string[] {
@@ -20,17 +20,17 @@ export function collectRequiredPlugins(graph: LangGraphAbstraction): string[] {
 
 export function findMissingPlugins(
   graph: LangGraphAbstraction,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
 ): string[] {
-  return collectRequiredPlugins(graph).filter((n) => !hive.getPlugin(n));
+  return collectRequiredPlugins(graph).filter((n) => !kernel.getPlugin(n));
 }
 
 export function findInactivePlugins(
   graph: LangGraphAbstraction,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
 ): string[] {
   return collectRequiredPlugins(graph).filter(
-    (n) => hive.getPlugin(n) && !hive.isActive(n),
+    (n) => kernel.getPlugin(n) && !kernel.isActive(n),
   );
 }
 
@@ -41,9 +41,9 @@ export function findInactivePlugins(
  */
 export function findStoppedExternalPlugins(
   graph: LangGraphAbstraction,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
 ): string[] {
   return collectRequiredPlugins(graph).filter(
-    (n) => hive.getPlugin(n) && hive.isExternalPlugin(n) && !hive.isActive(n),
+    (n) => kernel.getPlugin(n) && kernel.isExternalPlugin(n) && !kernel.isActive(n),
   );
 }

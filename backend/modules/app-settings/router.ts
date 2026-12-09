@@ -1,29 +1,29 @@
 import { Hono } from "hono";
 import { AppError } from "../../core/api/errors.ts";
 import { ResponseBuilder } from "../../core/api/response.ts";
-import type { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { isAutostartEnabled, setAutostart } from "./autostart.ts";
 import { showAppWindow } from "./window-controls.ts";
 
 export const appSettingsRouter = new Hono<{
-  Variables: { hive: HiveMicrokernel };
+  Variables: { kernel: EutaxiaMicrokernel };
 }>();
 
-async function snapshot(hive: HiveMicrokernel) {
+async function snapshot(kernel: EutaxiaMicrokernel) {
   return {
     launchAtLogin: await isAutostartEnabled(),
-    runInBackground: hive.getConfig().get("runInBackground"),
+    runInBackground: kernel.getConfig().get("runInBackground"),
   };
 }
 
 appSettingsRouter.get("/background", async (c) =>
-  ResponseBuilder.success(await snapshot(c.get("hive"))));
+  ResponseBuilder.success(await snapshot(c.get("kernel"))));
 
 appSettingsRouter.put("/background", async (c) => {
-  const hive = c.get("hive");
+  const kernel = c.get("kernel");
   const body = await c.req.json().catch(() => ({}));
   if (typeof body.runInBackground === "boolean") {
-    hive.getConfig().set({ runInBackground: body.runInBackground });
+    kernel.getConfig().set({ runInBackground: body.runInBackground });
   }
   if (typeof body.launchAtLogin === "boolean") {
     try {
@@ -35,7 +35,7 @@ appSettingsRouter.put("/background", async (c) => {
       );
     }
   }
-  return ResponseBuilder.success(await snapshot(hive));
+  return ResponseBuilder.success(await snapshot(kernel));
 });
 
 /** Used by a second launch to bring this instance's window forward. */

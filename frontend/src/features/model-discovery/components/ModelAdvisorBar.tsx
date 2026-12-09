@@ -25,7 +25,7 @@ interface ModelAdvisorBarProps {
   onResult: (query: string, result: SuggestResult) => void;
 }
 
-const STORAGE_KEY = "hiveai.modelAdvisor";
+const STORAGE_KEY = "eutaxia.modelAdvisor";
 
 function loadChoice(): ModelChoice | null {
   try {

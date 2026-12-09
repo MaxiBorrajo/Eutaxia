@@ -1,52 +1,52 @@
 import { assert, assertFalse } from "@std/assert";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import { initORM } from "../../../../infrastructure/db/orm.ts";
 import { PluginStateRepository } from "../../../../infrastructure/db/repositories/plugin-state-repository.ts";
 import CounterPlugin from "../../../../plugins/counter/index.ts";
 
-async function makeHive(pluginName: string) {
+async function makeKernel(pluginName: string) {
   const tempDir = await Deno.makeTempDir();
   const db = await initORM(tempDir);
   const repository = new PluginStateRepository(db);
 
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: tempDir });
-  hive.setPluginStateRepository(repository);
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: tempDir });
+  kernel.setPluginStateRepository(repository);
 
   const plugin = new CounterPlugin();
   plugin.name = pluginName;
-  await hive.register(plugin);
+  await kernel.register(plugin);
 
-  return { hive, repository, tempDir, pluginName };
+  return { kernel, repository, tempDir, pluginName };
 }
 
-Deno.test("activate() persists the active state so it survives a fresh HiveMicrokernel instance", async () => {
-  const { hive, repository, pluginName } = await makeHive("persist-activate");
+Deno.test("activate() persists the active state so it survives a fresh EutaxiaMicrokernel instance", async () => {
+  const { kernel, repository, pluginName } = await makeKernel("persist-activate");
 
-  await hive.activate(pluginName);
+  await kernel.activate(pluginName);
 
   const persisted = await repository.findAll();
   assert(persisted.get(pluginName));
 });
 
 Deno.test("deactivate() persists the inactive state", async () => {
-  const { hive, repository, pluginName } = await makeHive("persist-deactivate");
+  const { kernel, repository, pluginName } = await makeKernel("persist-deactivate");
 
-  await hive.activate(pluginName);
-  await hive.deactivate(pluginName);
+  await kernel.activate(pluginName);
+  await kernel.deactivate(pluginName);
 
   const persisted = await repository.findAll();
   assertFalse(persisted.get(pluginName));
 });
 
 Deno.test("restorePersistedActiveStates() re-activates a plugin that was persisted as active on a fresh instance (simulated restart)", async () => {
-  const { repository, pluginName, tempDir } = await makeHive(
+  const { repository, pluginName, tempDir } = await makeKernel(
     "restart-reactivate",
   );
 
   await repository.setActive(pluginName, true);
   
-  const restarted = new HiveMicrokernel();
+  const restarted = new EutaxiaMicrokernel();
   restarted.configure({ dataDir: tempDir });
   restarted.setPluginStateRepository(repository);
   const plugin = new CounterPlugin();
@@ -59,15 +59,15 @@ Deno.test("restorePersistedActiveStates() re-activates a plugin that was persist
 });
 
 Deno.test("restorePersistedActiveStates() deactivates a plugin that was persisted as inactive, overriding the default-active startup state", async () => {
-  const { hive, repository, pluginName, tempDir } = await makeHive(
+  const { kernel, repository, pluginName, tempDir } = await makeKernel(
     "restart-deactivate",
   );
 
-  await hive.activate(pluginName);
+  await kernel.activate(pluginName);
   
-  await hive.deactivate(pluginName);
+  await kernel.deactivate(pluginName);
 
-  const restarted = new HiveMicrokernel();
+  const restarted = new EutaxiaMicrokernel();
   restarted.configure({ dataDir: tempDir });
   restarted.setPluginStateRepository(repository);
   const plugin = new CounterPlugin();
@@ -85,13 +85,13 @@ Deno.test("restorePersistedActiveStates() deactivates a plugin that was persiste
 });
 
 Deno.test("startup default-activation does not clobber a persisted 'false' before restorePersistedActiveStates runs", async () => {
-  const { repository, pluginName, tempDir } = await makeHive(
+  const { repository, pluginName, tempDir } = await makeKernel(
     "startup-guard",
   );
 
   await repository.setActive(pluginName, false);
 
-  const restarted = new HiveMicrokernel();
+  const restarted = new EutaxiaMicrokernel();
   restarted.configure({ dataDir: tempDir });
   restarted.setPluginStateRepository(repository);
   const plugin = new CounterPlugin();
@@ -110,30 +110,30 @@ Deno.test("startup default-activation does not clobber a persisted 'false' befor
 });
 
 Deno.test("forgetPersistedState() removes the row so a re-imported plugin with the same name starts fresh", async () => {
-  const { hive, repository, pluginName } = await makeHive("forget-state");
+  const { kernel, repository, pluginName } = await makeKernel("forget-state");
 
-  await hive.activate(pluginName);
+  await kernel.activate(pluginName);
   assert((await repository.findAll()).has(pluginName));
 
-  await hive.forgetPersistedState(pluginName);
+  await kernel.forgetPersistedState(pluginName);
   assertFalse((await repository.findAll()).has(pluginName));
 });
 
 Deno.test("restorePersistedActiveState() re-applies the persisted flag to one plugin (publish after editing)", async () => {
-  const { hive, repository, pluginName } = await makeHive("restore-one");
+  const { kernel, repository, pluginName } = await makeKernel("restore-one");
   const other = new CounterPlugin();
   other.name = "restore-other";
-  await hive.register(other);
+  await kernel.register(other);
 
   await repository.setActive(pluginName, true);
   await repository.setActive(other.name, true);
-  assertFalse(hive.isActive(pluginName));
+  assertFalse(kernel.isActive(pluginName));
 
-  await hive.restorePersistedActiveState(pluginName);
+  await kernel.restorePersistedActiveState(pluginName);
 
-  assert(hive.isActive(pluginName));
-  assertFalse(hive.isActive(other.name));
+  assert(kernel.isActive(pluginName));
+  assertFalse(kernel.isActive(other.name));
 
   // Unknown or never-persisted plugins are left alone.
-  await hive.restorePersistedActiveState("not-registered");
+  await kernel.restorePersistedActiveState("not-registered");
 });

@@ -5,7 +5,7 @@ import { createChatModel } from "../../../core/ai/providers/create-chat-model.ts
 import { normalizeProviderError } from "../../../core/ai/providers/errors.ts";
 import type { ModelRef } from "../../../core/ai/providers/types.ts";
 import { invokeWithRetry } from "../../../core/ai/visual-builder/generation/generation-step.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { parseJudgeRef } from "../../executions/use-cases/grade-runs.ts";
 import type { SearchResultItem } from "../types.ts";
 import { defaultDeps, searchModels } from "./model-discovery.ts";
@@ -33,13 +33,13 @@ export interface SuggestResult {
 }
 
 export interface SuggestDeps {
-  pool: (hive: HiveMicrokernel) => Promise<SearchResultItem[]>;
+  pool: (kernel: EutaxiaMicrokernel) => Promise<SearchResultItem[]>;
   ask: (ref: ModelRef, query: string, pool: SearchResultItem[]) => Promise<ModelPick[]>;
 }
 
 /** Real, installable models (with their fit already computed) that the asked model chooses from. */
-async function defaultPool(hive: HiveMicrokernel): Promise<SearchResultItem[]> {
-  const deps = defaultDeps(hive);
+async function defaultPool(kernel: EutaxiaMicrokernel): Promise<SearchResultItem[]> {
+  const deps = defaultDeps(kernel);
   const items = new Map<string, SearchResultItem>();
   let cursor: string | undefined;
   for (let page = 0; page < POOL_PAGES; page++) {
@@ -121,7 +121,7 @@ export function resolvePicks(picks: ModelPick[], pool: SearchResultItem[]): Sugg
 }
 
 export async function handleSuggest(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   body: SuggestBody,
   headers: Record<string, string>,
   deps: SuggestDeps = { pool: defaultPool, ask: defaultAsk },
@@ -137,7 +137,7 @@ export async function handleSuggest(
 
   let pool: SearchResultItem[];
   try {
-    pool = await deps.pool(hive);
+    pool = await deps.pool(kernel);
   } catch {
     return fail("Could not load the model library.", 502);
   }

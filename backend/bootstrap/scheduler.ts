@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../core/microkernel/eutaxia-microkernel.ts";
 import type { AppDatabase } from "../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../infrastructure/db/repositories/execution-repository.ts";
 import { ScheduleRepository } from "../infrastructure/db/repositories/schedule-repository.ts";
@@ -13,9 +13,9 @@ import {
 
 function notify(event: AttentionEvent): void {
   const body = event.kind === "missed"
-    ? `HiveAI was not running for ${event.missedCount} scheduled run(s). Open the app to review them.`
+    ? `Eutaxia was not running for ${event.missedCount} scheduled run(s). Open the app to review them.`
     : `A scheduled run failed: ${event.error}`;
-  notifyUser("HiveAI", body);
+  notifyUser("Eutaxia", body);
 }
 
 async function executionName(db: AppDatabase, executionId: number): Promise<string> {
@@ -24,7 +24,7 @@ async function executionName(db: AppDatabase, executionId: number): Promise<stri
   return execution?.name?.trim() || "Your execution";
 }
 
-export function startAppScheduler(db: AppDatabase, hive: HiveMicrokernel) {
+export function startAppScheduler(db: AppDatabase, kernel: EutaxiaMicrokernel) {
   return startScheduler({
     repo: new ScheduleRepository(db),
     checkRunnable: (schedule) =>
@@ -33,7 +33,7 @@ export function startAppScheduler(db: AppDatabase, hive: HiveMicrokernel) {
       consumeRunResponse(
         await runExecution(
           db,
-          hive,
+          kernel,
           schedule.executionId,
           schedule.input.trim() ? { input: schedule.input } : undefined,
           {},
@@ -45,11 +45,11 @@ export function startAppScheduler(db: AppDatabase, hive: HiveMicrokernel) {
       ),
     onAttention: notify,
     onStarted: async ({ executionId }) => {
-      notifyUser("HiveAI", `${await executionName(db, executionId)} started its scheduled run.`);
+      notifyUser("Eutaxia", `${await executionName(db, executionId)} started its scheduled run.`);
     },
     onCompleted: async ({ executionId }) => {
       const name = await executionName(db, executionId);
-      notifyUser("HiveAI", `${name} finished its scheduled run. Open HiveAI to see the result.`);
+      notifyUser("Eutaxia", `${name} finished its scheduled run. Open Eutaxia to see the result.`);
     },
   });
 }

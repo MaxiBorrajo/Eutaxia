@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import type { NodeRegistry } from "../../../../core/ai/visual-builder/types.ts";
 
 type State = Record<string, any>;
@@ -42,11 +42,11 @@ export function resolveInputMapping(
   return resolved;
 }
 
-export function createPluginNodeRegistry(hive: HiveMicrokernel): NodeRegistry {
+export function createPluginNodeRegistry(kernel: EutaxiaMicrokernel): NodeRegistry {
   return {
     plugin: async (state, config) => {
       const toolName = config.pluginId as string;
-      const tool = hive.getTool(toolName);
+      const tool = kernel.getTool(toolName);
       if (!tool) throw new Error(`Tool ${toolName} not found`);
 
       const inputToTool = resolveInputMapping(

@@ -1,13 +1,13 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 import { getDraftRepository } from "../lib/draft-context.ts";
 
 export async function handleRemoveDraft(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   headers: Record<string, string>,
 ): Promise<Response> {
-  const removed = await getDraftRepository(hive).remove(name);
+  const removed = await getDraftRepository(kernel).remove(name);
   return removed
     ? ResponseBuilder.success(undefined, { headers })
     : ResponseBuilder.error(["Draft not found"], undefined, {

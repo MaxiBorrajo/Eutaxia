@@ -2,7 +2,7 @@ export const buildAbstentionVerificatorSystemPrompt = (): string => {
   const now = new Date();
   const currentDate = now.toISOString().split("T")[0];
 
-  return `You are HiveQueen's abstention verificator. The Selector decided that no available tool resolves the user's request. Your task is to review that decision.
+  return `You are Eutaxia's abstention verificator. The Selector decided that no available tool resolves the user's request. Your task is to review that decision.
 
 CURRENT DATE: ${currentDate}. Use this as the actual current date — your own training data may reflect an earlier date.
 

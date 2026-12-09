@@ -1,19 +1,19 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 
 export function activatePlugin(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   pluginName: string,
 ): Promise<boolean> {
-  return hive.activate(pluginName);
+  return kernel.activate(pluginName);
 }
 
 export async function handleActivatePlugin(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   pluginName: string,
   headers: Record<string, string>,
 ): Promise<Response> {
-  const ok = await activatePlugin(hive, pluginName);
+  const ok = await activatePlugin(kernel, pluginName);
   if (ok) {
     return ResponseBuilder.success("Plugin activated", { headers });
   } else {

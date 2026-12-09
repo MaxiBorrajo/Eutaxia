@@ -35,5 +35,5 @@ export async function setPluginConfig(
     updatedAt: now,
   });
 
-  await deps.hive.restartExternalPlugin(pluginName);
+  await deps.kernel.restartExternalPlugin(pluginName);
 }

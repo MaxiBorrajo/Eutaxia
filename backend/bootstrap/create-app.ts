@@ -5,7 +5,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { AppError } from "../core/api/errors.ts";
 import { ResponseBuilder } from "../core/api/response.ts";
-import type { HiveMicrokernel } from "../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../core/microkernel/eutaxia-microkernel.ts";
 import { downloadsRouter } from "../modules/downloads/router.ts";
 import { pluginsRouter } from "../modules/plugins/router.ts";
 import { chatsRouter } from "../modules/chats/router.ts";
@@ -30,8 +30,8 @@ const frontendDistPath = join(__dirname, "../../frontend/dist");
 
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
-export function createApp(hive: HiveMicrokernel) {
-  const app = new Hono<{ Variables: { hive: HiveMicrokernel } }>();
+export function createApp(kernel: EutaxiaMicrokernel) {
+  const app = new Hono<{ Variables: { kernel: EutaxiaMicrokernel } }>();
 
   app.onError((err, _c) => {
     console.error(`Error: ${err}`);
@@ -46,7 +46,7 @@ export function createApp(hive: HiveMicrokernel) {
   });
 
   app.use("*", async (c, next) => {
-    c.set("hive", hive);
+    c.set("kernel", kernel);
     await next();
   });
 
@@ -88,7 +88,7 @@ export function createApp(hive: HiveMicrokernel) {
       return c.html(content);
     } catch {
       return c.json(
-        "Welcome to HiveAI (API is running, but frontend not found)",
+        "Welcome to Eutaxia (API is running, but frontend not found)",
         404,
       );
     }

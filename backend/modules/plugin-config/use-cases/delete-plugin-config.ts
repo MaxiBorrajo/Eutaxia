@@ -13,5 +13,5 @@ export async function deletePluginConfig(
   await deps.secrets.delete(id);
   await deps.repo.delete(id);
 
-  await deps.hive.restartExternalPlugin(pluginName);
+  await deps.kernel.restartExternalPlugin(pluginName);
 }

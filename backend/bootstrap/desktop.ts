@@ -35,15 +35,15 @@ function createTray(onOpen: () => void): Deno.Tray | null {
     // trayId 0 = the platform could not create it (e.g. no AppIndicator).
     if (tray.trayId === 0) {
       console.log(
-        "[desktop] No system tray available. HiveAI still keeps running when " +
+        "[desktop] No system tray available. Eutaxia still keeps running when " +
           "its window is closed; launch it again to bring the window back.",
       );
       return null;
     }
     tray.setIcon(icon);
-    tray.setTooltip("HiveAI");
+    tray.setTooltip("Eutaxia");
     tray.setMenu([
-      { item: { label: "Open HiveAI", id: "open", enabled: true } },
+      { item: { label: "Open Eutaxia", id: "open", enabled: true } },
       "separator",
       { item: { label: "Quit", id: "quit", enabled: true } },
     ]);
@@ -76,7 +76,7 @@ export function openDesktopWindow(port: number, options: DesktopOptions): void {
   // The first window adopts the implicit startup window; later ones are new.
   const openWindow = (): Deno.BrowserWindow => {
     const created = new Deno.BrowserWindow({
-      title: "HiveAI",
+      title: "Eutaxia",
       width: 1200,
       height: 800,
       resizable: true,
@@ -113,7 +113,7 @@ export function openDesktopWindow(port: number, options: DesktopOptions): void {
   // after the user closes the real one; show() opens a fresh window.
   try {
     const keeper = new Deno.BrowserWindow({
-      title: "HiveAI (background)",
+      title: "Eutaxia (background)",
       width: 100,
       height: 100,
       noActivate: true,

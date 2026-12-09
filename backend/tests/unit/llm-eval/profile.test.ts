@@ -268,8 +268,8 @@ Deno.test("estimateRun - an unknown cloud price makes the estimate unknown, not 
 
 Deno.test("saveProfile/loadProfile - round-trips through the eval dir without leaving a temp file", async () => {
   const dir = await Deno.makeTempDir();
-  const previous = Deno.env.get("HIVEAI_EVAL_DIR");
-  Deno.env.set("HIVEAI_EVAL_DIR", dir);
+  const previous = Deno.env.get("EUTAXIA_EVAL_DIR");
+  Deno.env.set("EUTAXIA_EVAL_DIR", dir);
   try {
     const profile = mergeIntoProfile(emptyProfile("qwen3:8b"), [metric({})]);
     const path = await saveProfile("qwen3-8b", profile);
@@ -278,8 +278,8 @@ Deno.test("saveProfile/loadProfile - round-trips through the eval dir without le
     assertEquals(files, ["qwen3-8b.json"]);
     assertEquals(path.endsWith("qwen3-8b.json"), true);
   } finally {
-    if (previous === undefined) Deno.env.delete("HIVEAI_EVAL_DIR");
-    else Deno.env.set("HIVEAI_EVAL_DIR", previous);
+    if (previous === undefined) Deno.env.delete("EUTAXIA_EVAL_DIR");
+    else Deno.env.set("EUTAXIA_EVAL_DIR", previous);
     await Deno.remove(dir, { recursive: true });
   }
 });

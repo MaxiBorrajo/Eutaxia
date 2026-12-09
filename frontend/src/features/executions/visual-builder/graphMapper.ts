@@ -8,9 +8,9 @@ import type { LayoutDirection } from "./layoutDirection";
 export const GHOST_NODE_ID = "__ghost_node__";
 
 const EDGE_COLORS = {
-  selected: "#3b82f6",
-  trueBranch: "#22c55e",
-  falseBranch: "#ef4444",
+  active: "var(--brand)",
+  trueBranch: "var(--success)",
+  falseBranch: "var(--destructive)",
 };
 
 const NODE_WIDTH = 260;
@@ -195,15 +195,13 @@ function toReactFlowEdge(
   const hasError = view.errorEdgeIds?.has(e.id) ?? false;
   const edgeColor = hasError
     ? EDGE_COLORS.falseBranch
-    : isSelected
-    ? EDGE_COLORS.selected
+    : isSelected || isActive
+    ? EDGE_COLORS.active
     : isFromCondition && e.path === "true"
       ? EDGE_COLORS.trueBranch
       : isFalseBranch
         ? EDGE_COLORS.falseBranch
-        : isActive
-          ? "var(--primary)"
-          : "var(--border)";
+        : "var(--border)";
 
   return {
     id: e.id,
@@ -252,12 +250,12 @@ export function buildFlowElements(
         sourceHandle: lastNode.type === "condition" ? "true" : undefined,
         type: "smoothstep",
         animated: true,
-        style: { stroke: "var(--primary)", strokeWidth: 1.5 },
+        style: { stroke: EDGE_COLORS.active, strokeWidth: 1.5 },
         markerEnd: {
           type: MarkerType.ArrowClosed,
           width: 12,
           height: 12,
-          color: "var(--primary)",
+          color: EDGE_COLORS.active,
         },
       });
     }

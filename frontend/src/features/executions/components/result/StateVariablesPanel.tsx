@@ -28,7 +28,7 @@ export function StateVariablesPanel({
           className="rounded-xl border border-border/80 bg-muted/40 p-3.5 space-y-1.5"
         >
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">{key}</span>
+            <span className="font-mono text-xs font-semibold text-foreground">{key}</span>
             <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/50">
               {typeof value}
             </span>

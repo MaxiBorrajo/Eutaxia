@@ -2,8 +2,8 @@ import { SystemMessage, HumanMessage } from "@langchain/core/messages";
 import { GraphNode } from "@langchain/langgraph/web";
 import { createChatModel } from "../../../providers/create-chat-model.ts";
 import z from "zod";
-import { HiveMicrokernel } from "../../../../microkernel/hive-microkernel.ts";
-import { HiveAIState, type ChatStep } from "../graph.ts";
+import { EutaxiaMicrokernel } from "../../../../microkernel/eutaxia-microkernel.ts";
+import { EutaxiaState, type ChatStep } from "../graph.ts";
 import { parseModelJSON } from "../../shared/utils.ts";
 import {
   DIAGNOSTICIAN_SYSTEM_PROMPT,
@@ -17,9 +17,9 @@ const DiagnosticianResponse = z.object({
   reason: z.string(),
 });
 
-export const Diagnostician: GraphNode<typeof HiveAIState> = async (state) => {
+export const Diagnostician: GraphNode<typeof EutaxiaState> = async (state) => {
   const start = performance.now();
-  const microkernel = HiveMicrokernel.getInstance();
+  const microkernel = EutaxiaMicrokernel.getInstance();
   const failedResults = state.toolResults.filter((r) => !r.ok);
 
   const diagnosticianOptions = {
@@ -153,8 +153,8 @@ export const Diagnostician: GraphNode<typeof HiveAIState> = async (state) => {
   };
 };
 
-export const shouldRetry = (state: typeof HiveAIState.State) => {
-  if (state.giveUp) return "HiveQueenResponder";
-  if (state.attempts > MAX_ATTEMPTS) return "HiveQueenResponder";
+export const shouldRetry = (state: typeof EutaxiaState.State) => {
+  if (state.giveUp) return "EutaxiaResponder";
+  if (state.attempts > MAX_ATTEMPTS) return "EutaxiaResponder";
   return "Solver";
 };

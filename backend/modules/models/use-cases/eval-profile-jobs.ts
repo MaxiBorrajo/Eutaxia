@@ -177,7 +177,7 @@ function defaultSpawn(command: string, args: string[]): Deno.ChildProcess {
   return new Deno.Command(command, {
     args,
     cwd: BACKEND_ROOT,
-    env: { HIVEAI_EVAL_PROGRESS: "1" },
+    env: { EUTAXIA_EVAL_PROGRESS: "1" },
     stdin: "null",
     stdout: "piped",
     stderr: "piped",

@@ -269,7 +269,7 @@ export async function markdownToPdf(markdown: string): Promise<Uint8Array> {
   const blocks = parseMarkdown(markdown);
   const title = blocks.find((block) => block.type === "heading");
   if (title?.type === "heading") doc.setTitle(printable(fonts.regular, title.text));
-  doc.setProducer("HiveAI");
+  doc.setProducer("Eutaxia");
 
   const layout = new Layout(doc, fonts);
   for (const block of blocks) drawBlock(layout, block);

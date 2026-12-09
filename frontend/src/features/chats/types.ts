@@ -4,7 +4,7 @@ export interface ChatStep {
     | "AbstentionVerificator"
     | "Executor"
     | "Diagnostician"
-    | "HiveQueenResponder"
+    | "EutaxiaResponder"
     | "Plugin"
     | "Agent";
   label: string;

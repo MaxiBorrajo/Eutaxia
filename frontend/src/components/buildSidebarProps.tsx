@@ -18,6 +18,7 @@ export interface RenameTarget {
 export interface SidebarEntityConfig<TItem extends { id: string; updatedAt: number; createdAt: number }> {
   entityName: string;
   sidebarTitle: string;
+  itemIcon: AppSidebarProps["itemIcon"];
   loadingMessage: string;
   newTitle: string;
   emptyTitle: string;
@@ -47,6 +48,7 @@ export function buildSidebarProps<
     deleteItem: config.deleteItem,
     unreadItemIds: config.unreadItemIds ?? new Set<string>(),
     sidebarTitle: config.sidebarTitle,
+    itemIcon: config.itemIcon,
     entityName: config.entityName,
     loadingMessage: config.loadingMessage,
     newTitle: config.newTitle,

@@ -1,26 +1,26 @@
 import { assertEquals } from "@std/assert";
 import type { ToolCall } from "@langchain/core/messages/tool";
-import { HiveMicrokernel } from "../../../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../../../core/microkernel/eutaxia-microkernel.ts";
 import CounterPlugin from "../../../../../../plugins/counter/index.ts";
 import { runToolCall, summarize } from "../../../../../../core/ai/strategy/shared/run-tool-call.ts";
 
 async function withRegisteredCounter(
   pluginName: string,
-  fn: (hive: HiveMicrokernel) => Promise<void>,
+  fn: (kernel: EutaxiaMicrokernel) => Promise<void>,
 ) {
-  const hive = HiveMicrokernel.getInstance();
+  const kernel = EutaxiaMicrokernel.getInstance();
   const tempDir = await Deno.makeTempDir();
-  hive.configure({ dataDir: tempDir });
+  kernel.configure({ dataDir: tempDir });
 
   const plugin = new CounterPlugin();
   plugin.name = pluginName;
-  await hive.register(plugin);
-  await hive.activate(pluginName);
+  await kernel.register(plugin);
+  await kernel.activate(pluginName);
 
   try {
-    await fn(hive);
+    await fn(kernel);
   } finally {
-    await hive.unregister(pluginName);
+    await kernel.unregister(pluginName);
   }
 }
 
@@ -58,7 +58,7 @@ Deno.test("runToolCall - returns an error ToolMessage when the tool is not regis
   );
   assertEquals(ok, false);
   assertEquals(String(message.content).includes("no tool named 'does-not-exist'"), true);
-  assertEquals(steps[0].summary, "That tool does not exist in the hive");
+  assertEquals(steps[0].summary, "That tool does not exist");
 });
 
 Deno.test("runToolCall - successfully invokes a registered microkernel plugin and records executor + plugin steps", async () => {

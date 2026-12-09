@@ -7,9 +7,9 @@ import {
   type SuggestDeps,
 } from "../../../../modules/model-discovery/use-cases/suggest-models.ts";
 import type { ModelCard, SearchResultItem } from "../../../../modules/model-discovery/types.ts";
-import type { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 
-const hive = {} as HiveMicrokernel;
+const kernel = {} as EutaxiaMicrokernel;
 const headers = { "content-type": "application/json" };
 
 function item(id: string, over: Partial<ModelCard> = {}, fit: "fits" | "slow" | "no_fit" | null = "fits"): SearchResultItem {
@@ -36,7 +36,7 @@ const POOL = [item("qwen3"), item("llama3.2-vision", { capabilities: { tools: fa
 const body = { query: "algo para leer imágenes", model: { provider: "ollama", model: "qwen3:8b" } };
 
 const run = async (b: unknown, deps: Partial<SuggestDeps>) => {
-  const res = await handleSuggest(hive, b as never, headers, {
+  const res = await handleSuggest(kernel, b as never, headers, {
     pool: () => Promise.resolve(POOL),
     ask: () => Promise.resolve([]),
     ...deps,

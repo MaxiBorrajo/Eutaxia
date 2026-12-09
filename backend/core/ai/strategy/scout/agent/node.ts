@@ -17,7 +17,7 @@ import {
   stripThinkingBlocks,
 } from "../../../providers/thinking.ts";
 import { normalizeProviderError } from "../../../providers/errors.ts";
-import { HiveMicrokernel } from "../../../../microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../microkernel/eutaxia-microkernel.ts";
 import { ScoutState, type ChatStep } from "../graph.ts";
 import {
   buildAgentSystemPrompt,
@@ -31,7 +31,7 @@ import { buildNativeTools } from "../../shared/native-tools.ts";
 
 export const Agent: GraphNode<typeof ScoutState> = async (state, config) => {
   const start = performance.now();
-  const microkernel = HiveMicrokernel.getInstance();
+  const microkernel = EutaxiaMicrokernel.getInstance();
 
   const turnStartedAt = state.turnStartedAt || Date.now();
   const elapsedMs = Date.now() - turnStartedAt;

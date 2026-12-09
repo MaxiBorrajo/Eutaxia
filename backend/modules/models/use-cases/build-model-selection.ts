@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { getCurrentModelRef } from "../../../core/ai/providers/current-model.ts";
 import {
   type ModelOption,
@@ -12,11 +12,11 @@ import { buildModelOptionGroups, type ModelOptionGroup } from "./build-model-opt
 const MAX_CLOUD_MODELS_PER_PROVIDER = 8;
 
 export async function buildModelSelection(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
 ): Promise<ModelSelection> {
   return selectCatalog(
     await buildModelOptionGroups(),
-    getCurrentModelRef(hive.getConfig()),
+    getCurrentModelRef(kernel.getConfig()),
   );
 }
 

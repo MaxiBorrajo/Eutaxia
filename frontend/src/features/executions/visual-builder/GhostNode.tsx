@@ -12,7 +12,7 @@ const BEE_PHRASES = [
   "Aligning worker bees...",
   "Refining royal jelly...",
   "Structuring cells...",
-  "Mapping the hive...",
+  "Mapping the graph...",
 ];
 
 export function GhostNode({ data }: { data?: { label?: string; direction?: LayoutDirection } }) {
@@ -32,15 +32,15 @@ export function GhostNode({ data }: { data?: { label?: string; direction?: Layou
       <Handle
         type="target"
         position={handlePositions(data?.direction).target}
-        style={{ backgroundColor: "var(--primary)" }}
-        className="!w-2.5 !h-2.5 !bg-primary border-none"
+        style={{ backgroundColor: "var(--brand)" }}
+        className="!w-2.5 !h-2.5 !bg-brand border-none"
       />
 
-      <div className="px-3.5 py-2.5 rounded-lg border-[1.5px] border-primary/60 bg-muted/95 text-primary font-sans shadow-[0_0_8px_var(--primary)] flex items-center justify-center min-w-[170px] max-w-[260px] transition-all duration-300 animate-pulse">
+      <div className="px-3.5 py-2.5 rounded-lg border-[1.5px] border-brand/60 bg-muted/95 text-brand font-sans shadow-[0_0_8px_var(--brand)] flex items-center justify-center min-w-[170px] max-w-[260px] transition-all duration-300 animate-pulse">
         {data?.label ? (
           <div className="flex flex-col text-left w-full overflow-hidden">
             <div className="flex items-center gap-1.5 mb-0.5">
-              <span className="text-[10px] uppercase font-semibold text-primary/90 tracking-wider">
+              <span className="text-[10px] uppercase font-semibold text-brand/90 tracking-wider">
                 Forming node...
               </span>
             </div>
@@ -60,8 +60,8 @@ export function GhostNode({ data }: { data?: { label?: string; direction?: Layou
       <Handle
         type="source"
         position={handlePositions(data?.direction).source}
-        style={{ backgroundColor: "var(--primary)" }}
-        className="!w-2.5 !h-2.5 !bg-primary border-none"
+        style={{ backgroundColor: "var(--brand)" }}
+        className="!w-2.5 !h-2.5 !bg-brand border-none"
       />
     </div>
   );

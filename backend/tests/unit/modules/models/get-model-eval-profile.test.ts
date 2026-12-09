@@ -9,18 +9,18 @@ import {
 } from "../../../../modules/models/use-cases/get-model-eval-profile.ts";
 
 /**
- * Every test works in its own temp eval dir (HIVEAI_EVAL_DIR), so nothing
- * here can ever read or delete a real profile under ~/.hiveai.
+ * Every test works in its own temp eval dir (EUTAXIA_EVAL_DIR), so nothing
+ * here can ever read or delete a real profile under ~/.eutaxia.
  */
 async function withEvalDir(run: (dir: string) => Promise<void>): Promise<void> {
   const dir = await Deno.makeTempDir();
-  const previous = Deno.env.get("HIVEAI_EVAL_DIR");
-  Deno.env.set("HIVEAI_EVAL_DIR", dir);
+  const previous = Deno.env.get("EUTAXIA_EVAL_DIR");
+  Deno.env.set("EUTAXIA_EVAL_DIR", dir);
   try {
     await run(dir);
   } finally {
-    if (previous === undefined) Deno.env.delete("HIVEAI_EVAL_DIR");
-    else Deno.env.set("HIVEAI_EVAL_DIR", previous);
+    if (previous === undefined) Deno.env.delete("EUTAXIA_EVAL_DIR");
+    else Deno.env.set("EUTAXIA_EVAL_DIR", previous);
     await Deno.remove(dir, { recursive: true }).catch(() => {});
   }
 }

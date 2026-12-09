@@ -6,7 +6,7 @@ import type {
   PluginInfo,
 } from "../../../core/ai/visual-builder/types.ts";
 import { validateGraph } from "../../../core/ai/visual-builder/validation/validate-graph.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import type { AppDatabase } from "../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../infrastructure/db/repositories/execution-repository.ts";
 import { describeInstalledPlugins } from "./generate-execution/describe-plugins.ts";
@@ -60,7 +60,7 @@ export function isGraphShape(graph: unknown): graph is LangGraphAbstraction {
 
 export async function updateExecutionGraph(
   db: AppDatabase,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   id: number,
   graph: unknown,
   stateSchema: LangGraphAbstraction["stateSchema"] | undefined,
@@ -86,7 +86,7 @@ export async function updateExecutionGraph(
 
     const saved = await persistValidatedGraph(repo, execution, graph, stateSchema, {
       // Installed is enough: "active" is the chat's switch, and the run checks what must be running.
-      availablePlugins: describeInstalledPlugins(hive),
+      availablePlugins: describeInstalledPlugins(kernel),
     });
     if (!saved.ok) {
       return ResponseBuilder.error(

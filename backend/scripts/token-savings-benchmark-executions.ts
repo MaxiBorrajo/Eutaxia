@@ -16,7 +16,7 @@
  */
 import { parseArgs } from "@std/cli/parse-args";
 import { join } from "node:path";
-import { HiveMicrokernel } from "../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../core/microkernel/eutaxia-microkernel.ts";
 import { initORM } from "../infrastructure/db/orm.ts";
 import FileReadPlugin from "../plugins/file-read/index.ts";
 import { setSecretResolver } from "../core/ai/providers/create-chat-model.ts";
@@ -119,10 +119,10 @@ async function main() {
 
   const tempDir = await Deno.makeTempDir();
   await initORM(tempDir);
-  const hive = HiveMicrokernel.getInstance();
-  hive.configure({ dataDir: tempDir, model: args.model });
-  await hive.register(new FileReadPlugin());
-  await hive.activate("file_read");
+  const kernel = EutaxiaMicrokernel.getInstance();
+  kernel.configure({ dataDir: tempDir, model: args.model });
+  await kernel.register(new FileReadPlugin());
+  await kernel.activate("file_read");
 
   const fixtureDir = await Deno.makeTempDir();
   const facts: Fact[] = [];
@@ -133,12 +133,12 @@ async function main() {
   }
   const path = (f: Fact) => join(fixtureDir, f.file);
 
-  const toolProvider: ToolProvider = { getTool: (name: string) => hive.getTool(name) };
+  const toolProvider: ToolProvider = { getTool: (name: string) => kernel.getTool(name) };
   const graph = buildGraph(args.model, keyEnv, args["repeat-bait"]);
   const app = compileGraph(
     graph,
     buildStateSchema(graph.stateSchema),
-    createPluginNodeRegistry(hive),
+    createPluginNodeRegistry(kernel),
     toolProvider,
   );
 

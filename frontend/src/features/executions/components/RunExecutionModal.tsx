@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Loader2Icon, PaperclipIcon } from "lucide-react";
+import { PaperclipIcon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -20,6 +20,7 @@ import { reportError } from "@/lib/toastManager";
 import { getErrorMessage } from "@/lib/errors";
 import { useScanProgress } from "@/features/chats/hooks/useScanProgress";
 import type { LangGraphAbstraction } from "@/features/executions/types";
+import { LogoLoader } from "../../../components/Logo";
 
 export interface RunExecutionModalProps {
   open: boolean;
@@ -121,7 +122,7 @@ export function RunExecutionModal({
                 </div>
               ))}
           {graph?.stateSchema && !graph.stateSchema["input"] && (
-            <p className="text-sm text-yellow-600">
+            <p className="text-sm text-warning">
               Warning: The graph does not have a standard 'input' property
               defined in its state schema.
             </p>
@@ -151,7 +152,7 @@ export function RunExecutionModal({
               onClick={() => fileInputRef.current?.click()}
             >
               {isUploading ? (
-                <Loader2Icon className="size-3.5 animate-spin" />
+                <LogoLoader className="size-3.5" />
               ) : (
                 <PaperclipIcon className="size-3.5" />
               )}

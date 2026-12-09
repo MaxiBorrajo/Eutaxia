@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { getDraftRepository } from "../lib/draft-context.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 import { parseJsonBody } from "../../../core/api/request.ts";
@@ -8,12 +8,12 @@ import { parseJsonBody } from "../../../core/api/request.ts";
 const EDITABLE_FILES = new Set(["index.ts"]);
 
 export async function handleSaveDraftFile(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   req: Request,
   headers: Record<string, string>,
 ): Promise<Response> {
-  const record = await getDraftRepository(hive).get(name);
+  const record = await getDraftRepository(kernel).get(name);
   if (!record) {
     return ResponseBuilder.error(["Draft not found."], undefined, {
       status: 404,
@@ -44,7 +44,7 @@ export async function handleSaveDraftFile(
 
   await writeFile(join(record.dir, body.file), body.content, "utf-8");
 
-  const repository = getDraftRepository(hive);
+  const repository = getDraftRepository(kernel);
   await repository.save({ ...record, updatedAt: new Date().toISOString() });
 
   return ResponseBuilder.success(undefined, { headers });

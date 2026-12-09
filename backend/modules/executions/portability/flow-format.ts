@@ -6,7 +6,9 @@ import {
 } from "../../../core/files/zip-folder.ts";
 import type { LangGraphAbstraction } from "../../../core/ai/visual-builder/types.ts";
 
-export const FORMAT_NAME = "hiveai-flow";
+export const FORMAT_NAME = "eutaxia-flow";
+/** Flows exported while the app was called HiveAI must still import. */
+const ACCEPTED_FORMATS = [FORMAT_NAME, "hiveai-flow"] as const;
 export const CURRENT_VERSION = 2;
 export const FLOW_JSON_NAME = "flow.json";
 export const PLUGINS_DIR = "plugins";
@@ -18,7 +20,7 @@ const PLUGIN_FILE_NAME = /^[A-Za-z0-9_.-]+\.ts$/;
 const PLUGIN_NAME = /^[A-Za-z0-9_.-]+$/;
 
 const flowFileSchema = z.object({
-  format: z.literal(FORMAT_NAME),
+  format: z.enum(ACCEPTED_FORMATS),
   formatVersion: z.number().int(),
   kind: z.literal("execution"),
   exportedAt: z.string().optional(),
@@ -38,7 +40,7 @@ const flowFileSchema = z.object({
 });
 
 export interface FlowFile {
-  format: typeof FORMAT_NAME;
+  format: (typeof ACCEPTED_FORMATS)[number];
   formatVersion: number;
   kind: "execution";
   exportedAt?: string;
@@ -67,7 +69,7 @@ export function parseFlowFile(raw: unknown): ParseFlowResult {
   let value = raw;
   if (typeof raw === "string") {
     if (raw.length > MAX_FILE_BYTES) {
-      return { ok: false, error: "The file is too large to be a HiveAI flow." };
+      return { ok: false, error: "The file is too large to be a Eutaxia flow." };
     }
     try {
       value = JSON.parse(raw);
@@ -80,13 +82,13 @@ export function parseFlowFile(raw: unknown): ParseFlowResult {
   }
 
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return { ok: false, error: "The file is not a HiveAI flow." };
+    return { ok: false, error: "The file is not a Eutaxia flow." };
   }
   const header = value as Record<string, unknown>;
-  if (header.format !== FORMAT_NAME) {
+  if (!(ACCEPTED_FORMATS as readonly unknown[]).includes(header.format)) {
     return {
       ok: false,
-      error: `The file is not a HiveAI flow (expected format "${FORMAT_NAME}").`,
+      error: `The file is not a Eutaxia flow (expected format "${FORMAT_NAME}").`,
     };
   }
   if (header.formatVersion !== CURRENT_VERSION) {
@@ -94,7 +96,7 @@ export function parseFlowFile(raw: unknown): ParseFlowResult {
       ok: false,
       error: `Unsupported format version ${
         String(header.formatVersion ?? "(missing)")
-      }. This version of HiveAI supports version ${CURRENT_VERSION}; re-export the flow from the app that created it.`,
+      }. This version of Eutaxia supports version ${CURRENT_VERSION}; re-export the flow from the app that created it.`,
     };
   }
 
@@ -111,7 +113,7 @@ export function parseFlowFile(raw: unknown): ParseFlowResult {
 }
 
 /**
- * Reads a `.hiveai-flow.zip`: `flow.json` at the root plus one
+ * Reads a `.eutaxia-flow.zip`: `flow.json` at the root plus one
  * `plugins/<name>/` folder per bundled external plugin.
  */
 export type ReadFlowZipResult =
@@ -122,7 +124,7 @@ export async function readFlowZip(
   bytes: Uint8Array,
 ): Promise<ReadFlowZipResult> {
   if (bytes.byteLength > MAX_FILE_BYTES) {
-    return { ok: false, error: "The file is too large to be a HiveAI flow." };
+    return { ok: false, error: "The file is too large to be a Eutaxia flow." };
   }
 
   let entries: Map<string, Uint8Array>;
@@ -139,7 +141,7 @@ export async function readFlowZip(
   if (!json) {
     return {
       ok: false,
-      error: `The zip is not a HiveAI flow (missing ${FLOW_JSON_NAME}).`,
+      error: `The zip is not a Eutaxia flow (missing ${FLOW_JSON_NAME}).`,
     };
   }
   const result = parseFlowFile(new TextDecoder().decode(json));

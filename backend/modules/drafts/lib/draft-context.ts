@@ -1,13 +1,13 @@
 import { join } from "node:path";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { JsonDraftPluginRepository } from "./draft-plugin-repository.ts";
 
-export function getDraftsDir(hive: HiveMicrokernel): string {
-  return join(hive.getConfig().get("dataDir"), "drafts");
+export function getDraftsDir(kernel: EutaxiaMicrokernel): string {
+  return join(kernel.getConfig().get("dataDir"), "drafts");
 }
 
 export function getDraftRepository(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
 ): JsonDraftPluginRepository {
-  return new JsonDraftPluginRepository(getDraftsDir(hive));
+  return new JsonDraftPluginRepository(getDraftsDir(kernel));
 }

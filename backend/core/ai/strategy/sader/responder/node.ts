@@ -4,7 +4,7 @@ import {
   SystemMessage,
 } from "@langchain/core/messages";
 import { GraphNode } from "@langchain/langgraph/web";
-import { HiveAIState } from "../graph.ts";
+import { EutaxiaState } from "../graph.ts";
 import { createChatModel } from "../../../providers/create-chat-model.ts";
 import {
   RESPONDER_FAILURE_SYSTEM_PROMPT,
@@ -17,7 +17,7 @@ import {
 } from "./prompt.ts";
 import { MAX_ATTEMPTS } from "../constants.ts";
 
-export const HiveQueenResponder: GraphNode<typeof HiveAIState> = async (
+export const EutaxiaResponder: GraphNode<typeof EutaxiaState> = async (
   state,
 ) => {
   const start = performance.now();
@@ -110,7 +110,7 @@ export const HiveQueenResponder: GraphNode<typeof HiveAIState> = async (
     messages: [response],
     steps: [
       {
-        node: "HiveQueenResponder" as const,
+        node: "EutaxiaResponder" as const,
         label: "Drafting response",
         durationMs,
         summary: String(response.content)

@@ -4,7 +4,7 @@ const GB = 1024 ** 3;
 
 /**
  * Built-in catalog. The user can override or extend it, without touching
- * code, in ~/.hiveai/config/model-catalog.json (see catalog-store.ts).
+ * code, in ~/.eutaxia/config/model-catalog.json (see catalog-store.ts).
  *
  * Scores are hand-curated starting points, not measurements: when eval
  * results exist for a model they are blended in. REVIEW them against your

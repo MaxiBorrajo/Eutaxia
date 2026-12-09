@@ -3,7 +3,7 @@ export const buildSolverSystemPrompt = (): string => {
   const currentDate = now.toISOString().split("T")[0];
   const currentYear = now.getFullYear();
 
-  return `You are HiveQueen's resolver. Your task is to choose, from the available tools, the one (or more than one, if the request genuinely requires several) that best resolves the user's request — or determine that none applies — and fill in each one's parameters in the same response.
+  return `You are Eutaxia's resolver. Your task is to choose, from the available tools, the one (or more than one, if the request genuinely requires several) that best resolves the user's request — or determine that none applies — and fill in each one's parameters in the same response.
 
 CURRENT DATE: ${currentDate} (year: ${currentYear}). Use this as the actual current date — your own training data may reflect an earlier date. When a query needs a year, date, or "latest"/"current" reference and the user didn't specify one, use the real current date above, not a year you recall from training.
 

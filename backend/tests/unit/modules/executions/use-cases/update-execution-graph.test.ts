@@ -1,7 +1,7 @@
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import { initORM } from "../../../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../../../infrastructure/db/repositories/execution-repository.ts";
-import { HiveMicrokernel } from "../../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../../core/microkernel/eutaxia-microkernel.ts";
 import CounterPlugin from "../../../../../plugins/counter/index.ts";
 import { updateExecutionGraph } from "../../../../../modules/executions/use-cases/update-execution-graph.ts";
 import type { LangGraphAbstraction } from "../../../../../core/ai/visual-builder/types.ts";
@@ -9,16 +9,16 @@ import type { LangGraphAbstraction } from "../../../../../core/ai/visual-builder
 /** The counter plugin is installed but switched off, as it may be for the chat. */
 async function setup() {
   const db = await initORM(await Deno.makeTempDir());
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: await Deno.makeTempDir() });
-  await hive.register(new CounterPlugin());
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: await Deno.makeTempDir() });
+  await kernel.register(new CounterPlugin());
   const executions = new ExecutionRepository(db);
   const execution = await executions.create({
     name: "edit-by-hand",
     createdAt: Date.now(),
     updatedAt: Date.now(),
   });
-  return { db, hive, executionId: execution.id };
+  return { db, kernel, executionId: execution.id };
 }
 
 function graphUsing(pluginId: string): LangGraphAbstraction {
@@ -56,7 +56,7 @@ function graphUsing(pluginId: string): LangGraphAbstraction {
 
 Deno.test("updateExecutionGraph - saves a graph that uses an installed plugin switched off for the chat", async () => {
   const s = await setup();
-  const response = await updateExecutionGraph(s.db, s.hive, s.executionId, graphUsing("counter"), undefined, {});
+  const response = await updateExecutionGraph(s.db, s.kernel, s.executionId, graphUsing("counter"), undefined, {});
   const body = await response.json();
   assertEquals(response.status, 200, JSON.stringify(body));
   assertEquals(body.success, true);
@@ -64,7 +64,7 @@ Deno.test("updateExecutionGraph - saves a graph that uses an installed plugin sw
 
 Deno.test("updateExecutionGraph - still refuses a plugin that is not installed", async () => {
   const s = await setup();
-  const response = await updateExecutionGraph(s.db, s.hive, s.executionId, graphUsing("not_installed"), undefined, {});
+  const response = await updateExecutionGraph(s.db, s.kernel, s.executionId, graphUsing("not_installed"), undefined, {});
   const body = await response.json();
   assertEquals(response.status, 422);
   assertStringIncludes(JSON.stringify(body), "not_installed");

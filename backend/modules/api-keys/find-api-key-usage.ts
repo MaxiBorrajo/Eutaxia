@@ -1,5 +1,5 @@
 import type { ExecutionRepository } from "../../infrastructure/db/repositories/execution-repository.ts";
-import type { HiveConfig } from "../../core/microkernel/hive-settings.ts";
+import type { EutaxiaConfig } from "../../core/microkernel/eutaxia-settings.ts";
 import type { ApiKeyUsage } from "./types.ts";
 
 interface GraphLike {
@@ -8,7 +8,7 @@ interface GraphLike {
 
 export function createUsageFinder(
   executions: ExecutionRepository,
-  config: HiveConfig,
+  config: EutaxiaConfig,
 ) {
   return async (keyId: string): Promise<ApiKeyUsage> => {
     const usage: ApiKeyUsage = {

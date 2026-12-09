@@ -14,7 +14,7 @@ import { copyToClipboard, openErrorDetails } from "@/lib/errorDetails";
 import { reportSuccess, type ToastDetails } from "@/lib/toastManager";
 
 const toastIconByType: Record<string, React.ReactNode> = {
-  success: <CircleCheckIcon className="size-5 text-primary" />,
+  success: <CircleCheckIcon className="size-5 text-success" />,
   info: <InfoIcon className="size-5 text-primary" />,
   warning: <TriangleAlertIcon className="size-5 text-foreground" />,
   error: <OctagonXIcon className="size-5 text-destructive" />,

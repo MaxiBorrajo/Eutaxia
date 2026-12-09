@@ -281,7 +281,7 @@ export function useChatSession(visible = true) {
             if (!isBeingViewed) {
               markChatUnread(key);
               const chatTitle =
-                chatsRef.current.find((c) => c.id === key)?.title || "HiveAI";
+                chatsRef.current.find((c) => c.id === key)?.title || "Eutaxia";
               notifyChatResponse(
                 chatTitle,
                 finalContent.slice(0, 120) || "New response available",

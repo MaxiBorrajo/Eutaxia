@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createSseResponse } from "../../../core/api/sse.ts";
 import { executionContextStorage } from "../../../core/microkernel/human-interaction.ts";
-import { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { runDraftChat } from "../../../core/ai/draft-chat/draft-chat.ts";
 import type { DraftChatEvent } from "../../../core/ai/draft-chat/draft-chat.ts";
 import type { ModelRef } from "../../../core/ai/providers/types.ts";
@@ -43,7 +43,7 @@ async function readCurrentIndexTs(dir: string): Promise<string | undefined> {
 }
 
 export async function handleChatEditDraft(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   model: ModelRef,
   content: string | undefined,
@@ -55,7 +55,7 @@ export async function handleChatEditDraft(
       return;
     }
 
-    const record = await getDraftRepository(hive).get(name);
+    const record = await getDraftRepository(kernel).get(name);
     if (!record) {
       send("error", { message: "Draft not found." });
       return;
@@ -65,7 +65,7 @@ export async function handleChatEditDraft(
       `${LOG} Model: "${model.provider}/${model.model}" | Draft: "${name}" | Prompt: "${truncate(content, MAX_PROMPT_LOG_LENGTH)}"`,
     );
 
-    const existingPluginNames = hive
+    const existingPluginNames = kernel
       .getRegisteredPlugins()
       .map((p) => p.name)
       .filter((pluginName) => pluginName !== name);
@@ -77,7 +77,7 @@ export async function handleChatEditDraft(
       model.model,
       currentSourceCode,
       existingPluginNames,
-      hive,
+      kernel,
       record.dir,
       model,
     );
@@ -96,7 +96,7 @@ export async function handleChatEditDraft(
       },
     );
 
-    const repository = getDraftRepository(hive);
+    const repository = getDraftRepository(kernel);
     await repository.save({ ...record, updatedAt: new Date().toISOString() });
   });
 }

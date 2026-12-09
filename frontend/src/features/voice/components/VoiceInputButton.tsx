@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { CheckIcon, Loader2Icon, MicIcon, XIcon } from "lucide-react";
+import { CheckIcon, MicIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { useVoiceInput } from "../hooks/useVoiceInput.ts";
 import { nextSpeechLanguage, SPEECH_LANGUAGES } from "../lib/language.ts";
+import { LogoLoader } from "../../../components/Logo";
 
 type VoiceInput = ReturnType<typeof useVoiceInput>;
 
@@ -19,8 +20,8 @@ function RecordingControls({ voice, startedAt }: { voice: VoiceInput; startedAt:
   }, []);
 
   return (
-    <div className="flex items-center gap-1 rounded-md border border-destructive/40 px-1.5">
-      <span className="size-2 animate-pulse rounded-full bg-destructive" />
+    <div className="flex items-center gap-1 rounded-md border border-border px-1.5">
+      <span className="size-2 animate-pulse rounded-full bg-brand" />
       <span className="w-9 text-xs tabular-nums text-foreground" aria-live="polite">
         {formatElapsed(now - startedAt)}
       </span>
@@ -69,7 +70,7 @@ export function VoiceInputButton({
         : "Transcribing…";
     return (
       <div className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground" role="status">
-        <Loader2Icon className="size-3.5 animate-spin" />
+        <LogoLoader className="size-3.5" />
         <span>{label}</span>
       </div>
     );

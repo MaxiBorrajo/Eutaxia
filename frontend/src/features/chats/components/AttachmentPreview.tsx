@@ -132,9 +132,11 @@ function Tabs<T extends string>({
         <button
           key={tab.value}
           type="button"
+          role="tab"
+          aria-selected={value === tab.value}
           onClick={() => onChange(tab.value)}
-          className={`rounded-md px-2 py-1 ${
-            value === tab.value ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
+          className={`tab-underline px-2 py-1 ${
+            value === tab.value ? "text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {tab.label}
@@ -165,7 +167,7 @@ function TextBody({ attachment, kind, text }: { attachment: AttachmentDto; kind:
             srcDoc={text}
             // Scripts run, but in an isolated page with no access to the app.
             sandbox="allow-scripts"
-            className="h-[65vh] w-full rounded-md border border-border bg-white"
+            className="h-[65vh] w-full rounded-md border border-border bg-paper"
           />
         ) : (
           <CodeView text={text} language="html" />

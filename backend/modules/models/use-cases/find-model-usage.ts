@@ -1,5 +1,5 @@
 import type { ExecutionRepository } from "../../../infrastructure/db/repositories/execution-repository.ts";
-import type { HiveConfig } from "../../../core/microkernel/hive-settings.ts";
+import type { EutaxiaConfig } from "../../../core/microkernel/eutaxia-settings.ts";
 
 export interface ModelUsage {
   chat: boolean;
@@ -13,7 +13,7 @@ interface GraphLike {
 /** Where a local Ollama model is referenced: the chat's model and LLM nodes of executions. */
 export async function findLocalModelUsage(
   executions: ExecutionRepository,
-  config: HiveConfig,
+  config: EutaxiaConfig,
   model: string,
 ): Promise<ModelUsage> {
   const usage: ModelUsage = {

@@ -54,7 +54,7 @@ export function ServerOptimizationDialog() {
         <DialogHeader>
           <DialogTitle>Make local models faster</DialogTitle>
           <DialogDescription>
-            HiveAI recommends enabling flash attention and a full-precision
+            Eutaxia recommends enabling flash attention and a full-precision
             (f16) KV cache on your Ollama server. In our tests this halved the
             time to the first token on CPU. Applying it restarts the Ollama
             service, affects every model, and may ask for your administrator

@@ -1,15 +1,15 @@
 import { saveToDownloads } from "../../../core/files/save-to-downloads.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { zipTsFolder } from "../../../core/files/zip-folder.ts";
 import { getDraftRepository } from "../lib/draft-context.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 
 export async function handleExportDraft(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   headers: Record<string, string>,
 ): Promise<Response> {
-  const record = await getDraftRepository(hive).get(name);
+  const record = await getDraftRepository(kernel).get(name);
   if (!record) {
     return ResponseBuilder.error(["Draft not found."], undefined, {
       status: 404,

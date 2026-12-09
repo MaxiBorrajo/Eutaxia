@@ -1,28 +1,28 @@
 import type { z } from "zod";
-import type { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import type { PluginInfo } from "../../../../core/ai/visual-builder/types.ts";
 
 
-export function describeActivePlugins(hive: HiveMicrokernel): PluginInfo[] {
-  return hive.getTools().map((tool) =>
-    describePlugin(hive, tool.name, tool.description)
+export function describeActivePlugins(kernel: EutaxiaMicrokernel): PluginInfo[] {
+  return kernel.getTools().map((tool) =>
+    describePlugin(kernel, tool.name, tool.description)
   );
 }
 
 /** Every installed plugin, active or not. */
-export function describeInstalledPlugins(hive: HiveMicrokernel): PluginInfo[] {
-  return hive.getRegisteredPlugins().map((plugin) =>
-    describePlugin(hive, plugin.name, plugin.description)
+export function describeInstalledPlugins(kernel: EutaxiaMicrokernel): PluginInfo[] {
+  return kernel.getRegisteredPlugins().map((plugin) =>
+    describePlugin(kernel, plugin.name, plugin.description)
   );
 }
 
 function describePlugin(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   description: string,
 ): PluginInfo {
   {
-    const plugin = hive.getPlugin(name);
+    const plugin = kernel.getPlugin(name);
     const shape = (plugin?.schema as { shape?: Record<string, z.ZodTypeAny> })
       ?.shape;
 

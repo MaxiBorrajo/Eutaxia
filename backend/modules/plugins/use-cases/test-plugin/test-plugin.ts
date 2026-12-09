@@ -1,6 +1,6 @@
 import { type AIMessage, HumanMessage } from "@langchain/core/messages";
 import type { z } from "zod";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import type {
   BeePlugin,
   ExecutionTestCase,
@@ -13,7 +13,7 @@ import type {
 } from "./types.ts";
 import { Scout } from "../../../../core/ai/strategy/scout/graph.ts";
 import type { ModelRef } from "../../../../core/ai/providers/types.ts";
-import { homeDir } from "../../../../core/env.ts";
+import { appDir } from "../../../../core/app-dir.ts";
 import { join } from "node:path";
 import { ResponseBuilder } from "../../../../core/api/response.ts";
 
@@ -26,7 +26,7 @@ function runExclusive<T>(task: () => Promise<T>): Promise<T> {
 }
 
 export function handleTest(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   model: ModelRef,
   pluginName: string,
   index: number,
@@ -52,12 +52,12 @@ export function handleTest(
   }
 
   return runExclusive(() =>
-    runPluginTest(hive, model, pluginName, index, type, req, headers)
+    runPluginTest(kernel, model, pluginName, index, type, req, headers)
   );
 }
 
 async function runPluginTest(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   model: ModelRef,
   pluginName: string,
   index: number,
@@ -68,7 +68,7 @@ async function runPluginTest(
   const notFound = (message: string) =>
     ResponseBuilder.error([message], undefined, { status: 404, headers });
 
-  const existing = hive.getPlugin(pluginName);
+  const existing = kernel.getPlugin(pluginName);
   if (!existing) return notFound("Plugin not found");
   const tests = type === "selection"
     ? existing.selectionTests
@@ -76,13 +76,13 @@ async function runPluginTest(
   const testCase = tests?.[index];
   if (!testCase) return notFound("Test not found");
 
-  const originalDataDir = hive.getConfig().get("dataDir");
-  hive.configure({ dataDir: join(homeDir!, ".hiveai", "tests") });
+  const originalDataDir = kernel.getConfig().get("dataDir");
+  kernel.configure({ dataDir: join(appDir(), "tests") });
 
-  const wasActive = hive.isActive(pluginName);
+  const wasActive = kernel.isActive(pluginName);
   try {
-    if (!wasActive) await hive.activate(pluginName);
-    const plugin = hive.getPlugin(pluginName) ?? existing;
+    if (!wasActive) await kernel.activate(pluginName);
+    const plugin = kernel.getPlugin(pluginName) ?? existing;
 
     if (type === "selection") {
       return await executeSelectionTest(
@@ -93,13 +93,13 @@ async function runPluginTest(
       );
     }
     return await executeExecutionTest(
-      hive,
+      kernel,
       plugin,
       testCase as ExecutionTestCase<typeof plugin.schema>,
     );
   } finally {
-    if (!wasActive) await hive.deactivate(pluginName).catch(() => {});
-    hive.configure({ dataDir: originalDataDir });
+    if (!wasActive) await kernel.deactivate(pluginName).catch(() => {});
+    kernel.configure({ dataDir: originalDataDir });
   }
 }
 
@@ -146,7 +146,7 @@ export async function executeSelectionTest(
   let inputTokens = 0;
   let outputTokens = 0;
 
-  const microkernel = HiveMicrokernel.getInstance();
+  const microkernel = EutaxiaMicrokernel.getInstance();
   const originalExecute = microkernel.execute.bind(microkernel);
   let toolCallCount = 0;
 
@@ -266,7 +266,7 @@ export async function executeSelectionTest(
 }
 
 export async function executeExecutionTest<S extends z.ZodType = z.ZodType>(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   plugin: BeePlugin<S>,
   testCase: ExecutionTestCase<S>,
 ) {
@@ -277,7 +277,7 @@ export async function executeExecutionTest<S extends z.ZodType = z.ZodType>(
   let details: { output?: string } = {};
 
   try {
-    const result = await hive.execute(plugin.name, testCase.params);
+    const result = await kernel.execute(plugin.name, testCase.params);
     details = { output: result.message };
     success = testCase.expect(result.message);
     if (!success) {

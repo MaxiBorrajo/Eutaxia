@@ -71,17 +71,17 @@ export function codeLanguage(name: string): string {
 
 /** Tile color for each kind, in the spirit of the usual app colors (red PDF, blue Word, green sheets). */
 export const KIND_STYLES: Record<FileKind, string> = {
-  image: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
-  pdf: "bg-red-500/15 text-red-600 dark:text-red-400",
-  word: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
-  sheet: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-  slides: "bg-orange-500/15 text-orange-600 dark:text-orange-400",
-  markdown: "bg-zinc-500/15 text-zinc-600 dark:text-zinc-300",
-  json: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-  html: "bg-pink-500/15 text-pink-600 dark:text-pink-400",
-  code: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
-  text: "bg-zinc-500/15 text-zinc-600 dark:text-zinc-300",
-  other: "bg-zinc-500/15 text-zinc-600 dark:text-zinc-300",
+  image: "bg-chart-4/15 text-chart-4",
+  pdf: "bg-chart-3/15 text-chart-3",
+  word: "bg-chart-1/15 text-chart-1",
+  sheet: "bg-chart-2/15 text-chart-2",
+  slides: "bg-chart-3/15 text-chart-3",
+  markdown: "bg-chart-5/15 text-chart-5",
+  json: "bg-chart-3/15 text-chart-3",
+  html: "bg-chart-1/15 text-chart-1",
+  code: "bg-chart-4/15 text-chart-4",
+  text: "bg-chart-5/15 text-chart-5",
+  other: "bg-chart-5/15 text-chart-5",
 };
 
 export function formatSize(bytes: number): string {

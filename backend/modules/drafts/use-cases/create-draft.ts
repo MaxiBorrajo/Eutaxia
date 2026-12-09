@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { scaffoldDraftPlugin } from "../lib/scaffold.ts";
 import { getDraftsDir, getDraftRepository } from "../lib/draft-context.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
@@ -7,7 +7,7 @@ import { parseJsonBody } from "../../../core/api/request.ts";
 const NAME_PATTERN = /^[a-z][a-z0-9_-]*$/;
 
 export async function handleCreateDraft(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   req: Request,
   headers: Record<string, string>,
 ): Promise<Response> {
@@ -25,7 +25,7 @@ export async function handleCreateDraft(
     );
   }
 
-  const repository = getDraftRepository(hive);
+  const repository = getDraftRepository(kernel);
   if (await repository.get(name)) {
     return ResponseBuilder.error(
       [`A draft named '${name}' already exists.`],
@@ -34,7 +34,7 @@ export async function handleCreateDraft(
     );
   }
 
-  const { dir } = await scaffoldDraftPlugin(getDraftsDir(hive), name);
+  const { dir } = await scaffoldDraftPlugin(getDraftsDir(kernel), name);
   const now = new Date().toISOString();
   await repository.save({ name, dir, createdAt: now, updatedAt: now });
 

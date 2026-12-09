@@ -1,14 +1,14 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { readPluginSourceFiles } from "../../../core/files/plugin-source-files.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 
 /** Source of an installed (external) plugin, for the read-only editor view. */
 export async function handleGetPluginFiles(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   headers: Record<string, string>,
 ): Promise<Response> {
-  const dir = await hive.getExternalPluginDir(name);
+  const dir = await kernel.getExternalPluginDir(name);
   if (!dir) {
     return ResponseBuilder.error(
       ["Plugin not found or not an imported (external) plugin."],

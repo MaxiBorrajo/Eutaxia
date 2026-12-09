@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../microkernel/eutaxia-microkernel.ts";
 import { ResponseBuilder } from "./response.ts";
 import {
   EMBEDDING_MODEL,
@@ -6,10 +6,10 @@ import {
 } from "../memory/embeddings.ts";
 
 export function requireModelsConfigured(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   headers: Record<string, string>,
 ): Response | null {
-  const config = hive.getConfig();
+  const config = kernel.getConfig();
 
   if (!config.get("model")) {
     return ResponseBuilder.error(

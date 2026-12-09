@@ -1,12 +1,12 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 
 export async function handleRemovePlugin(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   headers: Record<string, string>,
 ): Promise<Response> {
-  if (!hive.isExternalPlugin(name)) {
+  if (!kernel.isExternalPlugin(name)) {
     return ResponseBuilder.error(
       [`'${name}' is not an imported (external) plugin, or is not registered.`],
       undefined,
@@ -14,7 +14,7 @@ export async function handleRemovePlugin(
     );
   }
 
-  const removed = await hive.removeExternalPlugin(name);
+  const removed = await kernel.removeExternalPlugin(name);
   if (!removed) {
     return ResponseBuilder.error(
       [`Could not remove plugin '${name}'.`],

@@ -20,7 +20,7 @@ import { GHOST_NODE_ID, buildFlowElements } from "./graphMapper";
 import { inferDirection, isVertical } from "./layoutDirection";
 import type { LayoutDirection } from "./layoutDirection";
 
-export const NODE_DRAG_MIME = "application/x-hiveai-node";
+export const NODE_DRAG_MIME = "application/x-eutaxia-node";
 
 interface VisualBuilderProps {
   graph?: LangGraphAbstraction | null;

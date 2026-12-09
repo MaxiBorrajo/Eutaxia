@@ -14,6 +14,6 @@ export async function renderMermaid(code: string, dark: boolean): Promise<string
     suppressErrorRendering: true,
     theme: dark ? "dark" : "default",
   });
-  const { svg } = await mermaid.render(`hive-mermaid-${nextId++}`, code);
+  const { svg } = await mermaid.render(`eutaxia-mermaid-${nextId++}`, code);
   return svg;
 }

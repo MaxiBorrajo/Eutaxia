@@ -1,10 +1,15 @@
-# HiveAI
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/eutaxia-banner-dark.png">
+  <img alt="Eutaxia" src="brand/eutaxia-banner-light.png">
+</picture>
 
-Agente de IA de escritorio con arquitectura de plugins. Corre modelos localmente y se extiende con módulos reutilizables que funcionan igual con un modelo local o uno en la nube.
+# Eutaxia
 
-El problema que ataca no es el costo ni la privacidad: es que hoy todo lo que construís sobre una IA (MCPs, reglas, extensiones, conocimiento acumulado) queda atado al ecosistema cerrado de un único proveedor. HiveAI es la capa neutral que falta — construís una extensión una vez y la usás con el modelo que quieras, sin reescribirla.
+A desktop AI agent with a plugin architecture. It runs models locally and is extended with reusable modules that work the same with a local model or a cloud one.
 
-> Trabajo Integrador de Programación — Universidad Nacional de Quilmes.
+The problem it targets is not cost or privacy: everything you build on top of an AI today (MCPs, rules, extensions, accumulated knowledge) ends up tied to a single vendor's closed ecosystem. Eutaxia is the missing neutral layer: build an extension once and use it with whatever model you want, without rewriting it.
+
+> Capstone project for Programming — Universidad Nacional de Quilmes.
 
 ---
 
@@ -12,167 +17,166 @@ El problema que ataca no es el costo ni la privacidad: es que hoy todo lo que co
 
 - **Runtime:** Deno (Deno Desktop)
 - **Frontend:** Vite + React
-- **Estilos:** Tailwind CSS
-- **Componentes:** shadcn/ui sobre Base UI, preset Nova
-- **Grafos de agente:** LangGraph
-- **Modelo local:** Ollama
-- **Linting:** Oxlint en `frontend/`, `deno lint` nativo en `backend/`
-- **Tests backend:** `deno test` nativo + `@std/assert`
-- **Tests frontend:** Vitest + Testing Library (pendiente de instalar)
+- **Styling:** Tailwind CSS
+- **Components:** shadcn/ui on Base UI, Nova preset
+- **Agent graphs:** LangGraph
+- **Local model:** Ollama
+- **Linting:** Oxlint in `frontend/`, native `deno lint` in `backend/`
+- **Backend tests:** native `deno test` + `@std/assert`
+- **Frontend tests:** Vitest + Testing Library (not installed yet)
 
-Deno se eligió sobre Node deliberadamente: su sistema de módulos por URL y caché global evita el `node_modules` por proyecto, lo que mantiene livianos los plugins exportados y simplifica la funcionalidad de export/import que viene más adelante.
-
----
-
-## Requisitos
-
-- [Deno](https://deno.com) instalado (`deno desktop` es experimental; verificá que tu versión lo incluya)
-- [Ollama](https://ollama.com) corriendo localmente, con un modelo descargado
+Deno was chosen over Node on purpose: its URL-based module system and global cache avoid a per-project `node_modules`, which keeps exported plugins lightweight and simplifies the export/import feature planned for later.
 
 ---
 
-## Modo desarrollo (hot reload)
+## Requirements
 
-Para tener recarga en vivo de ambas partes de la aplicación al mismo tiempo, el entorno de desarrollo se levanta en dos terminales separadas. Desarrollaremos sobre el navegador web estándar, y empaquetaremos al final.
+- [Deno](https://deno.com) installed (`deno desktop` is experimental; check that your version includes it)
+- [Ollama](https://ollama.com) running locally, with a model downloaded
 
-**1. Levantar el Backend (API)**
-En una terminal, desde la raíz del proyecto, arranca el servidor de Deno con reinicio automático:
+---
+
+## Development mode (hot reload)
+
+To get live reload on both parts of the app at once, the development environment runs in two separate terminals. We develop in a regular web browser and package the app at the end.
+
+**1. Start the backend (API)**
+In a terminal, from the project root, start the Deno server with automatic restart:
 ```bash
 deno task dev
 ```
-*(Esto levanta el backend en `http://localhost:8000` y observará los cambios en `main.ts` y la carpeta `backend/`)*.
+*(This starts the backend at `http://localhost:8000` and watches `main.ts` and the `backend/` folder.)*
 
-**2. Levantar el Frontend (Vite)**
-En otra terminal, entra a la carpeta del frontend y levanta Vite:
+**2. Start the frontend (Vite)**
+In another terminal, go into the frontend folder and start Vite:
 ```bash
 cd frontend
 deno desktop --hmr .
-
 ```
-*(Esto levanta el entorno de interfaz en `http://localhost:5173` con Hot Module Replacement (HMR) ultrarrápido).*
+*(This starts the UI at `http://localhost:5173` with fast Hot Module Replacement (HMR).)*
 
-**3. Visualizar**
-Abre tu navegador web en `http://localhost:5173`. Todos los cambios que hagas en React se reflejarán instantáneamente, y si cambias la lógica del backend, la API se reiniciará sola de fondo.
+**3. Open it**
+Open `http://localhost:5173` in your browser. Every change you make in React shows up instantly, and if you change backend logic, the API restarts on its own in the background.
 
-## Modo Producción (App de Escritorio)
+## Production mode (desktop app)
 
-Para generar el ejecutable nativo de la aplicación de escritorio, existe un script automatizado que unifica la construcción del frontend y empaqueta el backend en un binario independiente usando Deno.
+To build the native desktop executable, an automated script builds the frontend and packages the backend into a standalone binary using Deno.
 
-Desde la raíz del proyecto (o desde la carpeta `backend/`), ejecuta:
+From the project root (or from `backend/`), run:
 
 ```bash
 deno task build:desktop
 ```
 
-*(O puedes correr `./build-desktop.sh` directamente si estás en la raíz).*
+*(Or run `./build-desktop.sh` directly from the root.)*
 
-Al finalizar, el ejecutable listo para usar se encontrará dentro de la carpeta `dist/` en la raíz del proyecto.
+When it finishes, the ready-to-use executable is in the `dist/` folder at the project root.
 
-### Releases y avisos de actualización
+### Releases and update notices
 
-Cada merge a `main` publica solo la próxima versión de patch (`v0.1.0` → `v0.1.1`) con `.github/workflows/release.yml`; el último tag `v*` es la fuente de verdad y no se commitea nada de vuelta. Los cambios que solo tocan `*.md` no generan release. Para probar los builds sin publicar, pusheá una rama `release-test/<nombre>` (solo compila) o, ya en `main`, corré el workflow a mano (*Actions → Release → Run workflow*) con `dry_run` activado.
+Every merge to `main` publishes only the next patch version (`v0.1.0` → `v0.1.1`) with `.github/workflows/release.yml`; the latest `v*` tag is the source of truth and nothing is committed back. Changes that only touch `*.md` do not trigger a release. To try the builds without publishing, push a `release-test/<name>` branch (build only) or, on `main`, run the workflow by hand (*Actions → Release → Run workflow*) with `dry_run` enabled.
 
-- **Qué se publica:** un instalador por plataforma, con la versión en el nombre: `HiveAI-X.Y.Z-linux-x86_64.deb` (se abre con doble clic en la tienda de software) y `HiveAI-X.Y.Z-windows-x86_64.msi`. macOS no se publica por ahora.
-- **Cómo se entera la app:** `GET /api/app/update` (`backend/modules/app-updates/`) compara la versión compilada en el binario (`Deno.desktopVersion`) con la última release de GitHub, cacheado una hora. El frontend muestra un aviso con el link al instalador de ese sistema; el usuario lo descarga e instala encima.
-- **Por qué no se actualiza solo:** `Deno.autoUpdate` parchea un archivo junto al ejecutable, y el `.deb` instala en `/usr/lib` (de root) y en Windows Deno no puede reemplazar la DLL cargada. Si en algún momento se vuelve a una carpeta portable en Linux, se podría retomar (ver el historial de git).
-- **En desarrollo** no hay versión compilada y no avisa nada. Para ver el aviso, levantá el backend con `HIVEAI_VERSION_OVERRIDE=0.0.1`.
+- **What is published:** one installer per platform, with the version in the name: `Eutaxia-X.Y.Z-linux-x86_64.deb` (opens with a double click in the software store) and `Eutaxia-X.Y.Z-windows-x86_64.msi`. macOS is not published for now.
+- **How the app finds out:** `GET /api/app/update` (`backend/modules/app-updates/`) compares the version compiled into the binary (`Deno.desktopVersion`) with the latest GitHub release, cached for one hour. The frontend shows a notice linking to the installer for that system; the user downloads it and installs over the current version.
+- **Why it does not update itself:** `Deno.autoUpdate` patches a file next to the executable, but the `.deb` installs into `/usr/lib` (root-owned) and on Windows Deno cannot replace the loaded DLL. If Linux ever goes back to a portable folder, this could be revisited (see the git history).
+- **In development** there is no compiled version, so no notice is shown. To see the notice, start the backend with `EUTAXIA_VERSION_OVERRIDE=0.0.1`.
 
 ---
 
 ## Tests
 
-El foco está en el backend: ahí vive la lógica de negocio (grafos de agentes, microkernel de plugins, use cases), mientras que el frontend es mayormente UI de gestión donde los bugs se notan a simple vista.
+The focus is the backend: that is where the business logic lives (agent graphs, plugin microkernel, use cases), while the frontend is mostly management UI where bugs are easy to spot by eye.
 
-### Tests unitarios/integración (backend)
+### Unit/integration tests (backend)
 
-Corren con el test runner nativo de Deno, sin dependencias externas ni LLM real:
+They run with Deno's native test runner, with no external dependencies and no real LLM:
 ```bash
 cd backend
 deno task test
 ```
 
-Para correr un solo archivo o carpeta:
+To run a single file or folder:
 ```bash
 deno test -A tests/unit/
 deno test -A tests/unit/modules/plugins/set-plugins-active.test.ts
 ```
 
-**Ubicación — todo vive en `backend/tests/unit/`**, en subcarpetas que replican la ruta del código que prueban (ej. `core/ai/strategy/scout/agent/prompt.test.ts` → `tests/unit/core/ai/strategy/scout/agent/prompt.test.ts`; `plugins/counter/index.ts` → `tests/unit/plugins/counter/index.test.ts`). Esto aplica tanto a tests puramente locales a un archivo como a flujos que cruzan varios módulos (microkernel + repo + router, por ejemplo).
+**Location: everything lives in `backend/tests/unit/`**, in subfolders that mirror the path of the code they test (e.g. `core/ai/strategy/scout/agent/prompt.test.ts` → `tests/unit/core/ai/strategy/scout/agent/prompt.test.ts`; `plugins/counter/index.ts` → `tests/unit/plugins/counter/index.test.ts`). This applies both to tests local to one file and to flows that cross several modules (microkernel + repo + router, for example).
 
-Al agregar un test nuevo, creá su archivo en `tests/unit/<misma-ruta-que-el-código>/`.
+When adding a new test, create its file in `tests/unit/<same-path-as-the-code>/`.
 
-**Mockear el LLM:** cualquier test que pase por un nodo del grafo (`ChatOllama`, `Scout.stream`, etc.) debe mockear la respuesta del modelo — no depender de que Ollama esté corriendo. El LLM es no determinístico y lento; lo que se testea acá es que el grafo/routing reaccione bien a una respuesta dada, no la calidad de esa respuesta. Para eso está el eval de LLM (ver abajo).
+**Mocking the LLM:** any test that goes through a graph node (`ChatOllama`, `Scout.stream`, etc.) must mock the model's response and must not depend on Ollama running. The LLM is non-deterministic and slow; what is tested here is that the graph/routing reacts correctly to a given response, not the quality of that response. That is what the LLM eval is for (see below).
 
-**Cuidado con los singletons:** `HiveMicrokernel` y el cliente de la base de datos (`infrastructure/db/orm.ts`) son singletons de proceso. Para tests, instanciá tu propio `new HiveMicrokernel()` en vez de `HiveMicrokernel.getInstance()`, y apuntá `dataDir`/`configDir` a un `Deno.makeTempDir()` — así los tests no interfieren entre sí ni tocan datos reales del usuario. Excepción: `initORM()` también es singleton de proceso, así que varios tests en el mismo archivo terminan compartiendo la misma DB temporal — usá nombres únicos por test para no pisarte con otros tests del mismo archivo.
+**Watch out for singletons:** `EutaxiaMicrokernel` and the database client (`infrastructure/db/orm.ts`) are process-wide singletons. In tests, create your own `new EutaxiaMicrokernel()` instead of `EutaxiaMicrokernel.getInstance()`, and point `dataDir`/`configDir` at a `Deno.makeTempDir()`, so tests do not interfere with each other or touch real user data. Exception: `initORM()` is also a process-wide singleton, so several tests in the same file end up sharing the same temporary DB; use unique names per test to avoid clashing with other tests in the same file.
 
-### Cobertura (coverage)
+### Coverage
 
 ```bash
 cd backend
 deno task test:coverage
 ```
 
-Corre toda la suite instrumentada y genera un reporte HTML navegable en `backend/coverage_profile/html/index.html` (abrilo directo en el navegador). También deja un `lcov.info` por si se quiere integrar con una herramienta externa (Codecov, extensión de VS Code, etc.). La carpeta `coverage_profile/` no se commitea (está en `.gitignore`) porque es output regenerable.
+Runs the whole suite instrumented and generates a browsable HTML report at `backend/coverage_profile/html/index.html` (open it directly in the browser). It also leaves an `lcov.info` in case you want to plug in an external tool (Codecov, a VS Code extension, etc.). The `coverage_profile/` folder is not committed (it is in `.gitignore`) because it is regenerable output.
 
-Dos números por archivo: **líneas** (qué porcentaje del código se ejecutó al menos una vez) y **ramas** (qué porcentaje de los `if`/`switch`/ternarios se ejecutó en todos sus caminos). Es normal que ramas quede más bajo que líneas — significa que se prueba el camino feliz pero no todos los `catch`/edge cases.
+Two numbers per file: **lines** (what percentage of the code ran at least once) and **branches** (what percentage of `if`/`switch`/ternaries ran through all their paths). It is normal for branches to be lower than lines: it means the happy path is tested but not every `catch`/edge case.
 
-### Eval de LLM (routing/abstención de plugins)
+### LLM eval (plugin routing/abstention)
 
-Distinto a los tests de arriba: **no es determinístico y no es un gate de CI**. Corre el grafo `Scout` completo contra un modelo real de Ollama para medir si el LLM elige el plugin correcto, se abstiene cuando corresponde, y extrae bien los parámetros — cosas que no se pueden probar mockeando el modelo.
+Different from the tests above: **it is non-deterministic and not a CI gate**. It runs the full `Scout` graph against a real Ollama model to measure whether the LLM picks the right plugin, abstains when it should, and extracts parameters correctly, which cannot be tested by mocking the model.
 
 ```bash
 cd backend
-deno task eval:llm            # usa qwen3:8b por default
-deno task eval:llm lfm2.5     # o cualquier modelo instalado en Ollama
+deno task eval:llm            # uses qwen3:8b by default
+deno task eval:llm lfm2.5     # or any model installed in Ollama
 ```
 
-Requiere Ollama corriendo con un modelo de tool-calling ya descargado (`ollama pull qwen3:8b`); si el modelo pedido no está instalado, el script lo reporta como `SKIPPED` en vez de fallar. Tarda varios minutos (cada caso es una invocación real al modelo).
+It requires Ollama running with a tool-calling model already downloaded (`ollama pull qwen3:8b`); if the requested model is not installed, the script reports `SKIPPED` instead of failing. It takes several minutes (each case is a real model call).
 
-Los casos viven en `backend/tests/llm-eval/cases.ts` (routing, abstención, extracción de parámetros — fácil de extender agregando entradas al array). El runner (`run.ts`) imprime resultado por caso y un resumen de **pass rate por categoría** al final — un 8/10 puntual no es necesariamente una regresión (varianza propia del modelo), pero una caída sostenida sí es señal de que algo se rompió (un prompt, una descripción de plugin ambigua, etc.). Correrlo manualmente antes de tocar prompts del Agent/Executor o descripciones de plugins, no en cada commit.
+The cases live in `backend/tests/llm-eval/cases.ts` (routing, abstention, parameter extraction; easy to extend by adding entries to the array). The runner (`run.ts`) prints the result per case and a summary of **pass rate per category** at the end. A one-off 8/10 is not necessarily a regression (the model has its own variance), but a sustained drop is a sign that something broke (a prompt, an ambiguous plugin description, etc.). Run it by hand before touching Agent/Executor prompts or plugin descriptions, not on every commit.
 
-**Frontend:** todavía no está instalado (ver stack arriba). Cuando se agregue, el criterio es testear lógica en `src/features/*/lib/`, `src/features/*/api/`, `src/hooks/` y `src/lib/`, no snapshots de UI.
+**Frontend:** not installed yet (see the stack above). When it is added, the rule is to test logic in `src/features/*/lib/`, `src/features/*/api/`, `src/hooks/` and `src/lib/`, not UI snapshots.
 
 ---
 
-## Estructura del proyecto y convenciones
+## Project structure and conventions
 
 ### Backend (`backend/`)
 ```
-main.ts                 entrada (la usan build-desktop.sh y deno.json)
-bootstrap/              arranque: create-app.ts, desktop.ts, load-plugins.ts
-core/                   plataforma transversal, sin lógica de features
+main.ts                 entry point (used by build-desktop.sh and deno.json)
+bootstrap/              startup: create-app.ts, desktop.ts, load-plugins.ts
+core/                   cross-cutting platform, no feature logic
   api/ ollama/ files/ memory/ microkernel/ ai/ env.ts
-modules/<feature>/      un slice por feature: router.ts, types.ts, use-cases/, lib/
+modules/<feature>/      one slice per feature: router.ts, types.ts, use-cases/, lib/
 infrastructure/db/      orm, schema/, repositories/, migrations/
-plugins/                plugins incluidos (cada uno con su bee-plugin.ts; los plugins importados/exportados nunca lo llevan)
+plugins/                bundled plugins (each with its own bee-plugin.ts; imported/exported plugins never carry it)
 config/  experiments/
 ```
-- Archivos y carpetas en `kebab-case` (`send-message.ts`, `use-cases/`); las clases dentro siguen en PascalCase.
-- Un caso de uso es un archivo con su nombre (`use-cases/send-message.ts`); solo tiene carpeta si necesita archivos auxiliares (`run-execution/run-execution.ts` + `plugin-node-executor.ts`).
-- Tests: junto al archivo si prueban algo local (`send-message.test.ts`), o en `tests/unit/` si cruzan módulos. Sin `index.ts` en el backend.
+- Files and folders use `kebab-case` (`send-message.ts`, `use-cases/`); classes inside stay PascalCase.
+- A use case is a file with its own name (`use-cases/send-message.ts`); it only gets a folder if it needs helper files (`run-execution/run-execution.ts` + `plugin-node-executor.ts`).
+- Tests: next to the file if they test something local (`send-message.test.ts`), or in `tests/unit/` if they cross modules. No `index.ts` in the backend.
 
 ### Frontend (`frontend/src/`)
 ```
 features/<feature>/     chats, drafts, executions, interactions, models, model-settings, plugins
-  api/ components/ hooks/ lib/ types.ts   (+ Contexto.tsx si hay)
-components/             ui/ (shadcn) y componentes compartidos de la app
-hooks/                  hooks compartidos (useCopyFeedback, useKeyedState...)
-lib/                    infraestructura (apiClient, sse, toastManager...) y utils.ts de shadcn
+  api/ components/ hooks/ lib/ types.ts   (+ Context.tsx if any)
+components/             ui/ (shadcn) and shared app components
+hooks/                  shared hooks (useCopyFeedback, useKeyedState...)
+lib/                    infrastructure (apiClient, sse, toastManager...) and shadcn's utils.ts
 ```
-- Componentes `PascalCase.tsx`; hooks `useAlgo.ts`; el resto `camelCase.ts`. `components/ui/` y `lib/utils.ts` mantienen su nombre por shadcn.
-- Las features usan los mismos nombres que los módulos del backend.
-- Una feature no importa los componentes internos de otra salvo a través de su `types.ts`, su `api/` o su `index.ts` raíz.
+- Components are `PascalCase.tsx`; hooks `useSomething.ts`; everything else `camelCase.ts`. `components/ui/` and `lib/utils.ts` keep their names because of shadcn.
+- Features use the same names as the backend modules.
+- A feature does not import another feature's internal components, except through its `types.ts`, its `api/` or its root `index.ts`.
 
 ---
 
-## Contribuir
+## Contributing
 
-Antes de escribir UI, leé [`frontend/DESIGN.md`](frontend/DESIGN.md). No es opcional: define los tokens de color, la tipografía y las convenciones de componentes que mantienen la interfaz coherente entre varias personas.
+Before writing UI, read [`frontend/src/DESIGN.md`](frontend/src/DESIGN.md). It is not optional: it defines the color tokens, typography and component conventions that keep the interface consistent across several people.
 
-Convenciones rápidas:
+Quick conventions:
 
-- Un componente por archivo, carpeta por componente, PascalCase.
-- Props tipadas explícitamente con una interfaz `ComponenteProps`. Nada de `any`.
-- Tipos compartidos en `frontend/types/`, no duplicados.
-- `components/ui/` lo genera el CLI de shadcn — no lo edites a mano.
-- Antes de instalar una dependencia nueva, preguntá. El bundle que embebe `deno desktop` ya supera los 250MB y cada agregado lo paga el usuario final en el instalador.
+- One component per file, one folder per component, PascalCase.
+- Props explicitly typed with a `ComponentProps` interface. No `any`.
+- Shared types in `frontend/types/`, not duplicated.
+- `components/ui/` is generated by the shadcn CLI; do not edit it by hand.
+- Ask before installing a new dependency. The bundle that `deno desktop` embeds already exceeds 250MB, and the end user pays for every addition in the installer.

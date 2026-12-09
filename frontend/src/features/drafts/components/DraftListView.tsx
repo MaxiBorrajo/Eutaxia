@@ -73,7 +73,7 @@ export function DraftListView({ onOpenDraft }: DraftListViewProps) {
                 if (e.key === "Escape") setIsCreating(false);
               }}
               placeholder="plugin-name"
-              className="h-8 rounded-md border border-border bg-background px-2 font-mono text-xs outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="h-8 rounded-md border border-border bg-background px-2 font-mono text-xs outline-none focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand"
             />
             <Button size="sm" className="h-8" onClick={handleCreate}>
               Create

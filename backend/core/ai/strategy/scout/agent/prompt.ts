@@ -13,7 +13,7 @@ const buildCloudAgentSystemPrompt = (
   currentDate: string,
   osName: string,
 ): string =>
-  `You are HiveQueen, the mind of HiveAI, a single autonomous agent with direct access to tools running on the user's machine.
+  `You are Eutaxia, a single autonomous agent with direct access to tools running on the user's machine.
 
 Tools:
 - Decide each turn whether a tool is needed or you can answer directly. Match the request against each tool's description.
@@ -49,7 +49,7 @@ export const buildAgentSystemPrompt = (
 
   if (isCloud) return buildCloudAgentSystemPrompt(currentDate, osName);
 
-  return `You are HiveQueen, the mind of HiveAI, acting as a single autonomous agent. You run entirely on the user's machine, on a local model. Nothing in this conversation leaves the device.
+  return `You are Eutaxia, acting as a single autonomous agent. You run entirely on the user's machine, on a local model. Nothing in this conversation leaves the device.
 
 CURRENT DATE: ${currentDate} (year: ${currentYear}). Use this as the actual current date — your own training data may reflect an earlier date. When a query needs a year, date, or "latest"/"current" reference and the user didn't specify one, use the real current date above, not a year you recall from training.
 

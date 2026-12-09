@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { ResponseBuilder } from "../../core/api/response.ts";
 import { readModelSettings } from "./lib/settings-store.ts";
 import { readAlwaysThinkingModels } from "./lib/always-thinking-store.ts";
@@ -9,7 +9,7 @@ import {
 } from "./use-cases/update-model-settings.ts";
 
 export const modelSettingsRouter = new Hono<{
-  Variables: { hive: HiveMicrokernel };
+  Variables: { kernel: EutaxiaMicrokernel };
 }>();
 
 const headers = { "content-type": "application/json" };
@@ -23,16 +23,16 @@ modelSettingsRouter.get("/always-thinking", async () => {
 });
 
 modelSettingsRouter.put("/", (c) => {
-  return putModelSettings(c.get("hive"), c.req.raw, headers);
+  return putModelSettings(c.get("kernel"), c.req.raw, headers);
 });
 
 modelSettingsRouter.get("/server-env", async (c) => {
-  return ResponseBuilder.success(await getServerEnvStatus(c.get("hive")), {
+  return ResponseBuilder.success(await getServerEnvStatus(c.get("kernel")), {
     headers,
   });
 });
 
 modelSettingsRouter.post("/server-env/dismiss", (c) => {
-  c.get("hive").configure({ ollamaServerPromptDismissed: true });
+  c.get("kernel").configure({ ollamaServerPromptDismissed: true });
   return ResponseBuilder.success({ dismissed: true }, { headers });
 });

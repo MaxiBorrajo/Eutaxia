@@ -1,5 +1,5 @@
 import { join } from "@std/path";
-import { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 
 /**
  * Local models seen reasoning while thinking was turned off. Ollama can only
@@ -9,7 +9,7 @@ import { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
 const FILE_NAME = "models-that-always-think.json";
 
 function storePath(): string {
-  const configDir = HiveMicrokernel.getInstance().getConfig().get("configDir");
+  const configDir = EutaxiaMicrokernel.getInstance().getConfig().get("configDir");
   return join(configDir, FILE_NAME);
 }
 

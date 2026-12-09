@@ -1,6 +1,6 @@
 import { AIMessage, HumanMessage, type BaseMessage } from "@langchain/core/messages";
 import { selectCases } from "./caseSelection.ts";
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { initORM } from "../../infrastructure/db/orm.ts";
 import { Scout } from "../../core/ai/strategy/scout/graph.ts";
 import { splitContent } from "../../core/ai/providers/capabilities.ts";
@@ -60,8 +60,8 @@ export async function runJudgedSuite(
   const tempDir = await Deno.makeTempDir();
   await initORM(tempDir);
 
-  const hive = HiveMicrokernel.getInstance();
-  hive.configure({ dataDir: tempDir, model: executorRef.model });
+  const kernel = EutaxiaMicrokernel.getInstance();
+  kernel.configure({ dataDir: tempDir, model: executorRef.model });
 
   const executorLabel = modelRefLabel(executorRef);
   const judgeLabel = modelRefLabel(judgeRef);
@@ -70,7 +70,7 @@ export async function runJudgedSuite(
   const cases = selectCases(judgedEvalCases, () => "summarization", quick);
   for (const [index, testCase] of cases.entries()) {
     reportCaseStart("summarization", index, cases.length, testCase.name);
-    const verdict = await runOneCase(hive, executorRef, judgeRef, testCase, lang, runId, executorLabel, judgeLabel);
+    const verdict = await runOneCase(kernel, executorRef, judgeRef, testCase, lang, runId, executorLabel, judgeLabel);
     console.log(
       verdict.judged_by === "unjudged"
         ? `  UNJUDGED — ${verdict.detail}`
@@ -84,7 +84,7 @@ export async function runJudgedSuite(
 }
 
 async function runOneCase(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   executorRef: ModelRef,
   judgeRef: ModelRef,
   testCase: JudgedEvalCase,
@@ -93,11 +93,11 @@ async function runOneCase(
   executorLabel: string,
   judgeLabel: string,
 ): Promise<EvalVerdict> {
-  for (const plugin of hive.getRegisteredPlugins()) {
+  for (const plugin of kernel.getRegisteredPlugins()) {
     if (testCase.activePlugins.includes(plugin.name)) {
-      await hive.activate(plugin.name);
+      await kernel.activate(plugin.name);
     } else {
-      await hive.deactivate(plugin.name);
+      await kernel.deactivate(plugin.name);
     }
   }
 

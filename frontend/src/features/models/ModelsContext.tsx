@@ -6,7 +6,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Loader2 } from "lucide-react";
 import { getModels } from "@/features/models/api/getModels";
 import { deleteModel } from "@/features/models/api/deleteModel";
 import { reportWarning } from "@/lib/toastManager";
@@ -23,6 +22,7 @@ import type {
   ModelOptionGroup,
 } from "@/features/models/types";
 import type { ModelChoice } from "@/features/models/lib/modelChoices";
+import { LogoLoader } from "../../components/Logo";
 
 interface ModelsContextValue {
   models: ModelInfo[];
@@ -174,7 +174,7 @@ export function ModelsProvider({ children }: { children: ReactNode }) {
 
       {busyMessage && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-background/70 backdrop-blur-xs">
-          <Loader2 className="size-8 animate-spin text-foreground" />
+          <LogoLoader className="size-8" />
           <p className="max-w-xs text-center text-sm text-foreground">
             {busyMessage}
           </p>

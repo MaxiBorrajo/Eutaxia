@@ -12,7 +12,7 @@ import { handleGetPluginFiles } from "./use-cases/get-plugin-files.ts";
 import { handlePluginTestChat } from "../plugin-test-chat/test-chat.ts";
 import { ResponseBuilder } from "../../core/api/response.ts";
 import { handleSaveTestResults } from "./use-cases/save-test-results.ts";
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { requireModelsConfigured } from "../../core/api/guards.ts";
 import { getCurrentModelRef } from "../../core/ai/providers/current-model.ts";
 import {
@@ -22,59 +22,59 @@ import {
 } from "../plugin-config/router-handlers.ts";
 
 export const pluginsRouter = new Hono<{
-  Variables: { hive: HiveMicrokernel };
+  Variables: { kernel: EutaxiaMicrokernel };
 }>();
 
 pluginsRouter.get("/", (c) => {
-  return handleGetPlugins(c.get("hive"), {
+  return handleGetPlugins(c.get("kernel"), {
     "content-type": "application/json",
   });
 });
 
 pluginsRouter.post("/:name/activate", (c) => {
   const name = c.req.param("name");
-  return handleActivatePlugin(c.get("hive"), name, {
+  return handleActivatePlugin(c.get("kernel"), name, {
     "content-type": "application/json",
   });
 });
 
 pluginsRouter.post("/:name/deactivate", (c) => {
   const name = c.req.param("name");
-  return handleDeactivatePlugin(c.get("hive"), name, {
+  return handleDeactivatePlugin(c.get("kernel"), name, {
     "content-type": "application/json",
   });
 });
 
 pluginsRouter.post("/batch-active", (c) => {
-  return handleSetPluginsActive(c.get("hive"), c.req.raw, {
+  return handleSetPluginsActive(c.get("kernel"), c.req.raw, {
     "content-type": "application/json",
   });
 });
 
 pluginsRouter.post("/import", (c) => {
-  return handleImportPlugin(c.get("hive"), c.req.raw, {
+  return handleImportPlugin(c.get("kernel"), c.req.raw, {
     "content-type": "application/json",
   });
 });
 
 pluginsRouter.get("/:name/export", (c) => {
   const name = c.req.param("name");
-  return handleExportPlugin(c.get("hive"), name, {});
+  return handleExportPlugin(c.get("kernel"), name, {});
 });
 
 pluginsRouter.get("/:name/files", (c) =>
-  handleGetPluginFiles(c.get("hive"), c.req.param("name"), {
+  handleGetPluginFiles(c.get("kernel"), c.req.param("name"), {
     "content-type": "application/json",
   }),
 );
 
 pluginsRouter.post("/:name/test-chat", async (c) => {
-  const hive = c.get("hive");
+  const kernel = c.get("kernel");
   const headers = { "content-type": "application/json" };
-  const guardError = requireModelsConfigured(hive, headers);
+  const guardError = requireModelsConfigured(kernel, headers);
   if (guardError) return guardError;
 
-  const dir = await hive.getExternalPluginDir(c.req.param("name"));
+  const dir = await kernel.getExternalPluginDir(c.req.param("name"));
   if (!dir) {
     return ResponseBuilder.error(
       ["Plugin not found or not an imported (external) plugin."],
@@ -84,10 +84,10 @@ pluginsRouter.post("/:name/test-chat", async (c) => {
   }
   const body = await c.req.json().catch(() => ({}));
   return handlePluginTestChat(
-    hive,
+    kernel,
     {
       dir,
-      model: getCurrentModelRef(hive.getConfig()),
+      model: getCurrentModelRef(kernel.getConfig()),
       message: body.message,
       history: body.history,
     },
@@ -97,14 +97,14 @@ pluginsRouter.post("/:name/test-chat", async (c) => {
 
 pluginsRouter.post("/:name/edit", (c) => {
   const name = c.req.param("name");
-  return handleEditPlugin(c.get("hive"), name, {
+  return handleEditPlugin(c.get("kernel"), name, {
     "content-type": "application/json",
   });
 });
 
 pluginsRouter.get("/:name/config", (c) => {
   const name = c.req.param("name");
-  return handleGetPluginConfig(c.get("hive"), name, {
+  return handleGetPluginConfig(c.get("kernel"), name, {
     "content-type": "application/json",
   });
 });
@@ -112,7 +112,7 @@ pluginsRouter.get("/:name/config", (c) => {
 pluginsRouter.put("/:name/config/:key", (c) => {
   const name = c.req.param("name");
   const key = c.req.param("key");
-  return handleSetPluginConfig(c.get("hive"), name, key, c.req.raw, {
+  return handleSetPluginConfig(c.get("kernel"), name, key, c.req.raw, {
     "content-type": "application/json",
   });
 });
@@ -120,14 +120,14 @@ pluginsRouter.put("/:name/config/:key", (c) => {
 pluginsRouter.delete("/:name/config/:key", (c) => {
   const name = c.req.param("name");
   const key = c.req.param("key");
-  return handleDeletePluginConfig(c.get("hive"), name, key, {
+  return handleDeletePluginConfig(c.get("kernel"), name, key, {
     "content-type": "application/json",
   });
 });
 
 pluginsRouter.delete("/:name", (c) => {
   const name = c.req.param("name");
-  return handleRemovePlugin(c.get("hive"), name, {
+  return handleRemovePlugin(c.get("kernel"), name, {
     "content-type": "application/json",
   });
 });
@@ -140,17 +140,17 @@ pluginsRouter.post("/test-results", async (c) => {
 
 pluginsRouter.post("/:name/test/:type/:index", async (c) => {
   const headers = { "content-type": "application/json" };
-  const hive = c.get("hive");
+  const kernel = c.get("kernel");
 
-  const guardError = requireModelsConfigured(hive, headers);
+  const guardError = requireModelsConfigured(kernel, headers);
   if (guardError) return guardError;
 
   const name = c.req.param("name");
   const type = c.req.param("type") as "selection" | "execution";
   const index = parseInt(c.req.param("index"), 10);
   return handleTest(
-    hive,
-    getCurrentModelRef(hive.getConfig()),
+    kernel,
+    getCurrentModelRef(kernel.getConfig()),
     name,
     index,
     type,

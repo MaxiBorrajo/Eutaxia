@@ -6,9 +6,9 @@ export const FIT_LABEL: Record<FitStatus, string> = {
   no_fit: "Too big",
 };
 
-export const FIT_VARIANT: Record<FitStatus, "default" | "secondary" | "destructive"> = {
-  fits: "default",
-  slow: "secondary",
+export const FIT_VARIANT: Record<FitStatus, "success" | "warning" | "destructive"> = {
+  fits: "success",
+  slow: "warning",
   no_fit: "destructive",
 };
 

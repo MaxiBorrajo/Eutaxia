@@ -6,7 +6,7 @@ export const ChatStepSchema = z.object({
     "AbstentionVerificator",
     "Executor",
     "Diagnostician",
-    "HiveQueenResponder",
+    "EutaxiaResponder",
     "Plugin",
     "Agent",
   ]),

@@ -5,9 +5,9 @@ import type {
   RecommendationResult,
   TaskType,
 } from "../../../../../modules/model-recommendations/types.ts";
-import type { HiveMicrokernel } from "../../../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../../../core/microkernel/eutaxia-microkernel.ts";
 
-const hive = {} as HiveMicrokernel;
+const kernel = {} as EutaxiaMicrokernel;
 const current = { provider: "ollama", model: "llama3.2:3b" } as const;
 
 const rec = (provider: "ollama" | "anthropic", model: string): Recommendation => ({
@@ -33,7 +33,7 @@ const result = (over: Partial<RecommendationResult> = {}): RecommendationResult 
 const classifyAs = (task: TaskType | null) => () =>
   Promise.resolve(task ? { task, source: "heuristic" as const } : null);
 
-const input = { text: "fix this bug", currentRef: current, hive };
+const input = { text: "fix this bug", currentRef: current, kernel };
 
 Deno.test("suggests the top models when the current one is not among them", async () => {
   const s = await suggestModelsForTurn(input, {

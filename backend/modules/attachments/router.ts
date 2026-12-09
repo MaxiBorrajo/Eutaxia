@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { AppError, parseId } from "../../core/api/errors.ts";
 import { ResponseBuilder } from "../../core/api/response.ts";
 import { getORM } from "../../infrastructure/db/orm.ts";
@@ -19,12 +19,12 @@ import { downloadAttachment } from "./use-cases/download-attachment.ts";
 import type { AttachmentDeps } from "./types.ts";
 
 export const attachmentsRouter = new Hono<{
-  Variables: { hive: HiveMicrokernel };
+  Variables: { kernel: EutaxiaMicrokernel };
 }>();
 
-function depsFor(hive: HiveMicrokernel): AttachmentDeps {
+function depsFor(kernel: EutaxiaMicrokernel): AttachmentDeps {
   const repo = new AttachmentRepository(getORM());
-  const dataDir = hive.getConfig().get("dataDir");
+  const dataDir = kernel.getConfig().get("dataDir");
   return {
     repo,
     dataDir,
@@ -44,7 +44,7 @@ function handleAppError(error: unknown, headers: Record<string, string>) {
 }
 
 async function uploadHandler(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   req: Request,
   headers: Record<string, string>,
   owner: { chatId?: number; executionId?: number },
@@ -59,7 +59,7 @@ async function uploadHandler(
       });
     }
     const direction = form.get("direction") === "output" ? "output" : "input";
-    const dto = await createAttachment(depsFor(hive), file, direction, owner);
+    const dto = await createAttachment(depsFor(kernel), file, direction, owner);
     return ResponseBuilder.success(dto, { status: 201, headers });
   } catch (error) {
     return handleAppError(error, headers);
@@ -67,11 +67,11 @@ async function uploadHandler(
 }
 
 attachmentsRouter.post("/attachments", (c) =>
-  uploadHandler(c.get("hive"), c.req.raw, { "content-type": "application/json" }, {}),
+  uploadHandler(c.get("kernel"), c.req.raw, { "content-type": "application/json" }, {}),
 );
 
 attachmentsRouter.post("/chats/:chatId/attachments", (c) =>
-  uploadHandler(c.get("hive"), c.req.raw, { "content-type": "application/json" }, {
+  uploadHandler(c.get("kernel"), c.req.raw, { "content-type": "application/json" }, {
     chatId: parseId(c.req.param("chatId"), "chatId"),
   }),
 );
@@ -80,7 +80,7 @@ attachmentsRouter.get("/chats/:chatId/attachments", async (c) => {
   const headers = { "content-type": "application/json" };
   try {
     const chatId = parseId(c.req.param("chatId"), "chatId");
-    const dtos = await getChatAttachments(depsFor(c.get("hive")), chatId);
+    const dtos = await getChatAttachments(depsFor(c.get("kernel")), chatId);
     return ResponseBuilder.success(dtos, { headers });
   } catch (error) {
     return handleAppError(error, headers);
@@ -88,7 +88,7 @@ attachmentsRouter.get("/chats/:chatId/attachments", async (c) => {
 });
 
 attachmentsRouter.post("/executions/:executionId/attachments", (c) =>
-  uploadHandler(c.get("hive"), c.req.raw, { "content-type": "application/json" }, {
+  uploadHandler(c.get("kernel"), c.req.raw, { "content-type": "application/json" }, {
     executionId: parseId(c.req.param("executionId"), "executionId"),
   }),
 );
@@ -97,7 +97,7 @@ attachmentsRouter.get("/executions/:executionId/attachments", async (c) => {
   const headers = { "content-type": "application/json" };
   try {
     const executionId = parseId(c.req.param("executionId"), "executionId");
-    const dtos = await getExecutionAttachments(depsFor(c.get("hive")), executionId);
+    const dtos = await getExecutionAttachments(depsFor(c.get("kernel")), executionId);
     return ResponseBuilder.success(dtos, { headers });
   } catch (error) {
     return handleAppError(error, headers);
@@ -108,7 +108,7 @@ attachmentsRouter.get("/execution-history/:historyId/attachments", async (c) => 
   const headers = { "content-type": "application/json" };
   try {
     const historyId = parseId(c.req.param("historyId"), "historyId");
-    const dtos = await getExecutionHistoryAttachments(depsFor(c.get("hive")), historyId);
+    const dtos = await getExecutionHistoryAttachments(depsFor(c.get("kernel")), historyId);
     return ResponseBuilder.success(dtos, { headers });
   } catch (error) {
     return handleAppError(error, headers);
@@ -127,7 +127,7 @@ attachmentsRouter.get("/attachments/:id/text", async (c) => {
   const headers = { "content-type": "application/json" };
   try {
     const id = parseId(c.req.param("id"), "id");
-    const deps = depsFor(c.get("hive"));
+    const deps = depsFor(c.get("kernel"));
     const row = await deps.repo.findById(id);
     if (!row) throw new AppError("Attachment not found.", 404);
     const text = await attachmentText(deps.dataDir, row);
@@ -143,7 +143,7 @@ attachmentsRouter.get("/attachments/:id", async (c) => {
   const headers = { "content-type": "application/json" };
   try {
     const id = parseId(c.req.param("id"), "id");
-    const row = await depsFor(c.get("hive")).repo.findById(id);
+    const row = await depsFor(c.get("kernel")).repo.findById(id);
     if (!row) throw new AppError("Attachment not found.", 404);
     return ResponseBuilder.success(toAttachmentDto(row), { headers });
   } catch (error) {
@@ -156,7 +156,7 @@ attachmentsRouter.get("/attachments/:id/download", async (c) => {
   try {
     const id = parseId(c.req.param("id"), "id");
     const { bytes, mimeType, fileName } = await downloadAttachment(
-      depsFor(c.get("hive")),
+      depsFor(c.get("kernel")),
       id,
     );
     return new Response(bytes as BodyInit, {
@@ -174,7 +174,7 @@ attachmentsRouter.delete("/attachments/:id", async (c) => {
   const headers = { "content-type": "application/json" };
   try {
     const id = parseId(c.req.param("id"), "id");
-    await deleteAttachment(depsFor(c.get("hive")), id);
+    await deleteAttachment(depsFor(c.get("kernel")), id);
     return ResponseBuilder.success(undefined, { headers });
   } catch (error) {
     return handleAppError(error, headers);

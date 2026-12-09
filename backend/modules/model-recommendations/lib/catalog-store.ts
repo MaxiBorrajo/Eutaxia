@@ -1,5 +1,5 @@
 import { join } from "@std/path";
-import { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { isModelProvider } from "../../../core/ai/providers/types.ts";
 import { DEFAULT_CATALOG } from "./default-catalog.ts";
 import { type Catalog, type CatalogEntry, isTaskType, type TaskScore } from "../types.ts";
@@ -7,7 +7,7 @@ import { type Catalog, type CatalogEntry, isTaskType, type TaskScore } from "../
 export const CATALOG_FILE_NAME = "model-catalog.json";
 
 export function catalogPath(): string {
-  const configDir = HiveMicrokernel.getInstance().getConfig().get("configDir");
+  const configDir = EutaxiaMicrokernel.getInstance().getConfig().get("configDir");
   return join(configDir, CATALOG_FILE_NAME);
 }
 

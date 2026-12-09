@@ -27,7 +27,7 @@ function StatTile({
 function ScoreValue({ value, testId }: { value: number; testId: string }) {
   return (
     <span
-      className={`text-2xl font-bold ${value < 70 ? "text-destructive" : "text-foreground"}`}
+      className={`text-2xl font-bold ${value < 70 ? "text-destructive" : "text-success"}`}
       data-testid={testId}
     >
       {value}%

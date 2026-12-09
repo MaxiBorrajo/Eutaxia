@@ -1,12 +1,15 @@
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { homeDir } from "../../core/env.ts";
 
 /** Flag the OS launcher passes so the app starts in the tray. */
 export const HIDDEN_FLAG = "--hidden";
 
-const LINUX_ENTRY = "hiveai.desktop";
+const LINUX_ENTRY = "eutaxia.desktop";
 const WINDOWS_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const WINDOWS_VALUE = "HiveAI";
+const WINDOWS_VALUE = "Eutaxia";
+// Entries registered while the app was called HiveAI.
+const LEGACY_LINUX_ENTRY = "hiveai.desktop";
+const LEGACY_WINDOWS_VALUE = "HiveAI";
 
 export interface AutostartEnv {
   os: typeof Deno.build.os;
@@ -16,8 +19,8 @@ export interface AutostartEnv {
   configHome?: string;
 }
 
-export function linuxEntryPath(env: AutostartEnv): string {
-  return join(env.configHome || join(env.home, ".config"), "autostart", LINUX_ENTRY);
+export function linuxEntryPath(env: AutostartEnv, entry = LINUX_ENTRY): string {
+  return join(env.configHome || join(env.home, ".config"), "autostart", entry);
 }
 
 export function linuxEntryContents(execPath: string): string {
@@ -25,7 +28,7 @@ export function linuxEntryContents(execPath: string): string {
   return [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=HiveAI",
+    "Name=Eutaxia",
     `Exec="${execPath}" ${HIDDEN_FLAG}`,
     "X-GNOME-Autostart-enabled=true",
     "Terminal=false",
@@ -92,4 +95,27 @@ export async function setAutostart(
     return;
   }
   throw new Error("Launching at login is not supported on this platform yet.");
+}
+
+/** Carries "open at login" over from the entry registered under the old name. */
+export async function migrateLegacyAutostart(
+  env: AutostartEnv = defaultEnv(),
+): Promise<void> {
+  // A development run would register the deno binary itself.
+  if (/^deno(\.exe)?$/i.test(basename(env.execPath))) return;
+
+  if (env.os === "linux") {
+    const legacy = linuxEntryPath(env, LEGACY_LINUX_ENTRY);
+    try {
+      await Deno.stat(legacy);
+    } catch {
+      return;
+    }
+    await setAutostart(true, env);
+    await Deno.remove(legacy);
+  } else if (env.os === "windows") {
+    if (!(await reg(["query", WINDOWS_KEY, "/v", LEGACY_WINDOWS_VALUE])).ok) return;
+    await setAutostart(true, env);
+    await reg(["delete", WINDOWS_KEY, "/v", LEGACY_WINDOWS_VALUE, "/f"]);
+  }
 }

@@ -244,9 +244,9 @@ describe("audio helpers", () => {
   });
 
   it("a saved pick wins over the system language", () => {
-    localStorage.setItem("hiveai.voice.language", "en");
+    localStorage.setItem("eutaxia.voice.language", "en");
     expect(defaultSpeechLanguage(["es-AR"])).toBe("en");
-    localStorage.setItem("hiveai.voice.language", "klingon");
+    localStorage.setItem("eutaxia.voice.language", "klingon");
     expect(defaultSpeechLanguage(["es-AR"])).toBe("es");
   });
 

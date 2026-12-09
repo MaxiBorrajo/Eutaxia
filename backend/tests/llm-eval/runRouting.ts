@@ -1,6 +1,6 @@
 import { AIMessage, HumanMessage, type BaseMessage } from "@langchain/core/messages";
 import { GraphRecursionError } from "@langchain/langgraph";
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { initORM } from "../../infrastructure/db/orm.ts";
 import { executionContextStorage } from "../../core/microkernel/human-interaction.ts";
 import type { BeePlugin } from "../../core/microkernel/bee-plugin.ts";
@@ -85,17 +85,17 @@ function buildMessages(testCase: EvalCase, lang: EvalLang): BaseMessage[] {
 }
 
 async function runCase(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   executorRef: ModelRef,
   testCase: EvalCase,
   lang: EvalLang,
   files: GeneratedFilesContext,
 ): Promise<CaseOutcome> {
-  for (const plugin of hive.getRegisteredPlugins()) {
+  for (const plugin of kernel.getRegisteredPlugins()) {
     if (testCase.activePlugins.includes(plugin.name)) {
-      await hive.activate(plugin.name);
+      await kernel.activate(plugin.name);
     } else {
-      await hive.deactivate(plugin.name);
+      await kernel.deactivate(plugin.name);
     }
   }
 
@@ -248,10 +248,10 @@ export async function runRoutingSuite(
     onFailure: () => {},
   };
 
-  const hive = HiveMicrokernel.getInstance();
-  hive.configure({ dataDir: tempDir, model: executorRef.model });
+  const kernel = EutaxiaMicrokernel.getInstance();
+  kernel.configure({ dataDir: tempDir, model: executorRef.model });
   for (const PluginClass of AVAILABLE_PLUGINS) {
-    await hive.register(dryRun(new PluginClass()));
+    await kernel.register(dryRun(new PluginClass()));
   }
 
   const verdicts: EvalVerdict[] = [];
@@ -263,7 +263,7 @@ export async function runRoutingSuite(
   for (const [index, testCase] of cases.entries()) {
     reportCaseStart("routing", index, cases.length, testCase.name);
     try {
-      const outcome = await runCase(hive, executorRef, testCase, lang, files);
+      const outcome = await runCase(kernel, executorRef, testCase, lang, files);
       console.log(`  ${outcome.pass ? "PASS" : "FAIL"} — ${outcome.detail}`);
       verdicts.push({
         case_id: testCase.name,

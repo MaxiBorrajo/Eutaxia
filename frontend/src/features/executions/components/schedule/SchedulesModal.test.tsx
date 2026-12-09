@@ -160,7 +160,7 @@ describe("SchedulesModal background note", () => {
   test("it explains that closing the window does not stop scheduled runs", async () => {
     setup();
     renderModal();
-    expect(await screen.findByText(/Closing the window keeps HiveAI running/)).toBeInTheDocument();
+    expect(await screen.findByText(/Closing the window keeps Eutaxia running/)).toBeInTheDocument();
   });
 });
 
@@ -232,13 +232,13 @@ describe("SchedulesModal wizard", () => {
     expect(screen.getByText("Step 1 of 3")).toBeInTheDocument();
     await next();
 
-    expect(screen.getByText("Keep HiveAI running")).toBeInTheDocument();
-    await userEvent.click(screen.getByLabelText("Open HiveAI when I log in"));
+    expect(screen.getByText("Keep Eutaxia running")).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("Open Eutaxia when I log in"));
     await waitFor(() =>
       expect(mockApiClient.put).toHaveBeenCalledWith("/api/app/background", { launchAtLogin: true }),
     );
     // The step stays put after the switch flips; you leave it with Next.
-    expect(screen.getByText("Keep HiveAI running")).toBeInTheDocument();
+    expect(screen.getByText("Keep Eutaxia running")).toBeInTheDocument();
     await next();
     expect(screen.getByText("Before you schedule it")).toBeInTheDocument();
   });

@@ -61,7 +61,7 @@ function linkFor(context: UsageContext | undefined, nodeId: string | null): Usag
 }
 
 export class UsageCallbackHandler extends BaseCallbackHandler {
-  name = "hiveai_usage";
+  name = "eutaxia_usage";
   override awaitHandlers = true;
 
   private pending = new Map<string, PendingCall>();

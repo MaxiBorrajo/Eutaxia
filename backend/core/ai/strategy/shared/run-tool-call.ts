@@ -1,6 +1,6 @@
 import { ToolMessage } from "@langchain/core/messages/tool";
 import type { ToolCall } from "@langchain/core/messages/tool";
-import { HiveMicrokernel } from "../../../microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../microkernel/eutaxia-microkernel.ts";
 import { captureSteps } from "../../../microkernel/step-capture.ts";
 import type { ChatStep } from "./chat-step.ts";
 import { getNativeTool } from "./native-tools.ts";
@@ -18,7 +18,7 @@ export async function runToolCall(
   signal: AbortSignal | undefined,
   strategy: string,
 ): Promise<{ message: ToolMessage; steps: ChatStep[]; ok: boolean }> {
-  const microkernel = HiveMicrokernel.getInstance();
+  const microkernel = EutaxiaMicrokernel.getInstance();
   const tool =
     getNativeTool(toolCall.name, chatId) ??
     microkernel.getTool(toolCall.name);
@@ -28,7 +28,7 @@ export async function runToolCall(
       message: new ToolMessage({
         tool_call_id: toolCall.id ?? "",
         name: toolCall.name,
-        content: `There is no tool named '${toolCall.name}' in the hive.`,
+        content: `There is no tool named '${toolCall.name}'.`,
         status: "error",
       }),
       steps: [
@@ -36,7 +36,7 @@ export async function runToolCall(
           node: "Executor",
           label: toolCall.name,
           durationMs: 0,
-          summary: "That tool does not exist in the hive",
+          summary: "That tool does not exist",
         },
       ],
       ok: false,

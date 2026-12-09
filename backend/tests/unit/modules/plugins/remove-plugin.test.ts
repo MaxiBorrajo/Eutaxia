@@ -1,18 +1,18 @@
 import { assertEquals, assertFalse } from "@std/assert";
 import { Hono } from "hono";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import CounterPlugin from "../../../../plugins/counter/index.ts";
 import { pluginsRouter } from "../../../../modules/plugins/router.ts";
 
 async function makeTestApp() {
   const tempDir = await Deno.makeTempDir();
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: tempDir });
-  await hive.register(new CounterPlugin());
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: tempDir });
+  await kernel.register(new CounterPlugin());
 
-  const app = new Hono<{ Variables: { hive: HiveMicrokernel } }>();
+  const app = new Hono<{ Variables: { kernel: EutaxiaMicrokernel } }>();
   app.use("*", async (c, next) => {
-    c.set("hive", hive);
+    c.set("kernel", kernel);
     await next();
   });
   app.route("/api/plugins", pluginsRouter);

@@ -10,7 +10,7 @@ export function EmptyStateHeader({ onCreateManually }: EmptyStateHeaderProps) {
     <>
       <div className="flex items-center justify-center gap-1">
         <Logo size={20} />
-        <h1 className="text-display text-lg font-medium">HiveAI</h1>
+        <h1 className="text-display text-lg font-medium">Eutaxia</h1>
       </div>
       <button
         type="button"

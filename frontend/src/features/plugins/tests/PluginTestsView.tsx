@@ -1,3 +1,4 @@
+import { Progress } from "@/components/ui/progress";
 import { useMemo, useState } from "react";
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -163,12 +164,7 @@ export function PluginTestsView({
 
         {(isRunning || (completedCount > 0 && !isFinished)) && (
           <div className="flex items-center gap-3 px-6 py-2 bg-muted/10 border-t border-border text-xs font-medium">
-            <div className="flex-1 h-2 bg-muted overflow-hidden rounded-full border border-border">
-              <div
-                className="h-full bg-primary transition-all duration-300 ease-out"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+            <Progress value={progressPercent} className="flex-1" />
             <span
               className="tabular-nums text-muted-foreground whitespace-nowrap"
               data-testid="tests-progress"

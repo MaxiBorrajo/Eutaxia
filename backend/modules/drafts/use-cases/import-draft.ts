@@ -1,15 +1,15 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { ExternalPluginProcessError } from "../../../core/microkernel/external-plugins/external-plugin-host.ts";
 import { validateDraftPlugin } from "../lib/validate-draft.ts";
 import { getDraftRepository } from "../lib/draft-context.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 
 export async function handleImportDraft(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   headers: Record<string, string>,
 ): Promise<Response> {
-  const repository = getDraftRepository(hive);
+  const repository = getDraftRepository(kernel);
   const record = await repository.get(name);
   if (!record) {
     return ResponseBuilder.error(["Draft not found."], undefined, {
@@ -18,7 +18,7 @@ export async function handleImportDraft(
     });
   }
 
-  const validation = await validateDraftPlugin(hive, record.dir);
+  const validation = await validateDraftPlugin(kernel, record.dir);
   if (!validation.valid) {
     return ResponseBuilder.error(
       ["Draft does not pass validation yet."],
@@ -28,9 +28,9 @@ export async function handleImportDraft(
   }
 
   try {
-    const plugin = await hive.importExternalPlugin(record.dir);
+    const plugin = await kernel.importExternalPlugin(record.dir);
     // A plugin that was detached for editing comes back with its old on/off state.
-    await hive.restorePersistedActiveState(plugin.name);
+    await kernel.restorePersistedActiveState(plugin.name);
     await repository.remove(name);
     return ResponseBuilder.success(
       { name: plugin.name, description: plugin.description },

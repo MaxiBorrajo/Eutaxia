@@ -9,8 +9,8 @@ export async function loadConfigFields(
 ): Promise<PluginConfigField[]> {
   const fields = deps.resolveFields
     ? await deps.resolveFields(pluginName)
-    : deps.hive.getPlugin(pluginName)?.configFields ?? (
-      deps.hive.getPlugin(pluginName) ? [] : undefined
+    : deps.kernel.getPlugin(pluginName)?.configFields ?? (
+      deps.kernel.getPlugin(pluginName) ? [] : undefined
     );
   if (!fields) throw new AppError("Plugin not found.", 404);
   return fields;

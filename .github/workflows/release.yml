@@ -74,10 +74,10 @@ jobs:
           deno install
           mkdir -p ../build ../out
           # Deno leaves a staging folder named after the output minus its last dot
-          # (HiveAI-0.1.4-x.deb -> HiveAI-0.1/), so build to a dot-free name inside
+          # (Eutaxia-0.1.4-x.deb -> Eutaxia-0.1/), so build to a dot-free name inside
           # build/ and only put the final installer into out/, which is what gets published.
           deno desktop -A --include plugins --include ../frontend/dist --include infrastructure/db/migrations \
-            -o "../build/HiveAI.${{ matrix.ext }}" main.ts
+            -o "../build/Eutaxia.${{ matrix.ext }}" main.ts
 
       # Deno ignores the version in deno.json and writes "Version: 1.0.0" into the .deb, so
       # apt would see every release as the same version and refuse to upgrade. Rewrite it.
@@ -85,14 +85,14 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: build
         run: |
-          dpkg-deb -R HiveAI.deb pkg
+          dpkg-deb -R Eutaxia.deb pkg
           sed -i "s/^Version: .*/Version: $VERSION/" pkg/DEBIAN/control
-          dpkg-deb --root-owner-group -Zgzip -b pkg "../out/HiveAI-$VERSION-${{ matrix.arch }}.deb"
-          dpkg-deb --field "../out/HiveAI-$VERSION-${{ matrix.arch }}.deb" Package Version
+          dpkg-deb --root-owner-group -Zgzip -b pkg "../out/Eutaxia-$VERSION-${{ matrix.arch }}.deb"
+          dpkg-deb --field "../out/Eutaxia-$VERSION-${{ matrix.arch }}.deb" Package Version
 
       - name: Name the .msi
         if: runner.os == 'Windows'
-        run: mv build/HiveAI.msi "out/HiveAI-$VERSION-${{ matrix.arch }}.msi"
+        run: mv build/Eutaxia.msi "out/Eutaxia-$VERSION-${{ matrix.arch }}.msi"
 
       - uses: actions/upload-artifact@v4
         with:

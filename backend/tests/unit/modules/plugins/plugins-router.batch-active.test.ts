@@ -1,31 +1,31 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { Hono } from "hono";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import CounterPlugin from "../../../../plugins/counter/index.ts";
 import { pluginsRouter } from "../../../../modules/plugins/router.ts";
 
 async function makeTestApp() {
   const tempDir = await Deno.makeTempDir();
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: tempDir });
-  await hive.register(new CounterPlugin());
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: tempDir });
+  await kernel.register(new CounterPlugin());
 
   const second = new CounterPlugin();
   second.name = "counter-2";
-  await hive.register(second);
+  await kernel.register(second);
 
-  const app = new Hono<{ Variables: { hive: HiveMicrokernel } }>();
+  const app = new Hono<{ Variables: { kernel: EutaxiaMicrokernel } }>();
   app.use("*", async (c, next) => {
-    c.set("hive", hive);
+    c.set("kernel", kernel);
     await next();
   });
   app.route("/api/plugins", pluginsRouter);
 
-  return { app, hive, tempDir };
+  return { app, kernel, tempDir };
 }
 
 Deno.test("POST /api/plugins/batch-active activates every plugin in the batch", async () => {
-  const { app, hive, tempDir } = await makeTestApp();
+  const { app, kernel, tempDir } = await makeTestApp();
   try {
     const res = await app.request("/api/plugins/batch-active", {
       method: "POST",
@@ -41,8 +41,8 @@ Deno.test("POST /api/plugins/batch-active activates every plugin in the batch", 
 
     const body = await res.json();
     assert(body.success);
-    assert(hive.isActive("counter"));
-    assert(hive.isActive("counter-2"));
+    assert(kernel.isActive("counter"));
+    assert(kernel.isActive("counter-2"));
 
     const returnedNames = body.data.map((p: { name: string }) => p.name);
     assert(returnedNames.includes("counter"));
@@ -53,7 +53,7 @@ Deno.test("POST /api/plugins/batch-active activates every plugin in the batch", 
 });
 
 Deno.test("POST /api/plugins/batch-active rolls back and returns 409 with consistent state on a mid-batch failure", async () => {
-  const { app, hive, tempDir } = await makeTestApp();
+  const { app, kernel, tempDir } = await makeTestApp();
   try {
     const res = await app.request("/api/plugins/batch-active", {
       method: "POST",
@@ -70,7 +70,7 @@ Deno.test("POST /api/plugins/batch-active rolls back and returns 409 with consis
     const body = await res.json();
     assertFalse(body.success);
 
-    assertFalse(hive.isActive("counter"));
+    assertFalse(kernel.isActive("counter"));
 
     const counterEntry = body.data.find(
       (p: { name: string }) => p.name === "counter",

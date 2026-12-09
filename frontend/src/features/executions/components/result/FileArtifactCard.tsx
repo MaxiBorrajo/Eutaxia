@@ -12,15 +12,15 @@ export function FileArtifactCard({ file, onDownload }: FileArtifactCardProps) {
   const { copied, copy } = useCopyFeedback();
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-success/30 bg-success-muted text-success">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="size-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-          <FileText className="size-4.5 text-emerald-600 dark:text-emerald-400" />
+        <div className="size-9 rounded-lg bg-success-muted border border-success/20 flex items-center justify-center shrink-0">
+          <FileText className="size-4.5 text-success" />
         </div>
         <div className="min-w-0">
           <h4 className="font-semibold text-xs text-foreground truncate flex items-center gap-1.5">
             {file.name}
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-success-muted text-success border border-success/20">
               Saved to disk
             </span>
           </h4>
@@ -39,7 +39,7 @@ export function FileArtifactCard({ file, onDownload }: FileArtifactCardProps) {
           className="h-7 text-xs bg-muted border-border/80 hover:bg-muted/70 text-muted-foreground"
         >
           {copied ? (
-            <Check className="size-3 text-emerald-600 dark:text-emerald-400 mr-1" />
+            <Check className="size-3 text-success mr-1" />
           ) : (
             <Copy className="size-3 mr-1" />
           )}
@@ -49,7 +49,7 @@ export function FileArtifactCard({ file, onDownload }: FileArtifactCardProps) {
           size="sm"
           variant="outline"
           onClick={onDownload}
-          className="h-7 text-xs bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+          className="h-7 text-xs bg-success-muted border-success/30 hover:bg-success/20 text-success"
         >
           <Download className="size-3 mr-1" />
           Download

@@ -1,5 +1,5 @@
 import { ResponseBuilder } from "../../../core/api/response.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { fetchCloudModelGroups } from "../../models/use-cases/get-cloud-models.ts";
 import type { CloudModelGroup } from "../../models/use-cases/get-cloud-models.ts";
 import {
@@ -71,12 +71,12 @@ export async function buildHardwareReport(
 }
 
 export async function handleGetHardware(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   headers: Record<string, string>,
 ): Promise<Response> {
-  const { context, plugins } = await getFitContext(hive);
+  const { context, plugins } = await getFitContext(kernel);
   const deps: DiscoveryDeps = {
-    ...defaultDeps(hive),
+    ...defaultDeps(kernel),
     profile: () => detectHardware(),
     fitContext: () => Promise.resolve(context),
   };

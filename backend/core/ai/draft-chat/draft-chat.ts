@@ -10,7 +10,7 @@ import {
   ToolMessage,
 } from "@langchain/core/messages";
 import type { StructuredToolInterface } from "@langchain/core/tools";
-import { HiveMicrokernel } from "../../microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../microkernel/eutaxia-microkernel.ts";
 import { PLUGIN_DOMAIN_CONTEXT, nameCollisionRule } from "./prompt-helpers.ts";
 import { validateDraftPlugin } from "../../../modules/drafts/lib/validate-draft.ts";
 
@@ -69,7 +69,7 @@ function buildSystemPrompt(
   existingPluginNames: string[],
   toolNames: string[] = [],
 ): string {
-  return `You are the Plugin Editor for the HiveAI Draft Editor chat.
+  return `You are the Plugin Editor for the Eutaxia Draft Editor chat.
 
 ${PLUGIN_DOMAIN_CONTEXT}${toolsGuidance(toolNames)}
 
@@ -212,7 +212,7 @@ export async function* runDraftChat(
   modelName: string,
   currentSourceCode: string | undefined,
   existingPluginNames: string[],
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   draftDir: string,
   orchestrator?: ModelRef,
 ): AsyncGenerator<DraftChatEvent, { sourceCode: string }, unknown> {
@@ -222,7 +222,7 @@ export async function* runDraftChat(
     temperature: 0.1,
   });
 
-  const tools = hive.getTools() as unknown as DraftTool[];
+  const tools = kernel.getTools() as unknown as DraftTool[];
   const messages: BaseMessage[] = [
     new SystemMessage(
       buildSystemPrompt(existingPluginNames, tools.map((t) => t.name)),
@@ -265,7 +265,7 @@ export async function* runDraftChat(
     yield { type: "validating" };
 
     await writeFile(join(draftDir, "index.ts"), sourceCode, "utf-8");
-    const report = await validateDraftPlugin(hive, draftDir);
+    const report = await validateDraftPlugin(kernel, draftDir);
 
     if (report.valid) {
       yield { type: "done", sourceCode, summary: lastSummary };

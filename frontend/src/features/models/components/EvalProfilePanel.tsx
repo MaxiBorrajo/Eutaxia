@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Download, Loader2, Play, Square } from "lucide-react";
+import { AlertTriangle, Download, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { reportSuccess } from "@/lib/toastManager";
@@ -22,6 +22,7 @@ import {
   sameModel,
   type ModelChoice,
 } from "@/features/models/lib/modelChoices";
+import { LogoLoader } from "../../../components/Logo";
 
 const POLL_INTERVAL_MS = 2000;
 const EVOLUTION_POINTS = 5;
@@ -33,10 +34,10 @@ const LEVEL_LABEL: Record<ProfileLevel, string> = {
   poor: "Poor",
 };
 
-const LEVEL_VARIANT: Record<ProfileLevel, "default" | "secondary" | "outline" | "destructive"> = {
-  "very-good": "default",
-  good: "secondary",
-  fair: "outline",
+const LEVEL_VARIANT: Record<ProfileLevel, "success" | "warning" | "destructive"> = {
+  "very-good": "success",
+  good: "success",
+  fair: "warning",
   poor: "destructive",
 };
 
@@ -253,13 +254,13 @@ function MetricRow({
         </p>
       )}
       {metric.lowConfidence && (
-        <p className="text-xs text-amber-600 dark:text-amber-500" data-testid="eval-metric-low-confidence">
+        <p className="text-xs text-warning" data-testid="eval-metric-low-confidence">
           Low confidence — too few cases to tell this model apart from others.
         </p>
       )}
       {status?.stale && (
         <p
-          className="flex items-start gap-1 text-xs text-amber-600 dark:text-amber-500"
+          className="flex items-start gap-1 text-xs text-warning"
           data-testid="eval-metric-stale"
         >
           <AlertTriangle size={12} className="mt-0.5 shrink-0" />
@@ -279,7 +280,7 @@ function JobStatus({ job, onCancel }: { job: EvalJob; onCancel: () => void }) {
         data-testid="eval-job-status"
       >
         <div className="flex items-center gap-2">
-          <Loader2 size={14} className="animate-spin" aria-hidden />
+          <LogoLoader size={14} />
           <span data-testid="eval-job-progress">
             Evaluating
             {job.current
@@ -477,7 +478,7 @@ function EvaluateForm({
       )}
 
       {needsConfirmation && (
-        <label className="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-500">
+        <label className="flex items-start gap-2 text-xs text-warning">
           <input
             type="checkbox"
             className="mt-0.5 size-3.5 accent-primary"
@@ -491,7 +492,7 @@ function EvaluateForm({
 
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={!canStart} data-testid="eval-form-start">
-          {starting ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} className="fill-current" />}
+          {starting ? <LogoLoader size={12} /> : <Play size={12} className="fill-current" />}
           Start evaluation
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>

@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import {
   ExternalPluginProcessError,
 } from "../../../core/microkernel/external-plugins/external-plugin-host.ts";
@@ -25,7 +25,7 @@ async function fileExists(path: string): Promise<boolean> {
 }
 
 export async function validateDraftPlugin(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   draftDir: string,
 ): Promise<DraftValidationResult> {
   const issues: string[] = [];
@@ -50,9 +50,9 @@ export async function validateDraftPlugin(
 
   let handle;
   try {
-    // Goes through the hive so the subprocess gets the callback URL
+    // Goes through the kernel so the subprocess gets the callback URL
     // (plugin config and approvals work from the first load).
-    handle = await hive.probeExternalPlugin(draftDir);
+    handle = await kernel.probeExternalPlugin(draftDir);
   } catch (error) {
     if (error instanceof ExternalPluginProcessError) {
       issues.push(`Plugin code failed to load: ${error.message}`);
@@ -64,7 +64,7 @@ export async function validateDraftPlugin(
   }
 
   try {
-    const report = hive.validatePlugin(handle.plugin);
+    const report = kernel.validatePlugin(handle.plugin);
     return {
       valid: report.valid,
       issues: report.issues,

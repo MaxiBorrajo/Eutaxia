@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
-  Loader2,
   RotateCcw,
   Settings,
   Wrench,
@@ -25,6 +24,7 @@ import {
   startToolRun,
   type TestToolRun,
 } from "../lib/pluginEditorState";
+import { LogoLoader } from "../../../components/Logo";
 
 interface TestMessage {
   id: string;
@@ -261,7 +261,7 @@ function TestMessageView({ message }: { message: TestMessage }) {
       ))}
       {message.pending && !message.content && (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Loader2 className="size-3.5 animate-spin" /> Working...
+          <LogoLoader className="size-3.5" /> Working...
         </span>
       )}
       {message.content &&
@@ -288,9 +288,9 @@ function ToolRunView({ run }: { run: TestToolRun }) {
         className="flex w-full items-center gap-1.5 px-2.5 py-1.5 text-left text-muted-foreground hover:text-foreground"
       >
         {run.status === "running" ? (
-          <Loader2 className="size-3.5 shrink-0 animate-spin" />
+          <LogoLoader className="size-3.5 shrink-0" />
         ) : run.status === "ok" ? (
-          <Wrench className="size-3.5 shrink-0" />
+          <Wrench className="size-3.5 shrink-0 text-success" />
         ) : (
           <XCircle className="size-3.5 shrink-0 text-destructive" />
         )}

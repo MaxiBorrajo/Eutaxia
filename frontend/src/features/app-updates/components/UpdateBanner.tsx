@@ -4,7 +4,7 @@ import { useCopyFeedback } from "@/hooks/useCopyFeedback";
 import { getUpdateStatus, type UpdateStatus } from "../api/getUpdateStatus";
 
 const POLL_INTERVAL_MS = 30 * 60 * 1000;
-const DISMISSED_KEY = "hiveai_dismissed_update";
+const DISMISSED_KEY = "eutaxia_dismissed_update";
 
 function readDismissed(): string | null {
   try {
@@ -50,7 +50,7 @@ export function UpdateBanner() {
     <div className="fixed left-1/2 top-3 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-border bg-background/95 px-4 py-2 text-xs shadow-lg backdrop-blur-sm">
       <Download className="size-4 text-primary" />
       <span>
-        HiveAI <strong>v{version}</strong> is available.
+        Eutaxia <strong>v{version}</strong> is available.
       </span>
       {status.downloadUrl && (
         <>
@@ -58,7 +58,7 @@ export function UpdateBanner() {
             href={status.downloadUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-primary hover:underline"
+            className="font-medium underline"
           >
             Download
           </a>
@@ -68,7 +68,7 @@ export function UpdateBanner() {
             className="flex items-center gap-1 text-muted-foreground hover:text-foreground"
             title="Copy the download link"
           >
-            {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+            {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
           </button>
         </>
       )}

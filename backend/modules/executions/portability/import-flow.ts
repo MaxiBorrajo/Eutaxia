@@ -3,7 +3,7 @@ import { ResponseBuilder } from "../../../core/api/response.ts";
 import { syncStateSchema } from "../../../core/ai/visual-builder/graph-factory.ts";
 import { validateGraph } from "../../../core/ai/visual-builder/validation/validate-graph.ts";
 import type { PluginInfo } from "../../../core/ai/visual-builder/types.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import type { AppDatabase } from "../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../infrastructure/db/repositories/execution-repository.ts";
 import { describeInstalledPlugins } from "../use-cases/generate-execution/describe-plugins.ts";
@@ -38,10 +38,10 @@ function fail(
 /** Installed plugins plus name-only stubs for missing ones, so a missing
  * plugin does not reject the flow: it is imported as a draft instead. */
 function pluginsForValidation(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   required: string[],
 ): PluginInfo[] {
-  const installed = describeInstalledPlugins(hive);
+  const installed = describeInstalledPlugins(kernel);
   const known = new Set(installed.map((p) => p.name));
   const stubs = required
     .filter((n) => !known.has(n))
@@ -67,7 +67,7 @@ async function withBundleDir<T>(
     throw new Error("missing required file index.ts");
   }
 
-  const tempDir = await Deno.makeTempDir({ prefix: "hiveai-flow-plugin-" });
+  const tempDir = await Deno.makeTempDir({ prefix: "eutaxia-flow-plugin-" });
   try {
     const root = resolve(tempDir);
     for (const [fileName, content] of Object.entries(bundle.files)) {
@@ -89,7 +89,7 @@ function validateImportedGraph(file: FlowFile, plugins: PluginInfo[]) {
 
 export async function previewImport(
   db: AppDatabase,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   bytes: Uint8Array | undefined,
   headers: Record<string, string>,
 ): Promise<Response> {
@@ -101,14 +101,14 @@ export async function previewImport(
   const existing = (await repo.findAll()).find((e) => e.name === file.name);
 
   const required = collectRequiredPlugins(file.graph);
-  const missing = required.filter((n) => !hive.getPlugin(n));
+  const missing = required.filter((n) => !kernel.getPlugin(n));
   const inactive = required.filter(
-    (n) => hive.getPlugin(n) && !hive.isActive(n),
+    (n) => kernel.getPlugin(n) && !kernel.isActive(n),
   );
 
   const bundled = [];
   for (const bundle of bundledPlugins) {
-    const installed = !!hive.getPlugin(bundle.name);
+    const installed = !!kernel.getPlugin(bundle.name);
     let conformanceIssues: string[] = [];
     if (!installed) {
       try {
@@ -131,7 +131,7 @@ export async function previewImport(
 
   const violations = validateImportedGraph(
     file,
-    pluginsForValidation(hive, required),
+    pluginsForValidation(kernel, required),
   );
 
   return ResponseBuilder.success(
@@ -150,15 +150,15 @@ export async function previewImport(
 }
 
 async function installBundledPlugin(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   bundle: BundledPlugin,
 ): Promise<void> {
-  await withBundleDir(bundle, (dir) => hive.importExternalPlugin(dir));
+  await withBundleDir(bundle, (dir) => kernel.importExternalPlugin(dir));
 }
 
 export async function importFlow(
   db: AppDatabase,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   bytes: Uint8Array | undefined,
   options: ImportOptions,
   headers: Record<string, string>,
@@ -181,7 +181,7 @@ export async function importFlow(
 
     // Validate before touching anything (plugins, executions).
     const required = collectRequiredPlugins(file.graph);
-    const pluginInfos = pluginsForValidation(hive, required);
+    const pluginInfos = pluginsForValidation(kernel, required);
     const dryRun = validateImportedGraph(file, pluginInfos);
     if (dryRun.length > 0) {
       return fail(
@@ -198,9 +198,9 @@ export async function importFlow(
       [];
     for (const name of options.installBundledPlugins ?? []) {
       const bundle = bundledPlugins.find((b) => b.name === name);
-      if (!bundle || hive.getPlugin(name)) continue;
+      if (!bundle || kernel.getPlugin(name)) continue;
       try {
-        await installBundledPlugin(hive, bundle);
+        await installBundledPlugin(kernel, bundle);
         pluginResults.push({ name, installed: true });
       } catch (error) {
         pluginResults.push({
@@ -242,7 +242,7 @@ export async function importFlow(
       file.graph,
       undefined,
       {
-        availablePlugins: pluginsForValidation(hive, required),
+        availablePlugins: pluginsForValidation(kernel, required),
         orchestrator: file.orchestrator ?? null,
       },
     );
@@ -255,7 +255,7 @@ export async function importFlow(
       });
     }
 
-    const missingPlugins = required.filter((n) => !hive.getPlugin(n));
+    const missingPlugins = required.filter((n) => !kernel.getPlugin(n));
     return ResponseBuilder.success(
       {
         executionId,
@@ -263,7 +263,7 @@ export async function importFlow(
         isDraft: missingPlugins.length > 0,
         missingPlugins,
         inactivePlugins: required.filter(
-          (n) => hive.getPlugin(n) && !hive.isActive(n),
+          (n) => kernel.getPlugin(n) && !kernel.isActive(n),
         ),
         plugins: pluginResults,
       },

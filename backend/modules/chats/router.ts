@@ -6,27 +6,27 @@ import { deleteChat } from "./use-cases/delete-chat.ts";
 import { updateChat } from "./use-cases/update-chat.ts";
 import { forkChat } from "./use-cases/fork-chat.ts";
 import { sendMessage } from "./use-cases/send-message.ts";
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { getORM } from "../../infrastructure/db/orm.ts";
 import {
   requireEmbeddingModelAvailable,
   requireModelsConfigured,
 } from "../../core/api/guards.ts";
 
-export const chatsRouter = new Hono<{ Variables: { hive: HiveMicrokernel } }>();
+export const chatsRouter = new Hono<{ Variables: { kernel: EutaxiaMicrokernel } }>();
 
 chatsRouter.post("/", async (c) => {
   const headers = { "content-type": "application/json" };
-  const hive = c.get("hive");
+  const kernel = c.get("kernel");
   const db = getORM();
 
-  const guardError = requireModelsConfigured(hive, headers);
+  const guardError = requireModelsConfigured(kernel, headers);
   if (guardError) return guardError;
 
   const embeddingGuardError = await requireEmbeddingModelAvailable(headers);
   if (embeddingGuardError) return embeddingGuardError;
 
-  const config = hive.getConfig();
+  const config = kernel.getConfig();
   const body = await c.req.json().catch(() => ({}));
 
   const attachmentIds = Array.isArray(body.attachmentIds)
@@ -37,7 +37,7 @@ chatsRouter.post("/", async (c) => {
     db,
     body.chatId || null,
     body.message || "",
-    hive,
+    kernel,
     config.get("model"),
     c.req.raw,
     headers,
@@ -60,7 +60,7 @@ chatsRouter.get("/:id", async (c) => {
 chatsRouter.delete("/:id", async (c) => {
   const headers = { "content-type": "application/json" };
   const db = getORM();
-  const dataDir = c.get("hive").getConfig().get("dataDir");
+  const dataDir = c.get("kernel").getConfig().get("dataDir");
   return deleteChat(db, parseId(c.req.param("id")), headers, dataDir);
 });
 
@@ -81,7 +81,7 @@ chatsRouter.put("/:id", async (c) => {
 chatsRouter.post("/:id/fork", async (c) => {
   const headers = { "content-type": "application/json" };
   const db = getORM();
-  const dataDir = c.get("hive").getConfig().get("dataDir");
+  const dataDir = c.get("kernel").getConfig().get("dataDir");
   const body = await c.req.json().catch(() => ({}));
   const messageId = Number(body.messageId);
   return forkChat(db, parseId(c.req.param("id")), messageId, dataDir, headers, {

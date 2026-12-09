@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Download,
   FileCode,
-  Loader2,
   Pencil,
   Rocket,
   Save,
@@ -59,6 +58,7 @@ import {
   startTurn,
   type ThreadTurn,
 } from "@/features/drafts/lib/draftChatThread";
+import { LogoLoader } from "../../../components/Logo";
 
 interface PluginEditorPageProps {
   plugin: OpenPlugin;
@@ -404,7 +404,7 @@ export function PluginEditorPage({
           </span>
           {dirty && (
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="size-2 rounded-full bg-amber-500" /> Unsaved changes
+              <span className="size-2 rounded-full bg-warning" /> Unsaved changes
             </span>
           )}
         </div>
@@ -429,7 +429,7 @@ export function PluginEditorPage({
                 disabled={busy || !loaded}
                 title="Make this plugin official: it gets installed and becomes available to chats and flows"
               >
-                {isBusy ? <Loader2 size={14} className="animate-spin" /> : <Rocket size={14} />}
+                {isBusy ? <LogoLoader size={14} /> : <Rocket size={14} />}
                 Publish
               </Button>
               <Button className="gap-1.5" onClick={handleEdit} disabled={busy || !loaded}>
@@ -454,7 +454,7 @@ export function PluginEditorPage({
                 onClick={() => void handleSave()}
                 disabled={isSaving || isChatThinking || !dirty}
               >
-                {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                {isSaving ? <LogoLoader size={14} /> : <Save size={14} />}
                 {justSaved && !dirty ? "Saved" : "Save"}
               </Button>
               <Button variant="secondary" onClick={requestExitEdit} disabled={isChatThinking}>
@@ -475,9 +475,9 @@ export function PluginEditorPage({
                 role="tab"
                 aria-selected={leftTab === tab}
                 onClick={() => setLeftTab(tab)}
-                className={`rounded px-2.5 py-1 text-xs ${
+                className={`tab-underline px-2.5 py-1 text-xs ${
                   leftTab === tab
-                    ? "bg-accent text-accent-foreground"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:bg-accent/50"
                 }`}
               >
@@ -522,9 +522,9 @@ export function PluginEditorPage({
                   setActiveFile(INDEX);
                   setDiff(null);
                 }}
-                className={`flex items-center gap-1.5 rounded px-2 py-1 font-mono text-xs ${
+                className={`tab-underline flex items-center gap-1.5 px-2 py-1 font-mono text-xs ${
                   activeFile === INDEX && !diff
-                    ? "bg-accent text-accent-foreground"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:bg-accent/50"
                 }`}
               >
@@ -552,9 +552,9 @@ export function PluginEditorPage({
                     setActiveFile("bee-plugin.ts");
                     setDiff(null);
                   }}
-                  className={`ml-2 rounded px-2 py-1 font-mono text-xs ${
+                  className={`tab-underline ml-2 px-2 py-1 font-mono text-xs ${
                     activeFile === "bee-plugin.ts" && !diff
-                      ? "bg-accent text-accent-foreground"
+                      ? "text-foreground"
                       : "text-muted-foreground opacity-70 hover:bg-accent/50"
                   }`}
                   title="The BeePlugin interface this plugin is checked against"
@@ -666,7 +666,7 @@ function ValidationStatus({
   if (isValidating) {
     return (
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Loader2 className="size-3.5 animate-spin" /> Validating...
+        <LogoLoader className="size-3.5" /> Validating...
       </span>
     );
   }
@@ -674,7 +674,7 @@ function ValidationStatus({
   if (validation.valid) {
     return (
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <CheckCircle2 className="size-3.5 text-primary" /> Valid
+        <CheckCircle2 className="size-3.5 text-success" /> Valid
       </span>
     );
   }

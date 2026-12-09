@@ -7,7 +7,7 @@ export async function getAlwaysThinkingModels(): Promise<ResponseEntity<string[]
   return response.data;
 }
 
-const EVENT = "hiveai:always-thinking";
+const EVENT = "eutaxia:always-thinking";
 
 /** A chat just found out that `model` reasons anyway. */
 export function announceAlwaysThinking(model: string): void {

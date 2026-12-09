@@ -1,4 +1,4 @@
-import { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 import { parseJsonBody } from "../../../core/api/request.ts";
 import { fetchAvailableModels } from "./get-models.ts";
@@ -27,7 +27,7 @@ function unsupportedMessage(model: string, reason?: string): string {
 }
 
 export async function updateModels(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   patch: SetModelsBody,
 ): Promise<CurrentModels> {
   const { model } = patch;
@@ -58,8 +58,8 @@ export async function updateModels(
     if (support.status === "unsupported") {
       throw new InvalidModelsError([unsupportedMessage(model, support.reason)]);
     }
-    hive.configure({ model, modelProvider: provider, modelKeyId: key.id });
-    return fetchCurrentModelsWithSupport(hive);
+    kernel.configure({ model, modelProvider: provider, modelKeyId: key.id });
+    return fetchCurrentModelsWithSupport(kernel);
   }
 
   const availableModels = await fetchAvailableModels();
@@ -79,13 +79,13 @@ export async function updateModels(
     throw new InvalidModelsError(errors);
   }
 
-  hive.configure({ model, modelProvider: "ollama", modelKeyId: "" });
+  kernel.configure({ model, modelProvider: "ollama", modelKeyId: "" });
 
-  return fetchCurrentModelsWithSupport(hive);
+  return fetchCurrentModelsWithSupport(kernel);
 }
 
 export async function setModels(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   request: Request,
   headers: Record<string, string>,
 ): Promise<Response> {
@@ -93,7 +93,7 @@ export async function setModels(
   if ("errorResponse" in parsed) return parsed.errorResponse;
 
   try {
-    const current = await updateModels(hive, parsed.body);
+    const current = await updateModels(kernel, parsed.body);
     return ResponseBuilder.success(current, { headers });
   } catch (error) {
     if (error instanceof InvalidModelsError) {

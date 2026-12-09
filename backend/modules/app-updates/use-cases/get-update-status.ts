@@ -2,7 +2,7 @@ import { ResponseBuilder } from "../../../core/api/response.ts";
 import { isNewerVersion } from "../lib/version.ts";
 
 const LATEST_RELEASE_URL =
-  "https://api.github.com/repos/MaxiBorrajo/HiveAI/releases/latest";
+  "https://api.github.com/repos/MaxiBorrajo/Eutaxia/releases/latest";
 const CACHE_MS = 60 * 60 * 1000;
 const FAILURE_CACHE_MS = 10 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 5000;
@@ -59,7 +59,7 @@ export async function getUpdateStatus(
   headers: Record<string, string>,
 ): Promise<Response> {
   const currentVersion =
-    Deno.env.get("HIVEAI_VERSION_OVERRIDE") ?? Deno.desktopVersion ?? null;
+    Deno.env.get("EUTAXIA_VERSION_OVERRIDE") ?? Deno.desktopVersion ?? null;
 
   const release = currentVersion ? await fetchLatestRelease() : null;
   const status: UpdateStatus = {

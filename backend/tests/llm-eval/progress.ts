@@ -1,7 +1,7 @@
 /**
  * Progress events for an eval run. Always logged for a person watching the
  * terminal; when the run was started by the app (it sets
- * HIVEAI_EVAL_PROGRESS=1 on the child process), each event is also printed
+ * EUTAXIA_EVAL_PROGRESS=1 on the child process), each event is also printed
  * as a single `@@progress {json}` line the app parses to show progress.
  */
 export type ProgressEvent =
@@ -14,7 +14,7 @@ export const PROGRESS_PREFIX = "@@progress ";
 
 function structured(): boolean {
   try {
-    return Deno.env.get("HIVEAI_EVAL_PROGRESS") === "1";
+    return Deno.env.get("EUTAXIA_EVAL_PROGRESS") === "1";
   } catch {
     return false;
   }

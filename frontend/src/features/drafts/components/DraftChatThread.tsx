@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Columns2,
   Copy,
-  Loader2,
   Search,
   Undo2,
   Wrench,
@@ -21,6 +20,7 @@ import {
   type ThreadStep,
   type ThreadTurn,
 } from "../lib/draftChatThread";
+import { LogoLoader } from "../../../components/Logo";
 
 interface DraftChatThreadProps {
   turns: ThreadTurn[];
@@ -88,7 +88,7 @@ export function DraftChatThread({
               placeholder="I want a plugin that sends a message to a Slack webhook..."
             />
             <p className="text-center text-xs text-muted-foreground">
-              HiveAI can make mistakes. Review the generated code before importing.
+              Eutaxia can make mistakes. Review the generated code before importing.
             </p>
           </>
         )}
@@ -135,7 +135,7 @@ function TurnView({
                 <ChevronRight className="size-3.5" />
               )}
               {running ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <LogoLoader className="size-3.5" />
               ) : null}
               <span className="min-w-0 flex-1 truncate">
                 {running
@@ -155,14 +155,14 @@ function TurnView({
 
         {running && turn.steps.length === 0 && (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" /> Starting...
+            <LogoLoader className="size-3.5" /> Starting...
           </span>
         )}
 
         {turn.status === "done" && (
           <div className="flex flex-col gap-2">
             <p className="flex items-start gap-1.5">
-              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
               <span>{turn.summary ?? "Plugin draft ready"}</span>
             </p>
             {hasChanges(turn) && (
@@ -257,9 +257,9 @@ function StepView({ step }: { step: ThreadStep }) {
         className="flex w-full items-center gap-1.5 text-left text-muted-foreground hover:text-foreground"
       >
         {tool.status === "running" ? (
-          <Loader2 className="size-3.5 shrink-0 animate-spin" />
+          <LogoLoader className="size-3.5 shrink-0" />
         ) : tool.status === "ok" ? (
-          <Icon className="size-3.5 shrink-0" />
+          <Icon className="size-3.5 shrink-0 text-success" />
         ) : (
           <XCircle className="size-3.5 shrink-0 text-destructive" />
         )}

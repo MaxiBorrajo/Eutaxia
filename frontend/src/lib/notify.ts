@@ -36,7 +36,7 @@ export function notifyChatResponse(title: string, body: string) {
 
   const notification = new Notification(title, {
     body,
-    tag: "hiveai-chat-response",
+    tag: "eutaxia-chat-response",
   });
 
   notification.addEventListener("click", () => {

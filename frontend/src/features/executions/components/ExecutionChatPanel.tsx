@@ -71,7 +71,7 @@ export function ExecutionChatPanel({
           placeholder={placeholder}
         />
         <p className="text-center text-xs text-muted-foreground mt-2">
-          HiveAI can make mistakes. Consider verifying important information.
+          Eutaxia can make mistakes. Consider verifying important information.
         </p>
       </div>
     </div>

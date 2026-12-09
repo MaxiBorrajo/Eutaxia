@@ -239,11 +239,11 @@ function SettingsStep({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        Schedules only run while HiveAI is open. Turn both on so it starts with
+        Schedules only run while Eutaxia is open. Turn both on so it starts with
         your computer and keeps running when you close the window.
       </p>
       <label className="flex items-center justify-between gap-3 text-sm">
-        Open HiveAI when I log in
+        Open Eutaxia when I log in
         <Switch
           checked={background?.launchAtLogin ?? false}
           onCheckedChange={(launchAtLogin) => onChange({ launchAtLogin })}
@@ -269,9 +269,9 @@ function AcceptStep({ draft }: { draft: ScheduleDraft }) {
       </p>
       <p
         role="note"
-        className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
+        className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning-muted p-3 text-sm"
       >
-        <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-amber-600" />
+        <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-warning" />
         <span>
           Scheduled runs are automatic: any plugin approval they request (file
           changes, shell commands…) is <strong>accepted without asking you</strong>,

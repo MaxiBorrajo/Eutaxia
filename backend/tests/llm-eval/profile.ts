@@ -1,5 +1,5 @@
 import { join } from "@std/path";
-import { homeDir } from "../../core/env.ts";
+import { currentAppDir } from "../../core/app-dir.ts";
 import type { ModelRef } from "../../core/ai/providers/types.ts";
 import { summarizeByCategory, type EvalVerdict } from "./metrics.ts";
 import { costUsd, sumCosts } from "./pricing.ts";
@@ -321,12 +321,12 @@ export function estimateRun(
 // ---------------------------------------------------------------------------
 
 /**
- * Where profiles and the runs behind them are kept: the user's HiveAI data
+ * Where profiles and the runs behind them are kept: the user's Eutaxia data
  * folder, so the app (also the packaged desktop build) and the CLI share
- * them. HIVEAI_EVAL_DIR overrides it — tests point it at a temp dir.
+ * them. EUTAXIA_EVAL_DIR overrides it — tests point it at a temp dir.
  */
 export function evalDataDir(): string {
-  return Deno.env.get("HIVEAI_EVAL_DIR") ?? join(homeDir, ".hiveai", "evals");
+  return Deno.env.get("EUTAXIA_EVAL_DIR") ?? join(currentAppDir(), "evals");
 }
 
 export const profilesDir = () => join(evalDataDir(), "profiles");

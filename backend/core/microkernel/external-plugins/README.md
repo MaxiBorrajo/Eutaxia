@@ -40,19 +40,19 @@ one of the built-in ones bundled at build time has to run somewhere else.
    handshake on stdout; every plugin after that just asks the already-
    running subprocess to load/unload it (`POST`/`DELETE
    /plugins/:name`). Wraps each loaded plugin as an ordinary `BeePlugin`
-   object via fetch calls. `HiveMicrokernel.register()` and everything
+   object via fetch calls. `EutaxiaMicrokernel.register()` and everything
    downstream (`Executor`, `validatePlugin`, etc.) can't tell the difference
    between this and a built-in plugin — or that it's sharing a process with
    other external plugins.
 
 3. **`external-plugin-registry.ts`** — persistence. Importing a plugin
-   copies its folder into `~/.hiveai/storage/external-plugins/<name>/`
+   copies its folder into `~/.eutaxia/storage/external-plugins/<name>/`
    (not just remembering the original path, which could move/disappear) and
    records it in a `manifest.json`, along with its metadata (description,
-   tests) so `HiveMicrokernel.loadPersistedExternalPlugins()` can register
+   tests) so `EutaxiaMicrokernel.loadPersistedExternalPlugins()` can register
    it at startup **without** loading it into the shared subprocess —
    loading only happens lazily, the first time the plugin is activated (see
-   `HiveMicrokernel.activate()`/`deactivate()`).
+   `EutaxiaMicrokernel.activate()`/`deactivate()`).
 
 4. **`requestApproval`/`reportStep` callbacks** — `humanInteractionQueue`
    and the step-capture buffers both live only in the main process, so the
@@ -79,15 +79,15 @@ fast for what's supposed to be a lightweight feature.
 Switched to a single shared `plugin-runner.ts` process that loads/unloads
 plugins into itself on demand:
 
-- `HiveMicrokernel.activate(name)` calls `launchExternalPlugin(name, dir,
+- `EutaxiaMicrokernel.activate(name)` calls `launchExternalPlugin(name, dir,
   callbackBaseUrl)`, which lazily starts the shared subprocess if it isn't
   already running, then asks it to load that one plugin.
-- `HiveMicrokernel.deactivate(name)` unloads just that plugin
+- `EutaxiaMicrokernel.deactivate(name)` unloads just that plugin
   (`DELETE /plugins/:name`), then calls `stopSharedHostIfIdle(...)` — which
   kills the whole subprocess only if no other external plugin is still
   active, so the process itself doesn't linger empty.
 - Importing/removing a plugin follow the same pattern (see
-  `importExternalPlugin`/`removeExternalPlugin` in `hive-microkernel.ts`).
+  `importExternalPlugin`/`removeExternalPlugin` in `eutaxia-microkernel.ts`).
 
 **Tradeoff accepted**: every active external plugin now shares one process,
 so a bug in one plugin's code (unhandled crash, infinite loop, runaway
@@ -120,7 +120,7 @@ Today, `external-plugin-host.ts`'s `resolveDenoExecutable()` does:
 
 ```ts
 function resolveDenoExecutable(): string {
-  return Deno.env.get("HIVEAI_DENO_BIN") || "deno";
+  return Deno.env.get("EUTAXIA_DENO_BIN") || "deno";
 }
 ```
 
@@ -146,14 +146,14 @@ with.
    - Detect the current platform (`Deno.build.os` / `Deno.build.arch`).
    - Read the matching embedded binary from
      `import.meta.dirname + "/vendor/deno-<platform>"`.
-   - **Write it to a real file** on disk (e.g. `~/.hiveai/bin/deno[.exe]`) —
+   - **Write it to a real file** on disk (e.g. `~/.eutaxia/bin/deno[.exe]`) —
      confirmed a compiled binary's embedded resources can't be executed
      in-place via `Deno.Command`; they have to be extracted to an actual
      filesystem path first. Only do this once (skip if the file already
      exists there).
    - On Unix, `Deno.chmod(path, 0o755)` — the executable bit isn't
      guaranteed to survive embedding/extraction.
-   - Set `HIVEAI_DENO_BIN` (or just change `resolveDenoExecutable()`'s
+   - Set `EUTAXIA_DENO_BIN` (or just change `resolveDenoExecutable()`'s
      fallback logic) to point at that extracted path.
 
 4. No other code needs to change — `resolveDenoExecutable()` is already the

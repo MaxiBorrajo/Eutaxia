@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 
 const CHARS_PER_TOKEN = 4;
 
@@ -26,8 +26,8 @@ export function estimateToolTokens(
 }
 
 /** Tokens the active plugins' tool definitions add to every prompt. */
-export function getPluginContextCost(hive: HiveMicrokernel): PluginContextCost {
-  const plugins = hive.getTools().map((tool) => ({
+export function getPluginContextCost(kernel: EutaxiaMicrokernel): PluginContextCost {
+  const plugins = kernel.getTools().map((tool) => ({
     name: tool.name,
     tokens: estimateToolTokens(tool),
   }));

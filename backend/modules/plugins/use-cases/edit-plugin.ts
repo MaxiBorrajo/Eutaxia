@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { mkdir, rename } from "node:fs/promises";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import {
   getDraftsDir,
   getDraftRepository,
@@ -8,11 +8,11 @@ import {
 import { ResponseBuilder } from "../../../core/api/response.ts";
 
 export async function handleEditPlugin(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   name: string,
   headers: Record<string, string>,
 ): Promise<Response> {
-  if (!hive.isExternalPlugin(name)) {
+  if (!kernel.isExternalPlugin(name)) {
     return ResponseBuilder.error(
       [`'${name}' is not an imported (external) plugin, or is not registered.`],
       undefined,
@@ -20,9 +20,9 @@ export async function handleEditPlugin(
     );
   }
 
-  await mkdir(getDraftsDir(hive), { recursive: true });
+  await mkdir(getDraftsDir(kernel), { recursive: true });
 
-  const sourceDir = await hive.detachExternalPluginForEdit(name);
+  const sourceDir = await kernel.detachExternalPluginForEdit(name);
   if (!sourceDir) {
     return ResponseBuilder.error(
       [`Could not detach plugin '${name}'.`],
@@ -31,7 +31,7 @@ export async function handleEditPlugin(
     );
   }
 
-  const draftDir = join(getDraftsDir(hive), name);
+  const draftDir = join(getDraftsDir(kernel), name);
 
   try {
     await rename(sourceDir, draftDir);
@@ -47,7 +47,7 @@ export async function handleEditPlugin(
   }
 
   const now = new Date().toISOString();
-  await getDraftRepository(hive).save({
+  await getDraftRepository(kernel).save({
     name,
     dir: draftDir,
     createdAt: now,

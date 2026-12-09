@@ -6,7 +6,7 @@ export const SPEECH_LANGUAGES = [
 
 export type SpeechLanguage = (typeof SPEECH_LANGUAGES)[number]["code"];
 
-const STORAGE_KEY = "hiveai.voice.language";
+const STORAGE_KEY = "eutaxia.voice.language";
 
 function isSpeechLanguage(code: string | null | undefined): code is SpeechLanguage {
   return SPEECH_LANGUAGES.some((l) => l.code === code);

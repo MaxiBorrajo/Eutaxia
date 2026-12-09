@@ -28,7 +28,7 @@ import {
   type BaseMessage,
   HumanMessage,
 } from "@langchain/core/messages";
-import { HiveMicrokernel } from "../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../core/microkernel/eutaxia-microkernel.ts";
 import { initORM } from "../infrastructure/db/orm.ts";
 import FileReadPlugin from "../plugins/file-read/index.ts";
 import { Scout } from "../core/ai/strategy/scout/graph.ts";
@@ -245,10 +245,10 @@ async function main() {
 
   const tempDir = await Deno.makeTempDir();
   await initORM(tempDir);
-  const hive = HiveMicrokernel.getInstance();
-  hive.configure({ dataDir: tempDir, model: args.model });
-  await hive.register(new FileReadPlugin());
-  await hive.activate("file_read");
+  const kernel = EutaxiaMicrokernel.getInstance();
+  kernel.configure({ dataDir: tempDir, model: args.model });
+  await kernel.register(new FileReadPlugin());
+  await kernel.activate("file_read");
 
   const fixtureDir = await Deno.makeTempDir();
   const facts: Fact[] = [];

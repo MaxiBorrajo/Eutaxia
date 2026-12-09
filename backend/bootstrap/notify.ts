@@ -31,9 +31,9 @@ async function sendWithGdbus(title: string, body: string): Promise<boolean> {
         "--dest=org.freedesktop.Notifications",
         "--object-path=/org/freedesktop/Notifications",
         "--method=org.freedesktop.Notifications.Notify",
-        "HiveAI", // app name
+        "Eutaxia", // app name
         "0", // replaces id
-        "'hiveai'", // icon: the theme icon the .deb installs
+        "'eutaxia'", // icon: the theme icon the .deb installs
         quote(title),
         quote(body),
         "[]", // actions

@@ -1,3 +1,4 @@
+import { Progress } from "@/components/ui/progress";
 import { useEffect, useState } from "react";
 import { Download as DownloadIcon, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,7 @@ function DownloadRow({ item }: { item: Download }) {
         <p className="min-w-0 flex-1 truncate font-mono text-sm font-semibold">
           {item.name}
         </p>
-        <Badge variant={item.status === "failed" ? "destructive" : "outline"}>
+        <Badge variant={item.status === "failed" ? "destructive" : item.status === "completed" ? "success" : "outline"}>
           {STATUS_LABEL[item.status]}
         </Badge>
         {active && (
@@ -108,18 +109,7 @@ function DownloadRow({ item }: { item: Download }) {
 
       {item.status === "downloading" && (
         <>
-          <div
-            role="progressbar"
-            aria-valuenow={percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="h-2 w-full overflow-hidden rounded-full bg-muted"
-          >
-            <div
-              className="h-full bg-primary transition-[width]"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
+          <Progress value={percent} />
           <p className="text-xs text-muted-foreground">
             {item.total > 0
               ? `${percent}% · ${formatBytes(item.completed)} of ${formatBytes(item.total)} · ${formatSpeed(item.bytesPerSec)}`

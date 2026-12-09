@@ -38,7 +38,7 @@ function asStringRecord(value: unknown): Record<string, string> {
 }
 
 const SELECT_CLASS =
-  "h-8 w-full rounded-md border border-input bg-background px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-8 w-full rounded-md border border-input bg-background px-2 text-xs focus-visible:outline-none focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand";
 
 const KEEP_EACH = "__keep_each__";
 

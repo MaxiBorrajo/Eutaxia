@@ -1,8 +1,8 @@
+import { Progress } from "@/components/ui/progress";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Loader2Icon,
   PaperclipIcon,
   SquareIcon,
   TriangleAlertIcon,
@@ -31,6 +31,7 @@ import { useVoiceInput } from "@/features/voice/hooks/useVoiceInput";
 import { VoiceInputButton } from "@/features/voice/components/VoiceInputButton";
 import { AUDIO_EXTENSIONS, isAudioFile } from "@/features/voice/lib/audioFiles";
 import { cn } from "@/lib/utils";
+import { LogoLoader } from "../../../components/Logo";
 
 interface ChatInputProps {
   placeholder?: string;
@@ -191,7 +192,7 @@ export function ChatInput({
         <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-foreground">
           <div className="flex items-center gap-2">
             {isDownloading ? (
-              <Loader2Icon className="size-4 shrink-0 animate-spin text-muted-foreground" />
+              <LogoLoader className="size-4 shrink-0" />
             ) : (
               <TriangleAlertIcon className="size-4 shrink-0 text-muted-foreground" />
             )}
@@ -225,21 +226,12 @@ export function ChatInput({
           </div>
 
           {isDownloading && (
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{
-                  width: downloadProgress?.total
-                    ? `${Math.min(
-                        100,
-                        ((downloadProgress.completed ?? 0) /
-                          downloadProgress.total) *
-                          100,
-                      )}%`
-                    : "10%",
-                }}
-              />
-            </div>
+            <Progress
+              className="h-1.5"
+              value={downloadProgress?.total
+                ? Math.min(100, ((downloadProgress.completed ?? 0) / downloadProgress.total) * 100)
+                : 10}
+            />
           )}
         </div>
       )}
@@ -255,8 +247,8 @@ export function ChatInput({
 
       <div
         className={cn(
-          "relative flex w-full flex-col rounded-xl border border-border bg-card p-2 shadow-sm focus-within:ring-1 focus-within:ring-ring",
-          isDraggingFiles && "ring-2 ring-primary/60",
+          "relative flex w-full flex-col rounded-xl border border-border bg-card p-2 shadow-sm focus-within:border-brand focus-within:ring-1 focus-within:ring-brand",
+          isDraggingFiles && "ring-2 ring-foreground/40",
         )}
         // Files dropped on the box are attached, as with the paperclip.
         onDragOver={(event) => {
@@ -331,7 +323,7 @@ export function ChatInput({
                   title="Attach files"
                 >
                   {isUploading ? (
-                    <Loader2Icon className="size-3.5 animate-spin" />
+                    <LogoLoader className="size-3.5" />
                   ) : (
                     <PaperclipIcon className="size-3.5" />
                   )}
@@ -347,7 +339,8 @@ export function ChatInput({
             </Button>
           ) : (
             <Button
-              className="shrink-0"
+              // Stays red while disabled, only dimmed: the exception to the outline style.
+              className="shrink-0 disabled:border-transparent! disabled:bg-brand! disabled:text-brand-foreground! disabled:opacity-60"
               onClick={handleSend}
               disabled={!input.trim() || !canSend}
               title={

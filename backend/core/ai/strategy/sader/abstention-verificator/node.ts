@@ -2,9 +2,9 @@ import { SystemMessage, HumanMessage } from "@langchain/core/messages";
 import { GraphNode } from "@langchain/langgraph/web";
 import { createChatModel } from "../../../providers/create-chat-model.ts";
 import z from "zod";
-import { HiveMicrokernel } from "../../../../microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../microkernel/eutaxia-microkernel.ts";
 import { parseModelJSON } from "../../shared/utils.ts";
-import { HiveAIState } from "../graph.ts";
+import { EutaxiaState } from "../graph.ts";
 import {
   abstentionVerificatorHumanPrompt,
   buildAbstentionVerificatorSystemPrompt,
@@ -12,11 +12,11 @@ import {
 import { MAX_ATTEMPTS } from "../constants.ts";
 import { buildNativeTools, getNativeTool } from "../../shared/native-tools.ts";
 
-export const AbstentionVerificator: GraphNode<typeof HiveAIState> = async (
+export const AbstentionVerificator: GraphNode<typeof EutaxiaState> = async (
   state,
 ) => {
   const start = performance.now();
-  const microkernel = HiveMicrokernel.getInstance();
+  const microkernel = EutaxiaMicrokernel.getInstance();
 
   const AbstentionVerificatorResponse = z.object({
     action: z.enum(["confirm", "challenge"]),
@@ -140,8 +140,8 @@ export const AbstentionVerificator: GraphNode<typeof HiveAIState> = async (
   };
 };
 
-export const shouldConfirmAbstention = (state: typeof HiveAIState.State) => {
+export const shouldConfirmAbstention = (state: typeof EutaxiaState.State) => {
   if (state.abstentionChallenged && state.attempts <= MAX_ATTEMPTS)
     return "Solver";
-  return "HiveQueenResponder";
+  return "EutaxiaResponder";
 };

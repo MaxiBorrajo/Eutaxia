@@ -1,50 +1,50 @@
 import { assertEquals } from "@std/assert";
-import { HiveMicrokernel } from "../../../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../../../core/microkernel/eutaxia-microkernel.ts";
 import CounterPlugin from "../../../../../../plugins/counter/index.ts";
 import { describeActivePlugins } from "../../../../../../modules/executions/use-cases/generate-execution/describe-plugins.ts";
 
 async function withRegisteredCounter(
   pluginName: string,
-  fn: (hive: HiveMicrokernel) => Promise<void> | void,
+  fn: (kernel: EutaxiaMicrokernel) => Promise<void> | void,
 ) {
-  const hive = HiveMicrokernel.getInstance();
+  const kernel = EutaxiaMicrokernel.getInstance();
   const tempDir = await Deno.makeTempDir();
-  hive.configure({ dataDir: tempDir });
+  kernel.configure({ dataDir: tempDir });
 
   const plugin = new CounterPlugin();
   plugin.name = pluginName;
-  await hive.register(plugin);
-  await hive.activate(pluginName);
+  await kernel.register(plugin);
+  await kernel.activate(pluginName);
 
   try {
-    await fn(hive);
+    await fn(kernel);
   } finally {
-    await hive.unregister(pluginName);
+    await kernel.unregister(pluginName);
   }
 }
 
 Deno.test("describeActivePlugins - returns an empty array when no plugins are active", async () => {
-  const hive = HiveMicrokernel.getInstance();
+  const kernel = EutaxiaMicrokernel.getInstance();
   const tempDir = await Deno.makeTempDir();
-  hive.configure({ dataDir: tempDir });
+  kernel.configure({ dataDir: tempDir });
 
   const plugin = new CounterPlugin();
   plugin.name = "describe-plugins-inactive";
-  await hive.register(plugin);
+  await kernel.register(plugin);
 
   try {
-    const result = describeActivePlugins(hive).filter(
+    const result = describeActivePlugins(kernel).filter(
       (p) => p.name === "describe-plugins-inactive",
     );
     assertEquals(result, []);
   } finally {
-    await hive.unregister("describe-plugins-inactive");
+    await kernel.unregister("describe-plugins-inactive");
   }
 });
 
 Deno.test("describeActivePlugins - includes name, description and returnDescription from the active plugin", async () => {
-  await withRegisteredCounter("describe-plugins-counter-1", async (hive) => {
-    const info = describeActivePlugins(hive).find(
+  await withRegisteredCounter("describe-plugins-counter-1", async (kernel) => {
+    const info = describeActivePlugins(kernel).find(
       (p) => p.name === "describe-plugins-counter-1",
     );
     assertEquals(info !== undefined, true);
@@ -54,8 +54,8 @@ Deno.test("describeActivePlugins - includes name, description and returnDescript
 });
 
 Deno.test("describeActivePlugins - extracts every schema field as a parameterKey", async () => {
-  await withRegisteredCounter("describe-plugins-counter-2", async (hive) => {
-    const info = describeActivePlugins(hive).find(
+  await withRegisteredCounter("describe-plugins-counter-2", async (kernel) => {
+    const info = describeActivePlugins(kernel).find(
       (p) => p.name === "describe-plugins-counter-2",
     );
     assertEquals(new Set(info!.parameterKeys), new Set(["name", "action", "amount"]));
@@ -63,8 +63,8 @@ Deno.test("describeActivePlugins - extracts every schema field as a parameterKey
 });
 
 Deno.test("describeActivePlugins - requiredKeys only includes fields without a default/optional wrapper", async () => {
-  await withRegisteredCounter("describe-plugins-counter-3", async (hive) => {
-    const info = describeActivePlugins(hive).find(
+  await withRegisteredCounter("describe-plugins-counter-3", async (kernel) => {
+    const info = describeActivePlugins(kernel).find(
       (p) => p.name === "describe-plugins-counter-3",
     );
     assertEquals(info!.requiredKeys, ["name"]);
@@ -72,8 +72,8 @@ Deno.test("describeActivePlugins - requiredKeys only includes fields without a d
 });
 
 Deno.test("describeActivePlugins - parametersDescription marks each field REQUIRED or optional with its zod description", () => {
-  return withRegisteredCounter("describe-plugins-counter-4", async (hive) => {
-    const info = describeActivePlugins(hive).find(
+  return withRegisteredCounter("describe-plugins-counter-4", async (kernel) => {
+    const info = describeActivePlugins(kernel).find(
       (p) => p.name === "describe-plugins-counter-4",
     );
     assertEquals(info!.parametersDescription?.includes("name (REQUIRED"), true);
@@ -82,8 +82,8 @@ Deno.test("describeActivePlugins - parametersDescription marks each field REQUIR
 });
 
 Deno.test("describeActivePlugins - parameterSchema exposes the raw zod shape for the plugin's fields", () => {
-  return withRegisteredCounter("describe-plugins-counter-5", async (hive) => {
-    const info = describeActivePlugins(hive).find(
+  return withRegisteredCounter("describe-plugins-counter-5", async (kernel) => {
+    const info = describeActivePlugins(kernel).find(
       (p) => p.name === "describe-plugins-counter-5",
     );
     assertEquals(typeof info!.parameterSchema?.name?.safeParse, "function");
@@ -91,8 +91,8 @@ Deno.test("describeActivePlugins - parameterSchema exposes the raw zod shape for
 });
 
 Deno.test("describeActivePlugins - returns one entry per active plugin, matching getTools() count", () => {
-  return withRegisteredCounter("describe-plugins-counter-6", async (hive) => {
-    const infos = describeActivePlugins(hive);
-    assertEquals(infos.length, hive.getTools().length);
+  return withRegisteredCounter("describe-plugins-counter-6", async (kernel) => {
+    const infos = describeActivePlugins(kernel);
+    assertEquals(infos.length, kernel.getTools().length);
   });
 });

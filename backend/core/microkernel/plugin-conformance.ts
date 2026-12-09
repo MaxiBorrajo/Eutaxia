@@ -83,7 +83,7 @@ async function resolveZodSpecifier(): Promise<string> {
 }
 
 function resolveDenoExecutable(): string {
-  return Deno.env.get("HIVEAI_DENO_BIN") || "deno";
+  return Deno.env.get("EUTAXIA_DENO_BIN") || "deno";
 }
 
 export interface ConformanceResult {
@@ -104,7 +104,7 @@ export class PluginConformanceError extends Error {
 export async function checkPluginConformance(
   sourceDir: string,
 ): Promise<ConformanceResult> {
-  const checkDir = await Deno.makeTempDir({ prefix: "hiveai-conformance-" });
+  const checkDir = await Deno.makeTempDir({ prefix: "eutaxia-conformance-" });
   try {
     for (const entry of await readdir(sourceDir, { withFileTypes: true })) {
       if (!entry.isFile() || !entry.name.endsWith(".ts")) continue;
@@ -170,7 +170,7 @@ export const plugin: BeePlugin = new Plugin();
     return {
       ok: false,
       issues: [
-        `The plugin does not match the BeePlugin interface of this version of HiveAI:\n${shown}`,
+        `The plugin does not match the BeePlugin interface of this version of Eutaxia:\n${shown}`,
       ],
     };
   } finally {

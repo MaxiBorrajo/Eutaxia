@@ -23,7 +23,7 @@ export function extractHtmlDocument(result: ExecutionResult): string | null {
 
 function HtmlResult({ html }: { html: string }) {
   return (
-    <div className="rounded-xl border border-border overflow-hidden bg-white shadow-lg">
+    <div className="rounded-xl border border-border overflow-hidden bg-paper shadow-lg">
       <iframe
         title="HTML preview"
         srcDoc={html}
@@ -70,16 +70,16 @@ function TerminalResult({ result }: { result: ExecutionResult }) {
     <div className="rounded-xl border border-border bg-background/90 overflow-hidden shadow-2xl">
       <div className="px-3 py-2 bg-muted/90 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full bg-rose-500/80" />
-          <span className="size-2.5 rounded-full bg-amber-500/80" />
-          <span className="size-2.5 rounded-full bg-emerald-500/80" />
+          <span className="size-2.5 rounded-full bg-muted-foreground/40" />
+          <span className="size-2.5 rounded-full bg-muted-foreground/40" />
+          <span className="size-2.5 rounded-full bg-muted-foreground/40" />
           <span className="text-[10px] font-mono text-muted-foreground ml-2">
             {result.metadata?.command || "bash session"}
           </span>
         </div>
-        <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">stdout</span>
+        <span className="text-[10px] font-mono text-muted-foreground">stdout</span>
       </div>
-      <pre className="p-4 text-xs font-mono text-emerald-700 dark:text-emerald-400/90 whitespace-pre-wrap break-all overflow-x-auto leading-relaxed max-h-[460px]">
+      <pre className="p-4 text-xs font-mono text-foreground whitespace-pre-wrap break-all overflow-x-auto leading-relaxed max-h-[460px]">
         {stringifyContent(result.content)}
       </pre>
     </div>
@@ -88,12 +88,12 @@ function TerminalResult({ result }: { result: ExecutionResult }) {
 
 function ErrorResult({ result }: { result: ExecutionResult }) {
   return (
-    <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-950/20 text-rose-300 space-y-2">
+    <div className="p-4 rounded-xl border border-destructive/30 bg-destructive-muted text-destructive space-y-2">
       <div className="flex items-center gap-2 font-semibold text-xs">
-        <AlertTriangle className="size-4 text-rose-400 shrink-0" />
+        <AlertTriangle className="size-4 text-destructive shrink-0" />
         <span>{result.summary}</span>
       </div>
-      <pre className="text-xs font-mono bg-black/40 p-2.5 rounded-lg border border-rose-900/50 overflow-x-auto whitespace-pre-wrap break-all text-rose-200">
+      <pre className="text-xs font-mono bg-background/60 p-2.5 rounded-lg border border-destructive/30 overflow-x-auto whitespace-pre-wrap break-all text-destructive">
         {stringifyContent(result.content)}
       </pre>
     </div>
@@ -163,7 +163,7 @@ export function ResultRenderer({ result }: { result: ExecutionResult }) {
           href={String(content)}
           target="_blank"
           rel="noreferrer"
-          className="text-sm font-mono text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1.5 break-all"
+          className="text-sm font-mono underline flex items-center gap-1.5 break-all"
         >
           <ExternalLink className="size-3.5 shrink-0" />
           {String(content)}

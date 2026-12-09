@@ -1,4 +1,4 @@
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import type { PluginConfigField } from "../../../core/microkernel/bee-plugin.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 import {
@@ -14,18 +14,18 @@ interface DraftConfigInfo {
 }
 
 /**
- * Drafts are not registered in the hive, so the plugin itself is loaded in a
+ * Drafts are not registered in the kernel, so the plugin itself is loaded in a
  * throwaway subprocess just to read its name and config fields. Values land in
  * the same secret store the plugin reads at run time (`<plugin name>:<key>`),
  * so they carry over when the draft is published.
  */
 async function inspectDraft(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   draftName: string,
 ): Promise<DraftConfigInfo | undefined> {
-  const record = await getDraftRepository(hive).get(draftName);
+  const record = await getDraftRepository(kernel).get(draftName);
   if (!record) return undefined;
-  const handle = await hive.probeExternalPlugin(record.dir);
+  const handle = await kernel.probeExternalPlugin(record.dir);
   try {
     return {
       pluginName: handle.plugin.name,
@@ -37,7 +37,7 @@ async function inspectDraft(
 }
 
 async function withDraft(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   draftName: string,
   headers: Record<string, string>,
   run: (
@@ -47,7 +47,7 @@ async function withDraft(
 ): Promise<Response> {
   let info: DraftConfigInfo | undefined;
   try {
-    info = await inspectDraft(hive, draftName);
+    info = await inspectDraft(kernel, draftName);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     return ResponseBuilder.error(
@@ -67,31 +67,31 @@ async function withDraft(
 }
 
 export function handleGetDraftConfig(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   draftName: string,
   headers: Record<string, string>,
 ) {
-  return withDraft(hive, draftName, headers, (info, resolve) =>
-    handleGetPluginConfig(hive, info.pluginName, headers, resolve));
+  return withDraft(kernel, draftName, headers, (info, resolve) =>
+    handleGetPluginConfig(kernel, info.pluginName, headers, resolve));
 }
 
 export function handleSetDraftConfig(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   draftName: string,
   key: string,
   request: Request,
   headers: Record<string, string>,
 ) {
-  return withDraft(hive, draftName, headers, (info, resolve) =>
-    handleSetPluginConfig(hive, info.pluginName, key, request, headers, resolve));
+  return withDraft(kernel, draftName, headers, (info, resolve) =>
+    handleSetPluginConfig(kernel, info.pluginName, key, request, headers, resolve));
 }
 
 export function handleDeleteDraftConfig(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   draftName: string,
   key: string,
   headers: Record<string, string>,
 ) {
-  return withDraft(hive, draftName, headers, (info, resolve) =>
-    handleDeletePluginConfig(hive, info.pluginName, key, headers, resolve));
+  return withDraft(kernel, draftName, headers, (info, resolve) =>
+    handleDeletePluginConfig(kernel, info.pluginName, key, headers, resolve));
 }

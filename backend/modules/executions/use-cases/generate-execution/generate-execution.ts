@@ -3,7 +3,7 @@ import { buildModelSelection } from "../../../models/use-cases/build-model-selec
 import { createSseResponse } from "../../../../core/api/sse.ts";
 import type { AppDatabase } from "../../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../../infrastructure/db/repositories/execution-repository.ts";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import { generateIncrementalGraph } from "../../../../core/ai/visual-builder/generation/generate-graph.ts";
 import type {
   IncrementalEvent,
@@ -104,7 +104,7 @@ async function saveGeneratedGraph(
 export async function generateExecution(
   db: AppDatabase,
   model: string,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   content: string | undefined,
   executionId: number | undefined,
   targetNodeId: string | undefined,
@@ -149,11 +149,11 @@ export async function generateExecution(
 
     if (!dryRun) send("execution_created", { executionId: targetExecutionId });
 
-    const modelSelection = await buildModelSelection(hive);
+    const modelSelection = await buildModelSelection(kernel);
     const generator = generateIncrementalGraph(
       content,
       model,
-      describeActivePlugins(hive),
+      describeActivePlugins(kernel),
       currentGraph,
       targetNodeId,
       modelSelection,

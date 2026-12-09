@@ -1,5 +1,5 @@
 import { ResponseBuilder } from "../../../core/api/response.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { detectHardware } from "../../hardware/lib/detect-hardware.ts";
 import { evaluateFit, evaluateQuants } from "../../hardware/use-cases/evaluate-compatibility.ts";
 import { getFitContext } from "../../hardware/use-cases/get-fit-context.ts";
@@ -75,12 +75,12 @@ export interface DiscoveryDeps {
   fitContext: () => Promise<FitContext>;
 }
 
-export function defaultDeps(hive: HiveMicrokernel): DiscoveryDeps {
+export function defaultDeps(kernel: EutaxiaMicrokernel): DiscoveryDeps {
   return {
     hf: getHfClient(),
     library: getLibraryClient(),
     profile: () => detectHardware(),
-    fitContext: async () => (await getFitContext(hive)).context,
+    fitContext: async () => (await getFitContext(kernel)).context,
   };
 }
 
@@ -404,7 +404,7 @@ function parseSource(value: string | undefined): ModelSource | null {
 const MAX_CURSOR_LENGTH = 2048;
 
 export async function handleSearch(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   params: Record<string, string | undefined>,
   headers: Record<string, string>,
 ): Promise<Response> {
@@ -420,7 +420,7 @@ export async function handleSearch(
     return ResponseBuilder.error(["Invalid cursor."], undefined, { headers, status: 400 });
   }
   return ResponseBuilder.success(
-    await searchModels(params.q ?? "", defaultDeps(hive), {
+    await searchModels(params.q ?? "", defaultDeps(kernel), {
       source,
       sort,
       cursor: params.cursor || undefined,
@@ -436,7 +436,7 @@ export async function handleSearch(
 }
 
 export async function handleDetail(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   repo: string | undefined,
   rawSource: string | undefined,
   headers: Record<string, string>,
@@ -451,7 +451,7 @@ export async function handleDetail(
   }
   try {
     return ResponseBuilder.success(
-      await getModelDetail(repo, defaultDeps(hive), source),
+      await getModelDetail(repo, defaultDeps(kernel), source),
       { headers },
     );
   } catch (error) {

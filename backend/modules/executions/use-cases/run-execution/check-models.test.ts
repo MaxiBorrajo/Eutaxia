@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import type { ToolSupport } from "../../../../core/ai/providers/tool-support.ts";
-import { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import type { LangGraphAbstraction } from "../../../../core/ai/visual-builder/types.ts";
 import {
   applyDefaultModel,
@@ -97,9 +97,9 @@ Deno.test("checkGraphModels - unknown tool support warns without blocking", asyn
 });
 
 Deno.test("applyDefaultModel - fills nodes without a model with the chat model", () => {
-  const hive = new HiveMicrokernel();
-  hive.configure({ model: "claude-sonnet-5-5", modelProvider: "anthropic", modelKeyId: "live" });
-  const g = applyDefaultModel(graph({}, { model: "qwen3:8b" }), hive);
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ model: "claude-sonnet-5-5", modelProvider: "anthropic", modelKeyId: "live" });
+  const g = applyDefaultModel(graph({}, { model: "qwen3:8b" }), kernel);
   assertEquals(g.nodes[0].config, {
     model: "claude-sonnet-5-5",
     provider: "anthropic",

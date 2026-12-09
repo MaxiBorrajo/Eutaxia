@@ -2,7 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { SecretStore } from "../../../../core/secrets/secret-store.ts";
 import { AppError } from "../../../../core/api/errors.ts";
 import type { BeePlugin } from "../../../../core/microkernel/bee-plugin.ts";
-import type { HiveMicrokernel } from "../../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../../core/microkernel/eutaxia-microkernel.ts";
 import type { PluginConfigRow } from "../../../../infrastructure/db/schema/index.ts";
 import type { PluginConfigRepository } from "../../../../infrastructure/db/repositories/plugin-config-repository.ts";
 import type { PluginConfigDeps } from "../../../../modules/plugin-config/types.ts";
@@ -59,14 +59,14 @@ async function setup(plugin: BeePlugin | undefined = fakePlugin()) {
   const dir = await Deno.makeTempDir();
   const secrets = new SecretStore(dir);
   const repo = new FakeRepo();
-  const hive = {
+  const kernel = {
     getPlugin: (name: string) => (plugin?.name === name ? plugin : undefined),
     restartExternalPlugin: () => Promise.resolve(),
-  } as unknown as HiveMicrokernel;
+  } as unknown as EutaxiaMicrokernel;
   const deps: PluginConfigDeps = {
     repo: repo as unknown as PluginConfigRepository,
     secrets,
-    hive,
+    kernel,
   };
   return { deps, secrets, repo, dir };
 }
@@ -177,15 +177,15 @@ Deno.test("plugin config - config is isolated per plugin (same key name, differe
     name: "plugin_b",
     configFields: [{ key: "API_KEY", label: "API key", secret: true }],
   });
-  const hive = {
+  const kernel = {
     getPlugin: (name: string) =>
       ({ plugin_a: pluginA, plugin_b: pluginB })[name],
     restartExternalPlugin: () => Promise.resolve(),
-  } as unknown as HiveMicrokernel;
+  } as unknown as EutaxiaMicrokernel;
   const deps: PluginConfigDeps = {
     repo: repo as unknown as PluginConfigRepository,
     secrets,
-    hive,
+    kernel,
   };
 
   await setPluginConfig(deps, "plugin_a", "API_KEY", "key-for-a");
@@ -208,7 +208,7 @@ Deno.test("a custom field resolver lets unregistered plugins (drafts) be configu
   const deps = {
     repo: repo as unknown as PluginConfigRepository,
     secrets,
-    hive: { getPlugin: () => undefined, restartExternalPlugin: () => Promise.resolve() } as unknown as HiveMicrokernel,
+    kernel: { getPlugin: () => undefined, restartExternalPlugin: () => Promise.resolve() } as unknown as EutaxiaMicrokernel,
     resolveFields: (name: string) =>
       Promise.resolve(
         name === "draft_pg" ? [{ key: "DATABASE_URL", label: "Database URL", secret: true }] : undefined,

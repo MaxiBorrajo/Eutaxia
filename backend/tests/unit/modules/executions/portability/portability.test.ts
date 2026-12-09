@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
-import { HiveMicrokernel } from "../../../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../../../core/microkernel/eutaxia-microkernel.ts";
 import { initORM } from "../../../../../infrastructure/db/orm.ts";
 import { ExecutionRepository } from "../../../../../infrastructure/db/repositories/execution-repository.ts";
 import CounterPlugin from "../../../../../plugins/counter/index.ts";
@@ -27,10 +27,10 @@ const uid = () => crypto.randomUUID().slice(0, 8);
 async function makeInstall(withPlugin: boolean) {
   const dir = await Deno.makeTempDir();
   const db = await initORM(dir);
-  const hive = new HiveMicrokernel();
-  hive.configure({ dataDir: dir });
-  if (withPlugin) await hive.register(new CounterPlugin());
-  return { db, hive, repo: new ExecutionRepository(db) };
+  const kernel = new EutaxiaMicrokernel();
+  kernel.configure({ dataDir: dir });
+  if (withPlugin) await kernel.register(new CounterPlugin());
+  return { db, kernel, repo: new ExecutionRepository(db) };
 }
 
 function graph(pluginId = "counter"): LangGraphAbstraction {
@@ -100,7 +100,7 @@ async function listZip(bytes: Uint8Array): Promise<string[]> {
 /** Exports without touching the real Downloads folder. */
 async function exported(install: Awaited<ReturnType<typeof makeInstall>>, id: number) {
   let saved: { filename: string; bytes: Uint8Array } | undefined;
-  const res = await exportFlow(install.db, install.hive, id, headers, {
+  const res = await exportFlow(install.db, install.kernel, id, headers, {
     confirmSecrets: true,
     save: (filename, bytes) => {
       saved = { filename, bytes };
@@ -119,7 +119,7 @@ Deno.test("export is a zip with flow.json, strips key ids and round-trips", asyn
   const { bytes, filename } = await exported(a, id);
   await a.repo.delete(id);
 
-  assert(filename.endsWith(".hiveai-flow.zip"));
+  assert(filename.endsWith(".eutaxia-flow.zip"));
   assertEquals(await listZip(bytes), ["flow.json"]);
   const read = await readFlowZip(bytes);
   assert(read.ok);
@@ -129,7 +129,7 @@ Deno.test("export is a zip with flow.json, strips key ids and round-trips", asyn
   assertEquals(read.parsed.file.formatVersion, CURRENT_VERSION);
 
   const b = await makeInstall(true);
-  const res = await importFlow(b.db, b.hive, bytes, {}, headers);
+  const res = await importFlow(b.db, b.kernel, bytes, {}, headers);
   assertEquals(res.status, 201);
   const data = (await res.json()).data;
   assertFalse(data.isDraft);
@@ -147,16 +147,16 @@ Deno.test("export asks for confirmation before saving when secrets are found", a
     saves++;
     return Promise.resolve("/fake");
   };
-  const first = await (await exportFlow(a.db, a.hive, id, headers, { save })).json();
+  const first = await (await exportFlow(a.db, a.kernel, id, headers, { save })).json();
   assertFalse(first.data.saved);
   assertEquals(first.data.secretWarnings.length, 1);
   assertEquals(saves, 0);
-  await exportFlow(a.db, a.hive, id, headers, { save, confirmSecrets: true });
+  await exportFlow(a.db, a.kernel, id, headers, { save, confirmSecrets: true });
   assertEquals(saves, 1);
 });
 
 Deno.test("rejects corrupt, truncated and non-flow files", async () => {
-  const text = JSON.stringify({ format: "hiveai-flow", formatVersion: CURRENT_VERSION });
+  const text = JSON.stringify({ format: "eutaxia-flow", formatVersion: CURRENT_VERSION });
   for (const bad of ["{not json", text.slice(0, 10), "[]", '{"a":1}', text]) {
     assertFalse(parseFlowFile(bad).ok);
   }
@@ -164,11 +164,23 @@ Deno.test("rejects corrupt, truncated and non-flow files", async () => {
   assertFalse((await readFlowZip(await zipOf({ "other.json": "{}" }))).ok);
 });
 
+Deno.test("still accepts flows exported under the old app name", () => {
+  const flow = {
+    format: "hiveai-flow",
+    formatVersion: CURRENT_VERSION,
+    kind: "execution",
+    name: "Old export",
+    graph: { nodes: [], edges: [] },
+    requiredPlugins: [],
+  };
+  assert(parseFlowFile(flow).ok);
+});
+
 Deno.test("rejects unsupported format versions with a clear message", () => {
-  const r = parseFlowFile({ format: "hiveai-flow", formatVersion: 99 });
+  const r = parseFlowFile({ format: "eutaxia-flow", formatVersion: 99 });
   assertFalse(r.ok);
   if (!r.ok) assert(r.error.includes("Unsupported format version 99"));
-  assertFalse(parseFlowFile({ format: "hiveai-flow", formatVersion: 1 }).ok);
+  assertFalse(parseFlowFile({ format: "eutaxia-flow", formatVersion: 1 }).ok);
 });
 
 Deno.test("missing plugin imports as a draft and lists what is missing", async () => {
@@ -178,11 +190,11 @@ Deno.test("missing plugin imports as a draft and lists what is missing", async (
   await a.repo.delete(id);
 
   const b = await makeInstall(false);
-  const preview = (await (await previewImport(b.db, b.hive, bytes, headers)).json()).data;
+  const preview = (await (await previewImport(b.db, b.kernel, bytes, headers)).json()).data;
   assertEquals(preview.missingPlugins, ["counter"]);
   assertEquals(preview.violations, []);
 
-  const res = await importFlow(b.db, b.hive, bytes, {}, headers);
+  const res = await importFlow(b.db, b.kernel, bytes, {}, headers);
   const data = (await res.json()).data;
   assert(data.isDraft);
   assertEquals(data.missingPlugins, ["counter"]);
@@ -195,11 +207,11 @@ Deno.test("name conflict never overwrites without confirmation", async () => {
   const { bytes: file } = await exported(a, id);
   const before = await a.repo.findAll();
 
-  const refused = await importFlow(a.db, a.hive, file, {}, headers);
+  const refused = await importFlow(a.db, a.kernel, file, {}, headers);
   assertEquals(refused.status, 409);
   assertEquals((await a.repo.findAll()).length, before.length);
 
-  const copy = await importFlow(a.db, a.hive, file, { conflict: "new" }, headers);
+  const copy = await importFlow(a.db, a.kernel, file, { conflict: "new" }, headers);
   assertEquals(copy.status, 201);
   const names = (await a.repo.findAll()).map((e) => e.name);
   assert(names.includes(dup));
@@ -208,7 +220,7 @@ Deno.test("name conflict never overwrites without confirmation", async () => {
 
 const flowJson = (extra: Record<string, unknown> = {}) =>
   JSON.stringify({
-    format: "hiveai-flow",
+    format: "eutaxia-flow",
     formatVersion: CURRENT_VERSION,
     kind: "execution",
     name: `x ${uid()}`,
@@ -221,7 +233,7 @@ Deno.test("invalid graph is rejected with 422 and creates nothing", async () => 
   const b = await makeInstall(true);
   const bytes = await zipOf({ "flow.json": flowJson() });
   const before = (await b.repo.findAll()).length;
-  const res = await importFlow(b.db, b.hive, bytes, {}, headers);
+  const res = await importFlow(b.db, b.kernel, bytes, {}, headers);
   assertEquals(res.status, 422);
   assertEquals((await b.repo.findAll()).length, before);
 });
@@ -275,17 +287,17 @@ Deno.test("bundled plugin is installed against the local BeePlugin interface", a
   const bytes = await flowWithBundledCounter(await Deno.readTextFile(COUNTER_SOURCE));
   const b = await makeInstall(false);
   try {
-    const preview = (await (await previewImport(b.db, b.hive, bytes, headers)).json()).data;
+    const preview = (await (await previewImport(b.db, b.kernel, bytes, headers)).json()).data;
     assertEquals(preview.bundledPlugins[0].status, "missing");
     assertEquals(preview.bundledPlugins[0].conformanceIssues, []);
     assertFalse("bee-plugin.ts" in preview.bundledPlugins[0].files);
 
-    const res = await importFlow(b.db, b.hive, bytes, { installBundledPlugins: ["counter"] }, headers);
+    const res = await importFlow(b.db, b.kernel, bytes, { installBundledPlugins: ["counter"] }, headers);
     const data = (await res.json()).data;
     assertEquals(data.plugins, [{ name: "counter", installed: true }]);
     assertFalse(data.isDraft);
 
-    const dir = await b.hive.getExternalPluginDir("counter");
+    const dir = await b.kernel.getExternalPluginDir("counter");
     assert(dir);
     const installed = await Deno.readTextFile(`${dir}/bee-plugin.ts`);
     const local = await Deno.readTextFile(
@@ -293,7 +305,7 @@ Deno.test("bundled plugin is installed against the local BeePlugin interface", a
     );
     assertEquals(installed, local);
   } finally {
-    await b.hive.removeExternalPlugin("counter");
+    await b.kernel.removeExternalPlugin("counter");
   }
 });
 
@@ -304,10 +316,10 @@ Deno.test("bundled plugin that does not match the interface is reported and not 
   );
   const bytes = await flowWithBundledCounter(broken);
   const b = await makeInstall(false);
-  const preview = (await (await previewImport(b.db, b.hive, bytes, headers)).json()).data;
+  const preview = (await (await previewImport(b.db, b.kernel, bytes, headers)).json()).data;
   assert(preview.bundledPlugins[0].conformanceIssues.length > 0);
 
-  const res = await importFlow(b.db, b.hive, bytes, { installBundledPlugins: ["counter"] }, headers);
+  const res = await importFlow(b.db, b.kernel, bytes, { installBundledPlugins: ["counter"] }, headers);
   const data = (await res.json()).data;
   assertFalse(data.plugins[0].installed);
   assert(data.plugins[0].error.includes("BeePlugin interface"));

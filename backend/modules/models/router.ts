@@ -15,14 +15,14 @@ import {
   handleStartEvalRun,
 } from "./use-cases/get-model-eval-profile.ts";
 import { ModelFilters } from "./types.ts";
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 
 export const modelsRouter = new Hono<{
-  Variables: { hive: HiveMicrokernel };
+  Variables: { kernel: EutaxiaMicrokernel };
 }>();
 
 modelsRouter.get("/current", (c) => {
-  return getCurrentModels(c.get("hive"), {
+  return getCurrentModels(c.get("kernel"), {
     "content-type": "application/json",
   });
 });
@@ -40,7 +40,7 @@ modelsRouter.post("/embedding-model/pull", (c) => {
 });
 
 modelsRouter.put("/current", async (c) => {
-  return setModels(c.get("hive"), c.req.raw, {
+  return setModels(c.get("kernel"), c.req.raw, {
     "content-type": "application/json",
   });
 });
@@ -62,13 +62,13 @@ modelsRouter.get("/", (c) => {
 });
 
 modelsRouter.delete("/", (c) => {
-  return deleteModel(c.get("hive"), c.req.query("name"), {
+  return deleteModel(c.get("kernel"), c.req.query("name"), {
     "content-type": "application/json",
   });
 });
 
 modelsRouter.get("/:name/impact", (c) => {
-  return getModelDeletionImpact(c.get("hive"), c.req.param("name"), {
+  return getModelDeletionImpact(c.get("kernel"), c.req.param("name"), {
     "content-type": "application/json",
   });
 });

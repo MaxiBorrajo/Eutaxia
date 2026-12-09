@@ -1,4 +1,4 @@
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { selectCases } from "./caseSelection.ts";
 import CounterPlugin from "../../plugins/counter/index.ts";
 import FileOpsPlugin from "../../plugins/file-ops/index.ts";
@@ -30,15 +30,15 @@ export async function runExecutionSuite(
   }
 
   const tempDir = await Deno.makeTempDir();
-  const hive = HiveMicrokernel.getInstance();
-  hive.configure({ dataDir: tempDir, model: executorRef.model });
-  await hive.register(new CounterPlugin());
-  await hive.activate("counter");
-  await hive.register(new FileOpsPlugin());
-  await hive.activate("file_ops");
+  const kernel = EutaxiaMicrokernel.getInstance();
+  kernel.configure({ dataDir: tempDir, model: executorRef.model });
+  await kernel.register(new CounterPlugin());
+  await kernel.activate("counter");
+  await kernel.register(new FileOpsPlugin());
+  await kernel.activate("file_ops");
 
   const pluginRegistry = {
-    ...createPluginNodeRegistry(hive),
+    ...createPluginNodeRegistry(kernel),
     // Synthetic "plugin" used only by fixtures to strip a <think> block from
     // a field before a condition node reads it — see executionCases.ts.
     "strip-think": (state: Record<string, unknown>, config: Record<string, unknown>) => {
@@ -52,7 +52,7 @@ export async function runExecutionSuite(
     },
   };
   const toolProvider: ToolProvider = {
-    getTool: (name: string) => hive.getTool(name),
+    getTool: (name: string) => kernel.getTool(name),
   };
 
   const label = modelRefLabel(executorRef);
@@ -116,8 +116,8 @@ export async function runExecutionSuite(
     }
   }
 
-  await hive.unregister("counter");
-  await hive.unregister("file_ops");
+  await kernel.unregister("counter");
+  await kernel.unregister("file_ops");
   await Deno.remove(tempDir, { recursive: true }).catch(() => {});
   return verdicts;
 }

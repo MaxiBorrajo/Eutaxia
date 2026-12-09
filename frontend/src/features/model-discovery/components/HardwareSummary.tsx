@@ -56,7 +56,7 @@ export function HardwareSummary() {
         <div
           role="alert"
           data-testid="hardware-warning"
-          className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-destructive"
+          className="rounded-md border border-destructive/40 bg-destructive-muted p-2 text-destructive"
         >
           <p className="font-medium">
             No local model with tool support runs well on this computer.

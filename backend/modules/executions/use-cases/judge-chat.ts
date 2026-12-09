@@ -1,5 +1,5 @@
 import { ResponseBuilder } from "../../../core/api/response.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import type { AppDatabase } from "../../../infrastructure/db/orm.ts";
 import { ChatRepository } from "../../../infrastructure/db/repositories/chat-repository.ts";
 import { MessageRepository } from "../../../infrastructure/db/repositories/message-repository.ts";
@@ -140,7 +140,7 @@ ${sections.join("\n\n")}`;
 
 export async function judgeChat(
   db: AppDatabase,
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   executionId: number,
   body: JudgeChatBody,
   req: Request,
@@ -177,7 +177,7 @@ export async function judgeChat(
       db,
       chatId,
       typeof body.message === "string" ? body.message : "",
-      hive,
+      kernel,
       judgeRef.model,
       req,
       headers,

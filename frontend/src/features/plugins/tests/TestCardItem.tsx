@@ -1,7 +1,6 @@
 import {
   Check,
   X,
-  Loader2,
   CheckCircle2,
   AlertTriangle,
   XCircle,
@@ -14,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { PluginTestItem, TestResult } from "@/features/plugins/types";
+import { LogoLoader } from "../../../components/Logo";
 
 export interface TestCardItemProps {
   test: PluginTestItem;
@@ -46,7 +46,7 @@ export function TestCardItem({
     kindColor = "bg-muted text-foreground border-border";
     KindIcon = AlertTriangle;
   } else if (test.kind === "ambiguous" || test.kind === "error") {
-    kindColor = "bg-destructive/10 text-destructive border-destructive/20";
+    kindColor = "bg-muted text-foreground border-border";
     KindIcon = XCircle;
   }
 
@@ -140,7 +140,7 @@ export function TestCardItem({
             {res?.failureCategory && (
               <div className="mt-2 mb-1">
                 <span
-                  className="inline-flex items-center gap-1 px-2 py-1 bg-destructive/10 text-destructive text-[0.625rem] font-bold uppercase tracking-wider rounded-md border border-destructive/20"
+                  className="inline-flex items-center gap-1 px-2 py-1 bg-destructive-muted text-destructive text-[0.625rem] font-bold uppercase tracking-wider rounded-md border border-destructive/20"
                   data-testid="test-failure-category"
                 >
                   <AlertTriangle size={11} />
@@ -180,7 +180,7 @@ export function TestCardItem({
             {res?.errors && res.errors.length > 0 && (
               <div
                 title="Errors resulting from the test failure"
-                className="mt-3 bg-destructive/10 cursor-help text-destructive rounded-md p-3 border border-destructive/20"
+                className="mt-3 bg-destructive-muted cursor-help text-destructive rounded-md p-3 border border-destructive/20"
               >
                 <ul className="text-xs list-disc list-inside space-y-1" data-testid="test-errors">
                   {res.errors.map((err, i) => (
@@ -217,11 +217,10 @@ export function TestCardItem({
           </div>
           <div className="shrink-0 pt-1">
             {res?.status === "running" && (
-              <Loader2
+              <LogoLoader
                 size={18}
                 role="img"
                 aria-label="Running"
-                className="animate-spin text-primary"
                 data-testid="test-status-running"
               />
             )}
@@ -230,7 +229,7 @@ export function TestCardItem({
                 size={18}
                 role="img"
                 aria-label="Passed"
-                className="text-foreground"
+                className="text-success"
                 data-testid="test-status-passed"
               />
             )}

@@ -1,11 +1,11 @@
-import { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 import { CurrentModels } from "../types.ts";
 import { resolveToolSupport } from "./resolve-tool-support.ts";
 import { getCurrentModelRef } from "../../../core/ai/providers/current-model.ts";
 
-export function fetchCurrentModels(hive: HiveMicrokernel): CurrentModels {
-  const config = hive.getConfig();
+export function fetchCurrentModels(kernel: EutaxiaMicrokernel): CurrentModels {
+  const config = kernel.getConfig();
 
   return {
     model: config.get("model"),
@@ -15,21 +15,21 @@ export function fetchCurrentModels(hive: HiveMicrokernel): CurrentModels {
 }
 
 export async function fetchCurrentModelsWithSupport(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
 ): Promise<CurrentModels> {
-  const current = fetchCurrentModels(hive);
+  const current = fetchCurrentModels(kernel);
   if (!current.model) return current;
   const toolSupport = await resolveToolSupport(
-    getCurrentModelRef(hive.getConfig()),
+    getCurrentModelRef(kernel.getConfig()),
   );
   return { ...current, toolSupport };
 }
 
 export async function getCurrentModels(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   headers: Record<string, string>,
 ): Promise<Response> {
-  return ResponseBuilder.success(await fetchCurrentModelsWithSupport(hive), {
+  return ResponseBuilder.success(await fetchCurrentModelsWithSupport(kernel), {
     headers,
   });
 }

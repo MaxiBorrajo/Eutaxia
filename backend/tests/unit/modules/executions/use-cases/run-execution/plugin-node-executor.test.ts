@@ -4,7 +4,7 @@ import {
   resolveInputMapping,
   createPluginNodeRegistry,
 } from "../../../../../../modules/executions/use-cases/run-execution/plugin-node-executor.ts";
-import type { HiveMicrokernel } from "../../../../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../../../../core/microkernel/eutaxia-microkernel.ts";
 
 Deno.test("resolveMappingValue - a bare '${var}' template resolves to the state value", () => {
   assertEquals(resolveMappingValue("${query}", { query: "hello" }), "hello");
@@ -66,21 +66,21 @@ Deno.test("resolveInputMapping - empty mapping returns an empty object", () => {
   assertEquals(resolveInputMapping({}, { any: "state" }), {});
 });
 
-function fakeHive(tools: Record<string, (args: unknown) => Promise<unknown>>) {
+function fakeKernel(tools: Record<string, (args: unknown) => Promise<unknown>>) {
   return {
     getTool: (name: string) => {
       const handler = tools[name];
       if (!handler) return undefined;
       return { invoke: handler };
     },
-  } as unknown as HiveMicrokernel;
+  } as unknown as EutaxiaMicrokernel;
 }
 
 Deno.test("createPluginNodeRegistry - plugin executor resolves inputMapping, invokes the tool, and wraps result under outputKey", async () => {
-  const hive = fakeHive({
+  const kernel = fakeKernel({
     "web-search": async (args) => `results for ${(args as any).query}`,
   });
-  const registry = createPluginNodeRegistry(hive);
+  const registry = createPluginNodeRegistry(kernel);
 
   const result = await registry.plugin(
     { search_term: "cats" },
@@ -91,19 +91,19 @@ Deno.test("createPluginNodeRegistry - plugin executor resolves inputMapping, inv
 });
 
 Deno.test("createPluginNodeRegistry - falls back to the plugin id as the output key when outputKey is not set", async () => {
-  const hive = fakeHive({
+  const kernel = fakeKernel({
     counter: async () => "5",
   });
-  const registry = createPluginNodeRegistry(hive);
+  const registry = createPluginNodeRegistry(kernel);
 
   const result = await registry.plugin({}, { pluginId: "counter", inputMapping: {} });
 
   assertEquals(result, { counter: "5" });
 });
 
-Deno.test("createPluginNodeRegistry - throws when the requested tool is not registered in the hive", async () => {
-  const hive = fakeHive({});
-  const registry = createPluginNodeRegistry(hive);
+Deno.test("createPluginNodeRegistry - throws when the requested tool is not registered in the kernel", async () => {
+  const kernel = fakeKernel({});
+  const registry = createPluginNodeRegistry(kernel);
 
   await assertRejects(
     () => registry.plugin({}, { pluginId: "does-not-exist", inputMapping: {} }),

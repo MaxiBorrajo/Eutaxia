@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { ResponseBuilder } from "../../core/api/response.ts";
-import { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { getSecretStore } from "../../core/secrets/index.ts";
 import { getORM } from "../../infrastructure/db/orm.ts";
 import { ApiKeyRepository } from "../../infrastructure/db/repositories/api-key-repository.ts";
@@ -15,32 +15,32 @@ import { updateApiKey } from "./use-cases/update-api-key.ts";
 import type { ApiKeyDeps } from "./types.ts";
 
 export const apiKeysRouter = new Hono<{
-  Variables: { hive: HiveMicrokernel };
+  Variables: { kernel: EutaxiaMicrokernel };
 }>();
 
-function depsFor(hive: HiveMicrokernel): ApiKeyDeps {
+function depsFor(kernel: EutaxiaMicrokernel): ApiKeyDeps {
   const db = getORM();
   return {
     repo: new ApiKeyRepository(db),
     secrets: getSecretStore(),
-    findUsage: createUsageFinder(new ExecutionRepository(db), hive.getConfig()),
+    findUsage: createUsageFinder(new ExecutionRepository(db), kernel.getConfig()),
   };
 }
 
 apiKeysRouter.get("/", async (c) =>
-  ResponseBuilder.success(await listApiKeys(depsFor(c.get("hive")))),
+  ResponseBuilder.success(await listApiKeys(depsFor(c.get("kernel")))),
 );
 
 apiKeysRouter.post("/", async (c) => {
   const body = await c.req.json().catch(() => ({}));
-  const created = await createApiKey(depsFor(c.get("hive")), body);
+  const created = await createApiKey(depsFor(c.get("kernel")), body);
   return ResponseBuilder.success(created, { status: 201 });
 });
 
 apiKeysRouter.patch("/:id", async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const updated = await updateApiKey(
-    depsFor(c.get("hive")),
+    depsFor(c.get("kernel")),
     c.req.param("id"),
     body,
   );
@@ -50,14 +50,14 @@ apiKeysRouter.patch("/:id", async (c) => {
 
 apiKeysRouter.get("/:id/usage", async (c) =>
   ResponseBuilder.success(
-    await getApiKeyUsage(depsFor(c.get("hive")), c.req.param("id")),
+    await getApiKeyUsage(depsFor(c.get("kernel")), c.req.param("id")),
   ),
 );
 
 apiKeysRouter.delete("/:id", async (c) => {
   try {
     await deleteApiKey(
-      depsFor(c.get("hive")),
+      depsFor(c.get("kernel")),
       c.req.param("id"),
       c.req.query("force") === "true",
     );

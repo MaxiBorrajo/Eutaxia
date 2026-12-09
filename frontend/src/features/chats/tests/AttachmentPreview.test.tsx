@@ -63,7 +63,7 @@ describe("generated file preview", () => {
 
     const frame = screen.getByTitle("report.pdf document");
     expect(frame.getAttribute("src")).toMatch(/\/api\/attachments\/7\/download\?inline=1$/);
-    fireEvent.click(screen.getByRole("button", { name: "Text" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Text" }));
     await waitFor(() => expect(within(screen.getByRole("dialog")).getByText("Page one text")).toBeTruthy());
   });
 
@@ -72,7 +72,7 @@ describe("generated file preview", () => {
 
     const frame = await screen.findByTitle("page.html preview");
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
-    fireEvent.click(screen.getByRole("button", { name: "Code" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Code" }));
     await waitFor(() => expect(document.querySelector("code.language-html")).not.toBeNull());
   });
 

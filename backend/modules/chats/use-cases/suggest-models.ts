@@ -1,6 +1,6 @@
 import { modelOptionId } from "../../../core/ai/providers/model-selection.ts";
 import type { ModelRef } from "../../../core/ai/providers/types.ts";
-import type { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { classifyTask, type TaskSignals } from "../../model-recommendations/lib/classify-task.ts";
 import { getRecommendations } from "../../model-recommendations/recommend-for-task.ts";
 import {
@@ -22,7 +22,7 @@ export interface ModelSuggestion {
 
 export interface SuggestModelsDeps {
   classify: typeof classifyTask;
-  recommend: (task: TaskType, hive: HiveMicrokernel) => Promise<RecommendationResult>;
+  recommend: (task: TaskType, kernel: EutaxiaMicrokernel) => Promise<RecommendationResult>;
   timeoutMs: number;
 }
 
@@ -36,7 +36,7 @@ const defaultDeps: SuggestModelsDeps = {
 
 export interface SuggestModelsInput extends TaskSignals {
   currentRef: ModelRef;
-  hive: HiveMicrokernel;
+  kernel: EutaxiaMicrokernel;
 }
 
 async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T | null> {
@@ -58,7 +58,7 @@ async function suggest(
   const classified = await deps.classify(input, input.currentRef);
   if (!classified) return null;
 
-  const result = await deps.recommend(classified.task, input.hive);
+  const result = await deps.recommend(classified.task, input.kernel);
   if (result.noData) return null;
 
   // The model in use is already among the best for this task: nothing to say.

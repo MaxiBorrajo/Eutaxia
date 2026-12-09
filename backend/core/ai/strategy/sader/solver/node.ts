@@ -1,15 +1,15 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { GraphNode } from "@langchain/langgraph/web";
 import { createChatModel } from "../../../providers/create-chat-model.ts";
-import { HiveMicrokernel } from "../../../../microkernel/hive-microkernel.ts";
-import { HiveAIState, type ChatStep } from "../graph.ts";
+import { EutaxiaMicrokernel } from "../../../../microkernel/eutaxia-microkernel.ts";
+import { EutaxiaState, type ChatStep } from "../graph.ts";
 import { buildSolverSystemPrompt } from "./prompt.ts";
 import { MAX_ATTEMPTS } from "../constants.ts";
 import { buildNativeTools, getNativeTool } from "../../shared/native-tools.ts";
 
-export const Solver: GraphNode<typeof HiveAIState> = async (state) => {
+export const Solver: GraphNode<typeof EutaxiaState> = async (state) => {
   const start = performance.now();
-  const microkernel = HiveMicrokernel.getInstance();
+  const microkernel = EutaxiaMicrokernel.getInstance();
 
   console.log(`[SADER - Solver] state.modelOptions:`, state.modelOptions);
   const selectorOptions = {
@@ -155,15 +155,15 @@ export const Solver: GraphNode<typeof HiveAIState> = async (state) => {
   };
 };
 
-export const shouldRespond = (state: typeof HiveAIState.State) => {
+export const shouldRespond = (state: typeof EutaxiaState.State) => {
   if (state.pendingToolCalls.length === 0) {
     if (state.corrections.length > 0) {
-      return state.attempts > MAX_ATTEMPTS ? "HiveQueenResponder" : "Solver";
+      return state.attempts > MAX_ATTEMPTS ? "EutaxiaResponder" : "Solver";
     }
-    if (state.hasChainedToolResult) return "HiveQueenResponder";
-    if (state.abstentionVerified) return "HiveQueenResponder";
+    if (state.hasChainedToolResult) return "EutaxiaResponder";
+    if (state.abstentionVerified) return "EutaxiaResponder";
     return "AbstentionVerificator";
   }
-  if (state.attempts > MAX_ATTEMPTS) return "HiveQueenResponder";
+  if (state.attempts > MAX_ATTEMPTS) return "EutaxiaResponder";
   return "Executor";
 };

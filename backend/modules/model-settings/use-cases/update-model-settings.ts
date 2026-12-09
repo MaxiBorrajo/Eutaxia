@@ -1,4 +1,4 @@
-import { HiveMicrokernel } from "../../../core/microkernel/hive-microkernel.ts";
+import { EutaxiaMicrokernel } from "../../../core/microkernel/eutaxia-microkernel.ts";
 import { ResponseBuilder } from "../../../core/api/response.ts";
 import { parseJsonBody } from "../../../core/api/request.ts";
 import {
@@ -32,10 +32,10 @@ function desiredServerEnv(settings: ModelSetting[]): OllamaServerEnv {
 }
 
 function isServerEnvApplied(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   desired: OllamaServerEnv,
 ): boolean {
-  const config = hive.getConfig();
+  const config = kernel.getConfig();
   return (
     (config.get("ollamaKvCacheType") || null) === desired.OLLAMA_KV_CACHE_TYPE &&
     (config.get("ollamaFlashAttention") || null) === desired.OLLAMA_FLASH_ATTENTION
@@ -49,24 +49,24 @@ export interface ServerEnvStatus {
 }
 
 export async function getServerEnvStatus(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
 ): Promise<ServerEnvStatus> {
   const desired = desiredServerEnv(await readModelSettings());
-  const config = hive.getConfig();
+  const config = kernel.getConfig();
   return {
     pending:
       !config.get("ollamaServerPromptDismissed") &&
-      !isServerEnvApplied(hive, desired),
+      !isServerEnvApplied(kernel, desired),
     kvCacheType: desired.OLLAMA_KV_CACHE_TYPE,
     flashAttention: desired.OLLAMA_FLASH_ATTENTION === "1",
   };
 }
 
 async function applyServerEnv(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   desired: OllamaServerEnv,
 ): Promise<void> {
-  if (isServerEnvApplied(hive, desired)) return;
+  if (isServerEnvApplied(kernel, desired)) return;
 
   try {
     await restartOllamaService(desired);
@@ -77,14 +77,14 @@ async function applyServerEnv(
     ]);
   }
 
-  hive.configure({
+  kernel.configure({
     ollamaKvCacheType: desired.OLLAMA_KV_CACHE_TYPE ?? "",
     ollamaFlashAttention: desired.OLLAMA_FLASH_ATTENTION ?? "",
   });
 }
 
 export async function updateModelSettings(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   incoming: Record<string, ModelSettingValue>,
 ): Promise<ModelSetting[]> {
   const settings = await readModelSettings();
@@ -101,14 +101,14 @@ export async function updateModelSettings(
   const touchesServer = settings.some(
     (s) => s.requiresServiceRestart && s.name in incoming,
   );
-  if (touchesServer) await applyServerEnv(hive, desiredServerEnv(settings));
+  if (touchesServer) await applyServerEnv(kernel, desiredServerEnv(settings));
   await writeModelSettings(settings);
 
   return settings;
 }
 
 export async function putModelSettings(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   request: Request,
   headers: Record<string, string>,
 ): Promise<Response> {
@@ -126,7 +126,7 @@ export async function putModelSettings(
   }
 
   try {
-    const settings = await updateModelSettings(hive, values);
+    const settings = await updateModelSettings(kernel, values);
     return ResponseBuilder.success(settings, { headers });
   } catch (error) {
     if (

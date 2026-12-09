@@ -6,7 +6,7 @@ import { answerWithTools } from "../../core/ai/draft-chat/draft-chat.ts";
 import { createChatModel } from "../../core/ai/providers/create-chat-model.ts";
 import type { ModelRef } from "../../core/ai/providers/types.ts";
 import { executionContextStorage } from "../../core/microkernel/human-interaction.ts";
-import type { HiveMicrokernel } from "../../core/microkernel/hive-microkernel.ts";
+import type { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import type { ExternalPluginHandle } from "../../core/microkernel/external-plugins/external-plugin-host.ts";
 
 const LOG = "[Plugin Test Chat]";
@@ -59,7 +59,7 @@ export function buildPluginTool(handle: ExternalPluginHandle): StructuredToolInt
  * currently on disk. Nothing is persisted.
  */
 export function handlePluginTestChat(
-  hive: HiveMicrokernel,
+  kernel: EutaxiaMicrokernel,
   options: {
     dir: string;
     model: ModelRef;
@@ -76,7 +76,7 @@ export function handlePluginTestChat(
 
     let handle: ExternalPluginHandle;
     try {
-      handle = await hive.probeExternalPlugin(options.dir);
+      handle = await kernel.probeExternalPlugin(options.dir);
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       send("error", { message: `The plugin could not be loaded: ${detail}` });

@@ -1,4 +1,4 @@
-import { AlertCircle, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, Sparkles } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { GraphViolation } from "../../types";
 import type { SaveStatus } from "../../hooks/useGraphEditor";
+import { LogoLoader } from "../../../../components/Logo";
 
 interface ValidateGraphModalProps {
   status: SaveStatus;
@@ -44,7 +45,7 @@ export function ValidateGraphModal({
               <DialogTitle>Verifying graph…</DialogTitle>
             </DialogHeader>
             <div className="flex items-center gap-3 py-6 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
+              <LogoLoader className="size-4" />
               Checking the workflow structure, variables and plugins.
             </div>
           </>

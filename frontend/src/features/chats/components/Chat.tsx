@@ -5,7 +5,7 @@ import { ConversationUsagePanel } from "./ConversationUsagePanel.tsx";
 import { ScrollArea } from "../../../components/ui/scroll-area.tsx";
 import { ChatInput } from "./ChatInput.tsx";
 import { ChatMessage } from "./ChatMessage.tsx";
-import { Logo } from "../../../components/Logo.tsx";
+import { Logo, LogoLoader } from "../../../components/Logo.tsx";
 import { InteractionDialog } from "../../interactions/components/InteractionDialog.tsx";
 import { formatDuration } from "@/lib/formatUsage";
 import type { ChatStep, Message } from "../types.ts";
@@ -17,7 +17,7 @@ import { useChats } from "../ChatsContext.tsx";
 function ChatDisclaimer({ className }: { className?: string }) {
   return (
     <p className={className ?? "text-center text-xs text-muted-foreground"}>
-      HiveAI can make mistakes. Consider verifying important information.
+      Eutaxia can make mistakes. Consider verifying important information.
     </p>
   );
 }
@@ -93,9 +93,10 @@ function ThinkingIndicator({
           </span>
         </div>
       ))}
-      <span className="animate-pulse text-xs text-muted-foreground">
-        {statusLabel(phase, text, liveSteps, liveTools.length > 0)}
-      </span>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <LogoLoader className="size-4" />
+        <span>{statusLabel(phase, text, liveSteps, liveTools.length > 0)}</span>
+      </div>
       {text && (
         <p className="max-h-32 overflow-y-auto whitespace-pre-wrap text-xs italic text-muted-foreground">
           {text}
@@ -204,9 +205,9 @@ export function Chat({ active = true }: { active?: boolean }) {
           <div className="flex flex-1 flex-col items-center justify-center px-6">
             <div className="flex flex-col items-center gap-6 w-full max-w-3xl">
               <div className="flex items-center justify-center gap-2">
-                <Logo size={50} />
+                <Logo size={50} animated />
                 <h1 className="text-display text-5xl font-medium">
-                  HiveAI
+                  Eutaxia
                 </h1>
               </div>
               <InteractionDialog />

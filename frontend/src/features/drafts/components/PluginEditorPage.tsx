@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Download,
   FileCode,
-  Loader2,
   Pencil,
   Rocket,
   Save,
@@ -59,6 +58,7 @@ import {
   startTurn,
   type ThreadTurn,
 } from "@/features/drafts/lib/draftChatThread";
+import { LogoLoader } from "../../../components/Logo";
 
 interface PluginEditorPageProps {
   plugin: OpenPlugin;
@@ -429,7 +429,7 @@ export function PluginEditorPage({
                 disabled={busy || !loaded}
                 title="Make this plugin official: it gets installed and becomes available to chats and flows"
               >
-                {isBusy ? <Loader2 size={14} className="animate-spin" /> : <Rocket size={14} />}
+                {isBusy ? <LogoLoader size={14} /> : <Rocket size={14} />}
                 Publish
               </Button>
               <Button className="gap-1.5" onClick={handleEdit} disabled={busy || !loaded}>
@@ -454,7 +454,7 @@ export function PluginEditorPage({
                 onClick={() => void handleSave()}
                 disabled={isSaving || isChatThinking || !dirty}
               >
-                {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                {isSaving ? <LogoLoader size={14} /> : <Save size={14} />}
                 {justSaved && !dirty ? "Saved" : "Save"}
               </Button>
               <Button variant="secondary" onClick={requestExitEdit} disabled={isChatThinking}>
@@ -666,7 +666,7 @@ function ValidationStatus({
   if (isValidating) {
     return (
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Loader2 className="size-3.5 animate-spin" /> Validating...
+        <LogoLoader className="size-3.5" /> Validating...
       </span>
     );
   }

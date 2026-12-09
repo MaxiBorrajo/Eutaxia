@@ -1,4 +1,4 @@
-# HiveAI — Guía de diseño
+# Eutaxia — Guía de diseño
 
 Documento de referencia para cualquiera que escriba UI en `frontend/`. No es una guía de estilo aspiracional: son las reglas que mantienen la identidad estable cuando el código lo toca más de una persona.
 
@@ -8,7 +8,7 @@ Si algo no está acá, preguntá antes de inventar un token.
 
 ## Contexto
 
-HiveAI es una app de escritorio para desarrolladores que corre un modelo de IA local. El usuario la deja abierta durante horas, en pantalla completa, mientras trabaja en otra cosa. Eso determina casi todas las decisiones de abajo: densidad alta, fondo oscuro, color escaso.
+Eutaxia es una app de escritorio para desarrolladores que corre un modelo de IA local. El usuario la deja abierta durante horas, en pantalla completa, mientras trabaja en otra cosa. Eso determina casi todas las decisiones de abajo: densidad alta, fondo oscuro, color escaso.
 
 **Dark-first, no dark-mode.** El modo oscuro es el producto. El tema claro existe porque los tokens de shadcn lo requieren, pero no es el caso de uso que optimizamos. `<html class="dark">` está fijo en `index.html`.
 
@@ -32,20 +32,20 @@ Todo color sale de un token semántico:
 | Fondo de input | `bg-input` |
 | Anillo de foco | `ring-ring` |
 | Acento del agente | `text-primary` / `bg-primary` |
-| Error | `text-destructive` / `bg-destructive` |
+| Error | `text-destructive` / `bg-destructive` (carmesí, para no confundirlo con el rojo del agente) |
 
 Si necesitás un color que ningún token cubre, el problema es el diseño, no el token. Traelo a discusión en vez de hardcodear un hex.
 
-### El ámbar es del agente
+### El rojo es del agente
 
-`primary` no es "el color lindo de la marca para resaltar cosas". Representa la presencia de la IA. Se usa únicamente en:
+`primary` es `#FF453A`. No es "el color lindo de la marca para resaltar cosas". Representa la presencia de la IA. Se usa únicamente en:
 
-- Mensajes de HiveQueen (avatar, indicador)
+- Mensajes de Eutaxia (avatar, indicador)
 - Plugin ejecutándose o seleccionado
 - Estado activo de un nodo
-- El punto del logo
+- Los bloques rojos del logo
 
-Un botón de "Cancelar", un link de ayuda o un badge de versión **no llevan ámbar**. Si dudás, no lo lleva.
+Un botón de "Cancelar", un link de ayuda o un badge de versión **no llevan rojo**. Si dudás, no lo lleva.
 
 Consecuencia directa: **no hay warnings amarillos.** Un estado de advertencia se comunica con borde e icono, no con color. El único estado que usa color propio es el error, con `destructive`. Si aparece un toast amarillo en algún lado, se pisa con la identidad del agente y hay que sacarlo.
 
@@ -127,19 +127,16 @@ Está como `@utility` y no como clase suelta a propósito. Una clase fuera de ca
 
 ## 3. Logo
 
-El hexágono está **abierto de un lado, con un nodo saliendo por la abertura**.
-
-Eso no es un detalle gráfico: es la propuesta de valor del producto. La celda cerrada dice "colmena". La celda abierta con algo que sale dice "lo que construís acá se lo puede llevar a otro lado". Es el argumento contra el lock-in, dibujado.
+Un fénix en bloques sobre una grilla de 8×8: ocho bloques neutros y dos pares rojos.
 
 Reglas de uso:
 
 - Se usa desde `@/components/Logo`. No copies el SVG a otro archivo.
-- El trazo hereda `currentColor`; el punto es siempre `fill-primary`.
-- No lo pongas sobre fondos de color. Va sobre `background` o `card`.
-- No lo rotes, no lo cierres, no le agregues más nodos.
-- Tamaño mínimo: 20px. Por debajo la abertura deja de leerse y pierde todo el sentido.
+- Los bloques neutros heredan `currentColor`; los rojos son siempre `fill-primary` (sobre un botón `bg-primary` heredan el color del texto para no desaparecer).
+- Animado, alterna entre el logo y su espejo cada 1,2 s. Con `prefers-reduced-motion` queda quieto.
+- La animación se usa en el chat nuevo (`<Logo animated />`) y como indicador de carga (`LogoLoader`). No uses spinners de `lucide-react`.
 
-El favicon en `public/` es el mismo trazo con los colores hardcodeados (`#F5EDE0` y `#E8A33D`), porque ahí no hay tokens disponibles.
+El favicon y los íconos de la app en `public/` son el mismo dibujo con los colores hardcodeados (`#EDEDED` y `#FF453A`) sobre `#141414`, porque ahí no hay tokens disponibles.
 
 ---
 
@@ -200,7 +197,7 @@ No son extras, son requisitos de cualquier componente que se mergea:
 
 1. ¿El color existe como token? Si no, no lo uses.
 2. ¿Es texto que el sistema ejecuta o identifica? Mono. ¿Es texto que alguien lee? Sans.
-3. ¿El elemento representa a la IA o a un plugin activo? Puede llevar ámbar. Si no, no.
+3. ¿El elemento representa a la IA o a un plugin activo? Puede llevar rojo. Si no, no.
 4. ¿Estás por instalar algo? Preguntá.
 
 ---

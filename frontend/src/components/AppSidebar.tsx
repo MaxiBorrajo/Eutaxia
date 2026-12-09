@@ -13,6 +13,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "./ui/dropdown-menu.tsx";
+import { LogoLoader } from "./Logo";
 
 function formatRelativeDate(timestamp: number): string {
   const diffMs = Date.now() - timestamp;
@@ -162,7 +163,8 @@ export function AppSidebar({
       <ScrollArea className="flex-1 min-h-0 mt-2">
         <div className="flex flex-col gap-0.5">
           {isLoading && list.length === 0 && (
-            <p className="p-2 text-xs text-muted-foreground">
+            <p className="flex items-center gap-2 p-2 text-xs text-muted-foreground">
+              <LogoLoader className="size-3.5" />
               {loadingMessage || "Loading..."}
             </p>
           )}

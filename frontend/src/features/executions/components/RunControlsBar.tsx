@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Play, Loader2, Terminal, CircleCheckBig, SlidersHorizontal, Copy, Check, Pencil, History, Download, Square, CalendarClock } from "lucide-react";
+import { Play, Terminal, CircleCheckBig, SlidersHorizontal, Copy, Check, Pencil, History, Download, Square, CalendarClock } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { useCopyFeedback } from "@/hooks/useCopyFeedback";
 import type { LangGraphAbstraction } from "../types";
 import { ExecutionLogsDrawer } from "./ExecutionLogsDrawer";
+import { LogoLoader } from "../../../components/Logo";
 
 interface RunControlsBarProps {
   graph: LangGraphAbstraction | null;
@@ -63,7 +64,7 @@ export function RunControlsBar({
           className={cn(
             "group flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium transition-all select-none",
             busy
-              ? "bg-amber-500/10 text-amber-300 cursor-wait"
+              ? "bg-primary/10 text-primary cursor-wait"
               : "text-foreground hover:bg-muted/90 hover:text-foreground active:bg-muted",
             (isThinking || busy) && !busy && "opacity-50 cursor-not-allowed"
           )}
@@ -75,7 +76,7 @@ export function RunControlsBar({
         >
           {busy ? (
             <>
-              <Loader2 className="size-3.5 animate-spin text-amber-400" />
+              <LogoLoader className="size-3.5" />
               <span>Running...</span>
             </>
           ) : (
@@ -90,7 +91,7 @@ export function RunControlsBar({
           <button
             type="button"
             onClick={onStopRun}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-500 hover:bg-red-500/10 active:bg-red-500/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 active:bg-destructive/20 transition-all cursor-pointer"
             title="Stop this execution"
           >
             <Square className="size-3.5 fill-current" />

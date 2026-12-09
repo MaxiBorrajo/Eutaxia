@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Download, Loader2, Play, Square } from "lucide-react";
+import { AlertTriangle, Download, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { reportSuccess } from "@/lib/toastManager";
@@ -22,6 +22,7 @@ import {
   sameModel,
   type ModelChoice,
 } from "@/features/models/lib/modelChoices";
+import { LogoLoader } from "../../../components/Logo";
 
 const POLL_INTERVAL_MS = 2000;
 const EVOLUTION_POINTS = 5;
@@ -279,7 +280,7 @@ function JobStatus({ job, onCancel }: { job: EvalJob; onCancel: () => void }) {
         data-testid="eval-job-status"
       >
         <div className="flex items-center gap-2">
-          <Loader2 size={14} className="animate-spin" aria-hidden />
+          <LogoLoader size={14} />
           <span data-testid="eval-job-progress">
             Evaluating
             {job.current
@@ -491,7 +492,7 @@ function EvaluateForm({
 
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={!canStart} data-testid="eval-form-start">
-          {starting ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} className="fill-current" />}
+          {starting ? <LogoLoader size={12} /> : <Play size={12} className="fill-current" />}
           Start evaluation
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>

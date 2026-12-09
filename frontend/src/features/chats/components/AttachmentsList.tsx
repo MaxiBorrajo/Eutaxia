@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, Loader2, X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   attachmentDownloadUrl,
@@ -9,6 +9,7 @@ import { useAttachmentText } from "../hooks/useAttachmentText";
 import { fileKind, formatSize } from "../lib/fileKind";
 import { AttachmentPreview, canPreview } from "./AttachmentPreview";
 import { FileKindIcon } from "./FileKindIcon";
+import { LogoLoader } from "../../../components/Logo";
 
 interface AttachmentsListProps {
   attachments: AttachmentDto[];
@@ -112,7 +113,7 @@ function ImageTile({
       </div>
       {scanning && (
         <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 rounded-b-lg bg-background/85 px-1 py-0.5 text-[9px] text-muted-foreground">
-          <Loader2 className="size-2.5 animate-spin" /> {scanning}
+          <LogoLoader className="size-2.5" /> {scanning}
         </div>
       )}
       {onRemove && <RemoveButton onClick={onRemove} disabled={removing} className="absolute -right-1.5 -top-1.5" />}

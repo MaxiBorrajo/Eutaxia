@@ -81,11 +81,11 @@ export function ConditionNode({
     borderColor = "#10b981";
     filter = "drop-shadow(0 0 28px rgba(16, 185, 129, 0.55))";
   } else if (data.hasError) {
-    borderColor = "#ef4444";
-    filter = "drop-shadow(0 0 20px rgba(239, 68, 68, 0.45))";
+    borderColor = "var(--destructive)";
+    filter = "drop-shadow(0 0 20px color-mix(in srgb, var(--destructive) 45%, transparent))";
   } else if (isSelected) {
-    borderColor = "var(--primary, #3b82f6)";
-    filter = "drop-shadow(0 0 16px rgba(59, 130, 246, 0.4))";
+    borderColor = "var(--primary)";
+    filter = "drop-shadow(0 0 16px color-mix(in srgb, var(--primary) 40%, transparent))";
   }
 
   const rule = formatRule(data.config?.condition);

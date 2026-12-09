@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Loader2Icon,
   PaperclipIcon,
   SquareIcon,
   TriangleAlertIcon,
@@ -31,6 +30,7 @@ import { useVoiceInput } from "@/features/voice/hooks/useVoiceInput";
 import { VoiceInputButton } from "@/features/voice/components/VoiceInputButton";
 import { AUDIO_EXTENSIONS, isAudioFile } from "@/features/voice/lib/audioFiles";
 import { cn } from "@/lib/utils";
+import { LogoLoader } from "../../../components/Logo";
 
 interface ChatInputProps {
   placeholder?: string;
@@ -191,7 +191,7 @@ export function ChatInput({
         <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-foreground">
           <div className="flex items-center gap-2">
             {isDownloading ? (
-              <Loader2Icon className="size-4 shrink-0 animate-spin text-muted-foreground" />
+              <LogoLoader className="size-4 shrink-0 text-muted-foreground" />
             ) : (
               <TriangleAlertIcon className="size-4 shrink-0 text-muted-foreground" />
             )}
@@ -331,7 +331,7 @@ export function ChatInput({
                   title="Attach files"
                 >
                   {isUploading ? (
-                    <Loader2Icon className="size-3.5 animate-spin" />
+                    <LogoLoader className="size-3.5" />
                   ) : (
                     <PaperclipIcon className="size-3.5" />
                   )}

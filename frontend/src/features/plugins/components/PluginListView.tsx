@@ -13,7 +13,6 @@ import {
   Download,
   Pencil,
   Settings,
-  Loader2,
 } from "lucide-react";
 import type { Plugin } from "@/features/plugins/types";
 import { DraftListView } from "../../drafts/components/DraftListView";
@@ -26,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../../components/ui/dropdown-menu.tsx";
+import { LogoLoader } from "../../../components/Logo";
 
 interface PluginListViewProps {
   plugins: Plugin[];
@@ -133,7 +133,7 @@ export function PluginListView({
           onClick={() => fileInputRef.current?.click()}
         >
           {isImporting ? (
-            <Loader2 size={14} className="animate-spin" />
+            <LogoLoader size={14} />
           ) : (
             <Upload size={14} />
           )}

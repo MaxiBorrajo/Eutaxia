@@ -83,11 +83,11 @@ export function StandardNode({
     borderColor = "border-emerald-500";
     boxShadow = "0 0 28px rgba(16, 185, 129, 0.55)";
   } else if (data.hasError) {
-    borderColor = "border-red-500";
-    boxShadow = "0 0 20px rgba(239, 68, 68, 0.45)";
+    borderColor = "border-destructive";
+    boxShadow = "0 0 20px color-mix(in srgb, var(--destructive) 45%, transparent)";
   } else if (isSelected) {
     borderColor = "border-primary";
-    boxShadow = "0 0 16px rgba(var(--primary-rgb, 59, 130, 246), 0.4)";
+    boxShadow = "0 0 16px color-mix(in srgb, var(--primary) 40%, transparent)";
   }
 
   const getHeaderTheme = () => {

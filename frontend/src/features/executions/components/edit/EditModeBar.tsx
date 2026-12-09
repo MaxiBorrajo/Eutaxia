@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Database,
   LayoutGrid,
-  Loader2,
   Save,
   Undo2,
   X,
@@ -20,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { LayoutDirection } from "../../visual-builder/layoutDirection";
+import { LogoLoader } from "../../../../components/Logo";
 
 const ARRANGE_OPTIONS: {
   direction: LayoutDirection;
@@ -114,7 +114,7 @@ export function EditModeBar({
         disabled={disabled || isSaving || !isDirty}
         className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 transition-colors hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {isSaving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+        {isSaving ? <LogoLoader className="size-3.5" /> : <Save className="size-3.5" />}
         Save
       </button>
       <button

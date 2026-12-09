@@ -60,18 +60,18 @@
   --card-foreground: oklch(0.2 0.01 75);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.01 75);
-  --primary: oklch(0.62 0.14 62);
-  --primary-foreground: oklch(0.99 0.005 85);
+  --primary: #ff453a;
+  --primary-foreground: oklch(0.18 0.02 70);
   --secondary: oklch(0.95 0.012 85);
   --secondary-foreground: oklch(0.26 0.012 75);
   --muted: oklch(0.95 0.012 85);
   --muted-foreground: oklch(0.52 0.018 78);
   --accent: oklch(0.95 0.012 85);
   --accent-foreground: oklch(0.26 0.012 75);
-  --destructive: oklch(0.58 0.19 25);
+  --destructive: oklch(0.5 0.19 5);
   --border: oklch(0.9 0.014 82);
   --input: oklch(0.9 0.014 82);
-  --ring: oklch(0.62 0.14 62);
+  --ring: #ff453a;
 }
 
 .dark {
@@ -81,7 +81,7 @@
   --card-foreground: oklch(0.94 0.015 80);
   --popover: oklch(0.22 0.01 75);
   --popover-foreground: oklch(0.94 0.015 80);
-  --primary: oklch(0.76 0.145 70);
+  --primary: #ff453a;
   --primary-foreground: oklch(0.18 0.02 70);
   --secondary: oklch(0.25 0.012 75);
   --secondary-foreground: oklch(0.9 0.014 80);
@@ -89,10 +89,10 @@
   --muted-foreground: oklch(0.64 0.018 80);
   --accent: oklch(0.29 0.014 75);
   --accent-foreground: oklch(0.94 0.015 80);
-  --destructive: oklch(0.62 0.185 25);
+  --destructive: oklch(0.7 0.19 0);
   --border: oklch(0.3 0.014 75);
   --input: oklch(0.3 0.014 75);
-  --ring: oklch(0.7 0.14 70);
+  --ring: #ff453a;
 }
 
 @layer base {
@@ -112,6 +112,26 @@
   font-stretch: 118%;
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+/* Logo mark: same two frames as the brand GIF, 1.2s each. */
+.logo-flip {
+  transform-origin: center;
+  animation: logo-flip 2.4s step-end infinite;
+}
+@keyframes logo-flip {
+  50% {
+    transform: scaleX(-1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-flip {
+    animation: none;
+  }
+}
+/* On a primary button the red blocks would disappear into the background. */
+.bg-primary .logo-accent {
+  fill: currentColor;
 }
 
 /* Code highlighting in messages (rehype-highlight emits highlight.js classes). */

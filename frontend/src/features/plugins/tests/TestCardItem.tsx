@@ -1,7 +1,6 @@
 import {
   Check,
   X,
-  Loader2,
   CheckCircle2,
   AlertTriangle,
   XCircle,
@@ -14,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { PluginTestItem, TestResult } from "@/features/plugins/types";
+import { LogoLoader } from "../../../components/Logo";
 
 export interface TestCardItemProps {
   test: PluginTestItem;
@@ -217,11 +217,10 @@ export function TestCardItem({
           </div>
           <div className="shrink-0 pt-1">
             {res?.status === "running" && (
-              <Loader2
+              <LogoLoader
                 size={18}
                 role="img"
                 aria-label="Running"
-                className="animate-spin text-primary"
                 data-testid="test-status-running"
               />
             )}

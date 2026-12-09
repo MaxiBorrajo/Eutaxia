@@ -122,7 +122,7 @@ export function ModelMenu({
               <Compass className="size-4" />
               {activeDownloads > 0 && (
                 <span
-                  className="absolute -right-0.5 -top-0.5 flex size-3.5 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground"
+                  className="absolute -right-0.5 -top-0.5 flex size-3.5 items-center justify-center rounded-full bg-foreground text-[9px] text-background"
                   data-testid="model-menu-active-downloads"
                 >
                   {activeDownloads}

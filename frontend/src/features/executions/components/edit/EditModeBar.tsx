@@ -112,7 +112,7 @@ export function EditModeBar({
         type="button"
         onClick={onSave}
         disabled={disabled || isSaving || !isDirty}
-        className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-brand text-brand-foreground transition-colors hover:bg-brand/85 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted-foreground"
+        className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground"
       >
         {isSaving ? <LogoLoader className="size-3.5" /> : <Save className="size-3.5" />}
         Save

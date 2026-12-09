@@ -247,8 +247,8 @@ export function ChatInput({
 
       <div
         className={cn(
-          "relative flex w-full flex-col rounded-xl border border-input bg-card p-2 shadow-sm focus-within:ring-1 focus-within:ring-ring",
-          isDraggingFiles && "ring-2 ring-primary/60",
+          "relative flex w-full flex-col rounded-xl border border-border bg-card p-2 shadow-sm focus-within:border-brand focus-within:ring-1 focus-within:ring-brand",
+          isDraggingFiles && "ring-2 ring-foreground/40",
         )}
         // Files dropped on the box are attached, as with the paperclip.
         onDragOver={(event) => {

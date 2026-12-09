@@ -33,6 +33,7 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-muted: var(--brand-muted);
+  --color-logo: var(--logo);
   --color-success-muted: var(--success-muted);
   --color-warning-muted: var(--warning-muted);
   --color-destructive-muted: var(--destructive-muted);
@@ -84,14 +85,16 @@
   --border: oklch(0.8507 0.0110 286.16);
   --input: oklch(0.8014 0.0140 286.08);
   --ring: oklch(0.4422 0.0162 285.72);
-  --brand: oklch(0.5405 0.1975 29.12);
-  --brand-foreground: oklch(1.0000 0.0000 0.00);
-  --brand-muted: oklch(0.9304 0.0289 22.96);
+  /* Red accent: one filled element per view (the main action), otherwise a 1-2px line. */
+  --brand: #B34E48;
+  --brand-foreground: #FFFFFF;
+  --brand-muted: #E1D1D4;
+  --logo: #C8271D;
   --success: oklch(0.4653 0.1128 153.42);
   --success-muted: oklch(0.9414 0.0289 159.92);
   --warning: oklch(0.4707 0.0987 76.33);
   --warning-muted: oklch(0.9534 0.0438 89.89);
-  --destructive: oklch(0.5013 0.1783 28.70);
+  --destructive: #B3261E;
   --destructive-foreground: oklch(1.0000 0.0000 0.00);
   --destructive-muted: oklch(0.9304 0.0289 22.96);
   --chart-1: oklch(0.4888 0.2018 267.36);
@@ -127,14 +130,15 @@
   --border: oklch(0.3520 0.0155 285.58);
   --input: oklch(0.4132 0.0182 285.58);
   --ring: oklch(0.7446 0.0156 286.01);
-  --brand: oklch(0.6633 0.2236 28.29);
-  --brand-foreground: oklch(0.1505 0.0042 285.88);
-  --brand-muted: oklch(0.2474 0.0530 12.30);
+  --brand: #E5645C;
+  --brand-foreground: #0B0B0D;
+  --brand-muted: #352021;
+  --logo: #FF453A;
   --success: oklch(0.7930 0.1803 154.00);
   --success-muted: oklch(0.2795 0.0495 157.61);
   --warning: oklch(0.7849 0.1639 77.58);
   --warning-muted: oklch(0.2773 0.0462 83.66);
-  --destructive: oklch(0.7099 0.1826 26.60);
+  --destructive: #FF8A80;
   --destructive-foreground: oklch(0.1505 0.0042 285.88);
   --destructive-muted: oklch(0.2474 0.0530 12.30);
   --chart-1: oklch(0.7368 0.1353 270.71);
@@ -163,12 +167,19 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Links are neutral and underlined; red is reserved for the accent roles. */
   a[href] {
-    color: var(--brand);
+    color: inherit;
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+  }
+  input,
+  textarea {
+    caret-color: var(--brand);
   }
   ::selection {
-    background-color: var(--brand);
-    color: var(--background);
+    background-color: var(--accent);
+    color: var(--foreground);
   }
 }
 
@@ -180,7 +191,7 @@
 
 /* For controls that read as links; real <a href> elements already get the colour. */
 @utility link {
-  color: var(--brand);
+  color: inherit;
   text-decoration-line: underline;
   text-underline-offset: 2px;
 }
@@ -190,6 +201,7 @@
   border-bottom: 2px solid transparent;
   &[aria-selected="true"] {
     border-bottom-color: var(--brand);
+    background-color: var(--accent);
     color: var(--foreground);
   }
 }

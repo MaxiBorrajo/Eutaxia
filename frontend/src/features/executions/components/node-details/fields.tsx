@@ -37,7 +37,7 @@ export function Select({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs focus-visible:outline-none focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand"
     >
       {placeholder !== undefined && <option value="">{placeholder}</option>}
       {options.map((o) => (

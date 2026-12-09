@@ -189,19 +189,19 @@ export function AppSidebar({
                 key={item.id}
                 className={`relative overflow-hidden p-2 group flex items-center gap-2 rounded-lg text-sm cursor-pointer transition-colors ${
                   item.id === activeId
-                    ? "bg-brand-muted text-foreground before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-brand"
+                    ? "bg-sidebar-accent text-foreground before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-brand"
                     : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
                 }`}
                 onClick={() => selectItem(item.id)}
               >
                 <ItemIcon
-                  className={`size-3.5 shrink-0 ${item.id === activeId ? "text-brand" : ""}`}
+                  className={`size-3.5 shrink-0 `}
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
                     {unreadItemIds.has(item.id) && item.id !== activeId && (
                       <span
-                        className="size-1.5 shrink-0 rounded-full bg-primary"
+                        className="size-1.5 shrink-0 rounded-full bg-foreground"
                         title="Unread response"
                       />
                     )}

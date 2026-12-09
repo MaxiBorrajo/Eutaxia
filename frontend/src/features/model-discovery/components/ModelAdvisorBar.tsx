@@ -113,7 +113,7 @@ export function ModelAdvisorBar({ choices, defaultChoice, onResult }: ModelAdvis
         <select
           value={selected ? choiceValue(selected) : ""}
           onChange={(e) => pick(e.target.value)}
-          className="h-7 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-7 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:outline-none focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand"
           data-testid="model-advisor-model"
           aria-label="Model to ask"
         >

@@ -63,9 +63,9 @@ export function ThinkingToggle() {
             ? "Thinking off, but this model reasons anyway, so replies will not get faster. Its reasoning is shown apart from the answer. Click to turn it on."
             : "Thinking off: faster replies, less reasoning. Click to turn it on."
       }
-      className={`flex items-center gap-2 rounded-md px-2 py-0.5 outline-none focus-visible:ring-1 focus-visible:ring-ring ${
+      className={`flex items-center gap-2 rounded-md border border-transparent px-2 py-0.5 outline-none focus-visible:ring-1 focus-visible:ring-ring ${
         enabled
-          ? "bg-primary/10 text-foreground ring-1 ring-primary/20 hover:bg-primary/20"
+          ? "border-foreground bg-accent text-foreground hover:bg-accent/80"
           : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
       }`}
     >

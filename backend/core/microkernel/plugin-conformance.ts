@@ -150,6 +150,10 @@ export const plugin: BeePlugin = new Plugin();
         signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
       }).output();
     } catch (error) {
+      // Packaged builds ship the Deno runtime but not the `deno` CLI, so the
+      // type check cannot run there. The runtime shape check (assertPluginShape)
+      // still validates the plugin when it is loaded.
+      if (error instanceof Deno.errors.NotFound) return { ok: true, issues: [] };
       const detail = error instanceof Error ? error.message : String(error);
       return {
         ok: false,

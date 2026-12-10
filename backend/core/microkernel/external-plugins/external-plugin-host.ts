@@ -8,7 +8,8 @@ import type {
 } from "../bee-plugin.ts";
 import { getCurrentCallId } from "../step-capture.ts";
 
-const RUNNER_SCRIPT_URL = new URL("./plugin-runner.ts", import.meta.url);
+import { parseHandshakeLine, resolveRunnerCommand } from "./runner-launcher.ts";
+
 const READY_TIMEOUT_MS = 15_000;
 
 interface Manifest {
@@ -22,28 +23,31 @@ interface Manifest {
 
 export class ExternalPluginProcessError extends Error {}
 
-function resolveDenoExecutable(): string {
-  return Deno.env.get("EUTAXIA_DENO_BIN") || "deno";
-}
-
-async function readFirstLine(
+/** Resolves with the port announced by the runner, skipping any banner lines before it. */
+async function readHandshakePort(
   stream: ReadableStream<Uint8Array>,
-): Promise<string> {
+): Promise<{ port: number | null; seen: string }> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  let seen = "";
 
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      const newlineIndex = buffer.indexOf("\n");
-      if (newlineIndex !== -1) {
-        return buffer.slice(0, newlineIndex);
+      let newlineIndex: number;
+      while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
+        const line = buffer.slice(0, newlineIndex);
+        buffer = buffer.slice(newlineIndex + 1);
+        seen += `${line}\n`;
+        const port = parseHandshakeLine(line);
+        if (port !== null) return { port, seen };
       }
     }
-    return buffer;
+    seen += buffer;
+    return { port: parseHandshakeLine(buffer), seen };
   } finally {
     reader.releaseLock();
   }
@@ -94,15 +98,9 @@ async function getOrStartSharedHost(
   if (sharedHostStarting) return sharedHostStarting;
 
   sharedHostStarting = (async () => {
-    const command = new Deno.Command(resolveDenoExecutable(), {
-      args: [
-        "run",
-        "--allow-read",
-        "--allow-net",
-        "--allow-env",
-        RUNNER_SCRIPT_URL.href,
-        callbackBaseUrl ?? "",
-      ],
+    const runner = await resolveRunnerCommand(callbackBaseUrl ?? "");
+    const command = new Deno.Command(runner.command, {
+      args: runner.args,
       stdout: "piped",
       stderr: "piped",
     });
@@ -121,10 +119,11 @@ async function getOrStartSharedHost(
       )
       .catch(() => {});
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const handshake = await Promise.race([
-      readFirstLine(process.stdout),
-      new Promise<never>((_, reject) =>
-        setTimeout(
+      readHandshakePort(process.stdout),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
           () =>
             reject(
               new ExternalPluginProcessError(
@@ -132,16 +131,22 @@ async function getOrStartSharedHost(
               ),
             ),
           READY_TIMEOUT_MS,
-        ),
-      ),
-    ]);
+        );
+      }),
+    ]).catch((error) => {
+      try {
+        process.kill();
+      } catch {}
+      throw error;
+    }).finally(() => clearTimeout(timer));
 
-    let port: number;
-    try {
-      port = JSON.parse(handshake).port;
-    } catch {
+    const port = handshake.port;
+    if (port === null) {
+      try {
+        process.kill();
+      } catch {}
       throw new ExternalPluginProcessError(
-        `Plugin host subprocess did not send a valid ready handshake: ${handshake}`,
+        `Plugin host subprocess did not send a valid ready handshake: ${handshake.seen.trim()}`,
       );
     }
 

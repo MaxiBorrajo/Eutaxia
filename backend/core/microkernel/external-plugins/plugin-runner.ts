@@ -5,7 +5,10 @@ import { z } from "zod";
 import type { BeeContext, BeePlugin } from "../bee-plugin.ts";
 import { assertPluginShape } from "../plugin-conformance.ts";
 
-const callbackBaseUrl = Deno.args[0] || "";
+// The callback URL is the last argument: a packaged build runs this as
+// `run <flags> <script> <url>`, where Deno.args also holds the leading ones.
+const lastArg = Deno.args.at(-1) ?? "";
+const callbackBaseUrl = /^https?:\/\//.test(lastArg) ? lastArg : "";
 
 const loadedPlugins = new Map<string, BeePlugin>();
 

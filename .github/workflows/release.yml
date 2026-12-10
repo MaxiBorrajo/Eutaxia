@@ -76,7 +76,8 @@ jobs:
           # Deno leaves a staging folder named after the output minus its last dot
           # (Eutaxia-0.1.4-x.deb -> Eutaxia-0.1/), so build to a dot-free name inside
           # build/ and only put the final installer into out/, which is what gets published.
-          deno desktop -A --include plugins --include ../frontend/dist --include infrastructure/db/migrations \
+          deno bundle --platform=deno -o generated/plugin-runner.js core/microkernel/external-plugins/plugin-runner.ts
+          deno desktop -A --include plugins --include generated/plugin-runner.js --include ../frontend/dist --include infrastructure/db/migrations \
             -o "../build/Eutaxia.${{ matrix.ext }}" main.ts
 
       # Deno ignores the version in deno.json and writes "Version: 1.0.0" into the .deb, so

@@ -1,29 +1,11 @@
-import { isImageMimeType } from "./attachment-limits.ts";
-import { MAX_CHUNKS_PER_FILE, type Embed } from "./attachment-index.ts";
-import { cosineSimilarity } from "../../infrastructure/db/repositories/message-repository.ts";
+import { isImageMimeType } from "../retrieval/extraction/mime-types.ts";
+import { MAX_CHUNKS_PER_FILE } from "./attachment-index.ts";
+import type { Embed } from "../retrieval/indexing.ts";
+import { rankChunks } from "../retrieval/ranking.ts";
 import type {
   Attachment,
   AttachmentRepository,
 } from "../../infrastructure/db/repositories/attachment-repository.ts";
-
-// Unrelated text of the same language scores surprisingly high: anything well
-// below the best match is noise that buries it.
-const MAX_SCORE_BEHIND_BEST = 0.1;
-const MIN_SIMILARITY = 0.4;
-const MIN_KEYWORD_OVERLAP = 0.5;
-const MIN_KEYWORD_LENGTH = 4;
-
-function keywordsOf(text: string): string[] {
-  const words = text.toLowerCase().match(/[\p{L}\p{N}-]+/gu) ?? [];
-  return [...new Set(words.filter((w) => w.length >= MIN_KEYWORD_LENGTH))];
-}
-
-// Embeddings miss exact identifiers such as an invoice number or a code.
-function keywordOverlap(keywords: string[], text: string): number {
-  if (keywords.length === 0) return 0;
-  const lower = text.toLowerCase();
-  return keywords.filter((k) => lower.includes(k)).length / keywords.length;
-}
 
 function isSearchable(row: Attachment): boolean {
   return row.messageId !== null && !isImageMimeType(row.mimeType);
@@ -74,20 +56,10 @@ export async function retrieveAttachmentExcerpts(
   );
   const excerpts: string[] = [];
   if (candidates.length > 0) {
-    const queryVector = await embed(query);
-    const keywords = keywordsOf(query);
-    const ranked = candidates
-      .map((chunk) => {
-        const similarity = cosineSimilarity(queryVector, JSON.parse(chunk.vector));
-        const overlap = keywordOverlap(keywords, chunk.text);
-        return { chunk, similarity, overlap, score: similarity * 0.7 + overlap * 0.3 };
-      })
-      .filter((r) => r.similarity >= MIN_SIMILARITY || r.overlap >= MIN_KEYWORD_OVERLAP)
-      .sort((a, b) => b.score - a.score);
+    const ranked = rankChunks(query, await embed(query), candidates);
 
     let usedChars = 0;
-    for (const { chunk, score } of ranked) {
-      if (score < ranked[0].score - MAX_SCORE_BEHIND_BEST) break;
+    for (const { chunk } of ranked) {
       if (usedChars + chunk.text.length > maxChars) break;
       usedChars += chunk.text.length;
       excerpts.push(

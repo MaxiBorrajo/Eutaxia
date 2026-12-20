@@ -1,26 +1,19 @@
 import { join } from "node:path";
 import { AppError } from "../api/errors.ts";
 import type { ModelRef } from "../ai/providers/types.ts";
+import { MAX_IMAGE_SIZE_BYTES } from "./attachment-limits.ts";
+import { isImageMimeType } from "../retrieval/extraction/mime-types.ts";
 import {
-  isTextMimeType,
-  isImageMimeType,
-  MAX_IMAGE_SIZE_BYTES,
-} from "./attachment-limits.ts";
-import {
-  composeScannedText,
   loadScanImage,
   scanProgress,
-} from "./scanned-content.ts";
+} from "../retrieval/extraction/scanned-content.ts";
+import { documentText } from "../retrieval/extraction/document-text.ts";
 
 // Every page is an image the model pays for: the rest goes as OCR text.
 const MAX_SCAN_IMAGES_PER_MESSAGE = 10;
 const VISION_RENDER_SCALE = 1.5;
-import {
-  readAttachment,
-  readAttachmentText,
-} from "./attachment-storage.ts";
+import { readAttachment } from "./attachment-storage.ts";
 import { modelSupportsVision } from "./vision-support.ts";
-import type { Attachment } from "../../infrastructure/db/repositories/attachment-repository.ts";
 import type { AttachmentRepository } from "../../infrastructure/db/repositories/attachment-repository.ts";
 
 export interface TextContentPart {
@@ -131,7 +124,7 @@ export async function buildAttachmentContent(
       }
     }
 
-    const text = await attachmentText(dataDir, row, imaged);
+    const text = await documentText(dataDir, row, imaged);
     if (text === undefined) continue;
     const filePath = join(dataDir, row.storagePath);
 
@@ -162,21 +155,4 @@ export async function buildAttachmentContent(
   }
 
   return { parts, warnings, sentChars };
-}
-
-/** `imaged`: scanned sources sent as images, so their OCR text is left out. */
-export async function attachmentText(
-  dataDir: string,
-  row: Attachment,
-  imaged: Set<string> = new Set(),
-): Promise<string | undefined> {
-  let text: string | undefined;
-  if (isTextMimeType(row.mimeType)) {
-    text = await readAttachmentText(dataDir, row.storagePath);
-  } else if (row.extractedTextPath) {
-    text = await readAttachmentText(dataDir, row.extractedTextPath);
-  }
-  return text !== undefined && row.scan
-    ? composeScannedText(text, row.scan, imaged)
-    : text;
 }

@@ -7,7 +7,7 @@ import { AttachmentRepository } from "../../infrastructure/db/repositories/attac
 import { scheduleAttachmentIndexing } from "../../core/attachments/attachment-index.ts";
 import { scheduleAttachmentRecognition } from "../../core/attachments/scan-recognition.ts";
 import { toAttachmentDto } from "./types.ts";
-import { attachmentText } from "../../core/attachments/build-attachment-content.ts";
+import { documentText } from "../../core/retrieval/extraction/document-text.ts";
 import { createAttachment } from "./use-cases/create-attachment.ts";
 import { getChatAttachments } from "./use-cases/get-chat-attachments.ts";
 import {
@@ -130,7 +130,7 @@ attachmentsRouter.get("/attachments/:id/text", async (c) => {
     const deps = depsFor(c.get("kernel"));
     const row = await deps.repo.findById(id);
     if (!row) throw new AppError("Attachment not found.", 404);
-    const text = await attachmentText(deps.dataDir, row);
+    const text = await documentText(deps.dataDir, row);
     if (text === undefined) throw new AppError("This file has no text to preview.", 415);
     return ResponseBuilder.success({ text }, { headers });
   } catch (error) {

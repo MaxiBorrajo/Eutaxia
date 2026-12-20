@@ -2,51 +2,26 @@ import { AppError } from "../../../core/api/errors.ts";
 import {
   MAX_FILE_SIZE_BYTES,
   MAX_IMAGE_SIZE_BYTES,
+} from "../../../core/attachments/attachment-limits.ts";
+import {
   SUPPORTED_FORMATS_LABEL,
-  isDocxMimeType,
-  isExcelMimeType,
   isImageMimeType,
-  isPdfMimeType,
-  isPptxMimeType,
   isSupportedMimeType,
   resolveMimeType,
-} from "../../../core/attachments/attachment-limits.ts";
+} from "../../../core/retrieval/extraction/mime-types.ts";
 import {
   deleteAttachmentFile,
   saveAttachment,
   saveExtractedText,
 } from "../../../core/attachments/attachment-storage.ts";
-import { extractTextFromPdf } from "../../../core/attachments/pdf-text-extractor.ts";
-import { extractTextFromExcel } from "../../../core/attachments/excel-text-extractor.ts";
-import {
-  extractTextFromDocx,
-  extractTextFromPptx,
-} from "../../../core/attachments/office-text-extractor.ts";
-import {
-  type ExtractedDocument,
-  imageDocument,
-  type ScanState,
-} from "../../../core/attachments/scanned-content.ts";
+import { extractDocument } from "../../../core/retrieval/extraction/document-text.ts";
+import type { ScanState } from "../../../core/retrieval/extraction/scanned-content.ts";
 import type { AttachmentDeps, AttachmentDto } from "../types.ts";
 import { toAttachmentDto } from "../types.ts";
 
 export interface AttachmentOwner {
   chatId?: number;
   executionId?: number;
-}
-
-type TextExtractor = (
-  bytes: Uint8Array,
-) => string | ExtractedDocument | Promise<string | ExtractedDocument>;
-
-function textExtractorFor(mimeType: string): TextExtractor | undefined {
-  if (isPdfMimeType(mimeType)) return extractTextFromPdf;
-  if (isExcelMimeType(mimeType)) return extractTextFromExcel;
-  if (isDocxMimeType(mimeType)) return extractTextFromDocx;
-  if (isPptxMimeType(mimeType)) return extractTextFromPptx;
-  // Read by OCR for models that cannot see images.
-  if (isImageMimeType(mimeType)) return imageDocument;
-  return undefined;
 }
 
 export async function createAttachment(
@@ -81,20 +56,17 @@ export async function createAttachment(
 
   let extractedTextPath: string | undefined;
   let scan: ScanState | null = null;
-  const extractor = textExtractorFor(mimeType);
-  if (extractor) {
-    try {
-      const extracted = await extractor(bytes);
-      const { text, sources } = typeof extracted === "string"
-        ? { text: extracted, sources: [] }
-        : extracted;
+  try {
+    const extracted = await extractDocument(bytes, mimeType);
+    if (extracted) {
+      const { text, sources } = extracted;
       extractedTextPath = await saveExtractedText(deps.dataDir, text);
       if (sources.length > 0) scan = { sources, texts: {}, status: "pending" };
-    } catch (error) {
-      await deleteAttachmentFile(deps.dataDir, storagePath);
-      const detail = error instanceof Error ? error.message : String(error);
-      throw new AppError(`Could not read '${file.name}': ${detail}`, 422);
     }
+  } catch (error) {
+    await deleteAttachmentFile(deps.dataDir, storagePath);
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new AppError(`Could not read '${file.name}': ${detail}`, 422);
   }
 
   const row = await deps.repo.create({

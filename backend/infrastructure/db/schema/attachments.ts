@@ -5,7 +5,7 @@ import {
   text,
   type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
-import type { ScanState } from "../../../core/attachments/scanned-content.ts";
+import type { ScanState } from "../../../core/retrieval/extraction/scanned-content.ts";
 import { chats } from "./chats.ts";
 import { messages } from "./messages.ts";
 import { executions, executionHistory } from "./executions.ts";

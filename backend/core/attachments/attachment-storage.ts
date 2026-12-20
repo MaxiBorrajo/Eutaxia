@@ -42,13 +42,6 @@ export async function readAttachment(
   return await Deno.readFile(join(dataDir, storagePath));
 }
 
-export async function readAttachmentText(
-  dataDir: string,
-  storagePath: string,
-): Promise<string> {
-  return await Deno.readTextFile(join(dataDir, storagePath));
-}
-
 export async function deleteAttachmentFile(
   dataDir: string,
   storagePath: string,

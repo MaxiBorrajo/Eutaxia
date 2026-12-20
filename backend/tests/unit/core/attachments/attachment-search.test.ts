@@ -5,10 +5,10 @@ import { MessageRepository } from "../../../../infrastructure/db/repositories/me
 import { AttachmentRepository } from "../../../../infrastructure/db/repositories/attachment-repository.ts";
 import { saveAttachment } from "../../../../core/attachments/attachment-storage.ts";
 import {
-  chunkText,
   indexAttachment,
   MAX_CHUNKS_PER_FILE,
 } from "../../../../core/attachments/attachment-index.ts";
+import { chunkText } from "../../../../core/retrieval/chunking.ts";
 import { retrieveAttachmentExcerpts } from "../../../../core/attachments/attachment-retrieval.ts";
 import { attachmentBudget } from "../../../../core/attachments/context-budget.ts";
 import { forkChat } from "../../../../modules/chats/use-cases/fork-chat.ts";
@@ -89,26 +89,6 @@ async function setup() {
     search: typeof search;
   };
 }
-
-Deno.test("chunkText - covers the whole text, overlapping, and cuts at a paragraph", () => {
-  const text = `${"a".repeat(1500)}\n\n${"b ".repeat(1500)}end`;
-  const chunks = chunkText(text);
-
-  assert(chunks.length > 1);
-  assertEquals(chunks[0].text, `${"a".repeat(1500)}\n\n`);
-  assert(chunks[1].startChar < chunks[0].text.length, "chunks overlap");
-  for (let i = 1; i < chunks.length; i++) {
-    const previousEnd = chunks[i - 1].startChar + chunks[i - 1].text.length;
-    assert(chunks[i].startChar <= previousEnd, "no gap between chunks");
-  }
-  assert(chunks.at(-1)!.text.endsWith("end"));
-  assertEquals(chunkText(text), chunks, "same text, same chunks");
-});
-
-Deno.test("chunkText - a text without separators still advances", () => {
-  assertEquals(chunkText("x".repeat(5000)).length, 3);
-  assertEquals(chunkText("   \n "), []);
-});
 
 Deno.test("indexAttachment - stores every chunk and marks the file ready", async () => {
   const { dataDir, repo, addFile } = await setup();

@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { extname } from "node:path";
-import { DOCX_MIME_TYPE, MAX_FILE_SIZE_BYTES } from "./attachment-limits.ts";
+import { MAX_FILE_SIZE_BYTES } from "./attachment-limits.ts";
+import { DOCX_MIME_TYPE } from "../retrieval/extraction/mime-types.ts";
 import { saveAttachment, saveExtractedText } from "./attachment-storage.ts";
 import { markdownToDocx } from "./markdown-docx.ts";
 import { markdownToPdf } from "./markdown-pdf.ts";

@@ -3,7 +3,7 @@ import type { AttachmentRepository } from "../../infrastructure/db/repositories/
 import {
   scanProgress,
   type ScanState,
-} from "../../core/attachments/scanned-content.ts";
+} from "../../core/retrieval/extraction/scanned-content.ts";
 
 export interface AttachmentDeps {
   repo: AttachmentRepository;

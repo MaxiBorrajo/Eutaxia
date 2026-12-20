@@ -3,7 +3,7 @@ import { initORM } from "../../../../../../infrastructure/db/orm.ts";
 import { AttachmentRepository } from "../../../../../../infrastructure/db/repositories/attachment-repository.ts";
 import { ExecutionRepository } from "../../../../../../infrastructure/db/repositories/execution-repository.ts";
 import { readAttachment } from "../../../../../../core/attachments/attachment-storage.ts";
-import { extractTextFromDocx } from "../../../../../../core/attachments/office-text-extractor.ts";
+import { extractTextFromDocx } from "../../../../../../core/retrieval/extraction/office-text-extractor.ts";
 import { finalizeExecutionResult } from "../../../../../../modules/executions/use-cases/run-execution/result-normalizer.ts";
 import {
   createDeliverableFiles,

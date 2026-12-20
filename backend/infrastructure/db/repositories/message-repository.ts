@@ -7,25 +7,13 @@ import {
 import type { AppDatabase } from "../orm.ts";
 import { messages, type Message, type NewMessage } from "../schema/messages.ts";
 import { embedText } from "../../../core/memory/embeddings.ts";
+import { cosineSimilarity } from "../../../core/retrieval/ranking.ts";
 
 export type MessageRecord = Message;
 export type { NewMessage };
 
 export const RECENCY_WINDOW = 10;
 export const RELEVANCE_TOPK = 6;
-
-export function cosineSimilarity(a: number[], b: number[]): number {
-  let dot = 0;
-  let normA = 0;
-  let normB = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    normA += a[i] * a[i];
-    normB += b[i] * b[i];
-  }
-  if (normA === 0 || normB === 0) return 0;
-  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
-}
 
 const MAX_TOOL_NOTES = 8;
 const TOOL_NOTE_RESULT_CHARS = 120;

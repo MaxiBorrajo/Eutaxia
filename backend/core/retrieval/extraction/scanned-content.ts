@@ -1,7 +1,6 @@
+import { join } from "node:path";
 import { renderPageAsImage } from "unpdf";
-import { readAttachment } from "./attachment-storage.ts";
 import { readZipEntry } from "./office-text-extractor.ts";
-import type { Attachment } from "../../infrastructure/db/repositories/attachment-repository.ts";
 
 /**
  * A scanned PDF page, an image inside a document, or an image file itself
@@ -76,13 +75,19 @@ export async function renderPdfPage(
   return new Uint8Array(png);
 }
 
+/** A file saved under the data folder. */
+export interface StoredFile {
+  storagePath: string;
+  mimeType: string;
+}
+
 export async function loadScanImage(
   dataDir: string,
-  row: Attachment,
+  stored: StoredFile,
   source: ScanSource,
   scale: number,
 ): Promise<{ mimeType: string; bytes: Uint8Array }> {
-  const file = await readAttachment(dataDir, row.storagePath);
+  const file = await Deno.readFile(join(dataDir, stored.storagePath));
   if (source.page !== undefined) {
     return {
       mimeType: "image/png",
@@ -90,7 +95,7 @@ export async function loadScanImage(
     };
   }
   if (source.mediaPath === undefined) {
-    return { mimeType: row.mimeType, bytes: file };
+    return { mimeType: stored.mimeType, bytes: file };
   }
   return {
     mimeType: source.mimeType ?? "image/png",

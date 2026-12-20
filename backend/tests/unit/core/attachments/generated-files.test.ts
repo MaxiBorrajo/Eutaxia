@@ -3,11 +3,11 @@ import { initORM } from "../../../../infrastructure/db/orm.ts";
 import { AttachmentRepository } from "../../../../infrastructure/db/repositories/attachment-repository.ts";
 import { ChatRepository } from "../../../../infrastructure/db/repositories/chat-repository.ts";
 import { readAttachment } from "../../../../core/attachments/attachment-storage.ts";
-import { attachmentText } from "../../../../core/attachments/build-attachment-content.ts";
-import { extractTextFromDocx } from "../../../../core/attachments/office-text-extractor.ts";
+import { documentText } from "../../../../core/retrieval/extraction/document-text.ts";
+import { extractTextFromDocx } from "../../../../core/retrieval/extraction/office-text-extractor.ts";
 import { markdownToDocx } from "../../../../core/attachments/markdown-docx.ts";
 import { markdownToPdf } from "../../../../core/attachments/markdown-pdf.ts";
-import { extractTextFromPdf } from "../../../../core/attachments/pdf-text-extractor.ts";
+import { extractTextFromPdf } from "../../../../core/retrieval/extraction/pdf-text-extractor.ts";
 import { getDocumentProxy } from "unpdf";
 import {
   createGeneratedFile,
@@ -67,7 +67,7 @@ Deno.test("a Word document is built from Markdown, and its text stays searchable
   assertEquals(file.mimeType, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
   const { text } = await extractTextFromDocx(await readAttachment(dataDir, file.storagePath));
   assertEquals(text, "Report\nBody bold.");
-  assertEquals(await attachmentText(dataDir, file), "# Report\n\nBody **bold**.");
+  assertEquals(await documentText(dataDir, file), "# Report\n\nBody **bold**.");
 });
 
 Deno.test("markdownToDocx - keeps headings, lists, quotes, code, tables and escapes XML", async () => {
@@ -123,7 +123,7 @@ Deno.test("a PDF is built from Markdown, and its text stays searchable", async (
   assertStringIncludes(text, "Informe de ventas");
   assertStringIncludes(text, "Todo bien en año 2026");
   assertStringIncludes(text, "Señal: ¿sí?");
-  assertEquals(await attachmentText(dataDir, file), markdown);
+  assertEquals(await documentText(dataDir, file), markdown);
 });
 
 Deno.test("markdownToPdf - lays out lists, code and tables, and flows onto new pages", async () => {

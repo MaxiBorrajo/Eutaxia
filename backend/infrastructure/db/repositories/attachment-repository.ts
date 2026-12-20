@@ -1,7 +1,7 @@
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import type { AppDatabase } from "../orm.ts";
-import { isImageMimeType } from "../../../core/attachments/attachment-limits.ts";
-import type { ScanState } from "../../../core/attachments/scanned-content.ts";
+import { isImageMimeType } from "../../../core/retrieval/extraction/mime-types.ts";
+import type { ScanState } from "../../../core/retrieval/extraction/scanned-content.ts";
 import {
   attachmentChunks,
   attachments,

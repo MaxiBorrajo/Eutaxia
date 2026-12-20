@@ -4,15 +4,13 @@ import { initORM } from "../../../../infrastructure/db/orm.ts";
 import { AttachmentRepository } from "../../../../infrastructure/db/repositories/attachment-repository.ts";
 import { createAttachment } from "../../../../modules/attachments/use-cases/create-attachment.ts";
 import {
-  attachmentText,
   buildAttachmentContent,
   type TextContentPart,
 } from "../../../../core/attachments/build-attachment-content.ts";
-import { extractTextFromPdf } from "../../../../core/attachments/pdf-text-extractor.ts";
-import {
-  recognizeAttachment,
-  type WithOcrEngine,
-} from "../../../../core/attachments/scan-recognition.ts";
+import { documentText } from "../../../../core/retrieval/extraction/document-text.ts";
+import { extractTextFromPdf } from "../../../../core/retrieval/extraction/pdf-text-extractor.ts";
+import { recognizeAttachment } from "../../../../core/attachments/scan-recognition.ts";
+import type { WithOcrEngine } from "../../../../core/retrieval/extraction/ocr.ts";
 import { indexAttachment } from "../../../../core/attachments/attachment-index.ts";
 
 type PageKind = "text" | "scan" | "blank";
@@ -130,7 +128,7 @@ Deno.test("OCR - reads every scanned page into the file's text", async () => {
 
   const row = (await repo.findById(id))!;
   assertEquals(row.scan!.status, "done");
-  const text = (await attachmentText(dataDir, row))!;
+  const text = (await documentText(dataDir, row))!;
   assertStringIncludes(text, "Page 1 has a real text layer");
   assertStringIncludes(text, "[Page 2, text read from the image]\nFactura numero 12345");
 });
@@ -207,7 +205,7 @@ Deno.test("Word - text inside its images is read too, drawings are skipped", asy
 
   await recognizeAttachment(dataDir, repo, dto.id, reads(["Universidad Nacional de Quilmes", "Sello"]));
 
-  const text = (await attachmentText(dataDir, (await repo.findById(dto.id))!))!;
+  const text = (await documentText(dataDir, (await repo.findById(dto.id))!))!;
   assertStringIncludes(text, "Certificate for the student\n\n--- Images in the document ---");
   assertStringIncludes(text, "[Image image2.jpeg, text read from the image]\nUniversidad Nacional de Quilmes");
   assertStringIncludes(text, "[Image image10.png, text read from the image]\nSello");

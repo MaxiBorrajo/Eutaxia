@@ -22,6 +22,8 @@ import { HIDDEN_FLAG, migrateLegacyAutostart } from "./modules/app-settings/auto
 import { startAppScheduler } from "./bootstrap/scheduler.ts";
 import { loadPlugins } from "./bootstrap/load-plugins.ts";
 import { EVAL_PROFILE_COMMAND } from "./modules/models/use-cases/eval-profile-jobs.ts";
+import { createKnowledgeBaseDeps } from "./modules/knowledge-bases/lib/deps.ts";
+import { resumeIndexing } from "./modules/knowledge-bases/lib/indexing.ts";
 
 globalThis.addEventListener("unhandledrejection", (event) => {
   event.preventDefault();
@@ -93,6 +95,10 @@ await migrateLegacyAutostart().catch((error) =>
 );
 
 await loadPlugins(kernel, join(__dirname, "plugins"));
+
+// Knowledge base files whose indexing a restart cut short, or that failed.
+await resumeIndexing(createKnowledgeBaseDeps(db, kernel.getConfig().get("dataDir")))
+  .catch((error) => console.error("[Knowledge bases] Could not resume indexing:", error));
 
 // After the plugins: a due run that needs one would otherwise fail on start-up.
 const scheduler = await startAppScheduler(db, kernel);

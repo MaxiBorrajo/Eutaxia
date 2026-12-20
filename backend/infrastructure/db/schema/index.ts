@@ -16,3 +16,5 @@ export * from "./model_usage.ts";
 export * from "./run_grades.ts";
 
 export * from "./schedules.ts";
+
+export * from "./knowledge_bases.ts";

@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
 import { AppError, parseId } from "../../core/api/errors.ts";
 import { ResponseBuilder } from "../../core/api/response.ts";
+import { contentDisposition } from "../../core/api/content-disposition.ts";
 import { getORM } from "../../infrastructure/db/orm.ts";
 import { AttachmentRepository } from "../../infrastructure/db/repositories/attachment-repository.ts";
 import { scheduleAttachmentIndexing } from "../../core/attachments/attachment-index.ts";
@@ -114,13 +115,6 @@ attachmentsRouter.get("/execution-history/:historyId/attachments", async (c) => 
     return handleAppError(error, headers);
   }
 });
-
-// The plain filename is ASCII for old clients; filename* keeps accents and spaces.
-// `inline` shows the file in the page (a PDF in its viewer) instead of downloading it.
-function contentDisposition(fileName: string, inline = false): string {
-  const ascii = fileName.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
-  return `${inline ? "inline" : "attachment"}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(fileName)}`;
-}
 
 // The file as text, for previews: documents give the text extracted from them.
 attachmentsRouter.get("/attachments/:id/text", async (c) => {

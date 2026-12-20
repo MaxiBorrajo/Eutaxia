@@ -4,10 +4,12 @@ import { OllamaEmbeddings } from "@langchain/ollama";
 export const EMBEDDING_MODEL = "nomic-embed-text";
 export const EMBEDDING_DIMENSIONS = 768;
 
-export async function isEmbeddingModelAvailable(): Promise<boolean> {
+export async function isEmbeddingModelAvailable(
+  model: string = EMBEDDING_MODEL,
+): Promise<boolean> {
   const ollama = new Ollama();
   const { models } = await ollama.list();
-  return models.some((m) => m.name.startsWith(EMBEDDING_MODEL));
+  return models.some((m) => m.name.startsWith(model));
 }
 
 export async function* pullEmbeddingModel(): AsyncGenerator<ProgressResponse> {
@@ -19,25 +21,32 @@ export async function* pullEmbeddingModel(): AsyncGenerator<ProgressResponse> {
   }
 }
 
-export async function ensureEmbeddingModelReady(): Promise<void> {
-  const available = await isEmbeddingModelAvailable();
+export async function ensureEmbeddingModelReady(
+  model: string = EMBEDDING_MODEL,
+): Promise<void> {
+  const available = await isEmbeddingModelAvailable(model);
   if (!available) {
     throw new Error(
-      `Embedding model '${EMBEDDING_MODEL}' is not installed. Run 'ollama pull ${EMBEDDING_MODEL}' to enable conversation memory.`,
+      `Embedding model '${model}' is not installed. Run 'ollama pull ${model}' to enable conversation memory and file search.`,
     );
   }
 }
 
-let embedder: OllamaEmbeddings | null = null;
+const embedders = new Map<string, OllamaEmbeddings>();
 
-function getEmbedder(): OllamaEmbeddings {
+function getEmbedder(model: string): OllamaEmbeddings {
+  let embedder = embedders.get(model);
   if (!embedder) {
-    embedder = new OllamaEmbeddings({ model: EMBEDDING_MODEL });
+    embedder = new OllamaEmbeddings({ model });
+    embedders.set(model, embedder);
   }
   return embedder;
 }
 
-export async function embedText(text: string): Promise<number[]> {
-  await ensureEmbeddingModelReady();
-  return getEmbedder().embedQuery(text);
+export async function embedText(
+  text: string,
+  model: string = EMBEDDING_MODEL,
+): Promise<number[]> {
+  await ensureEmbeddingModelReady(model);
+  return getEmbedder(model).embedQuery(text);
 }

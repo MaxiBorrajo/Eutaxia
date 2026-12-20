@@ -24,6 +24,7 @@ import { appSettingsRouter } from "../modules/app-settings/router.ts";
 import { schedulesRouter } from "../modules/schedules/router.ts";
 import { modelDiscoveryRouter } from "../modules/model-discovery/router.ts";
 import { modelRecommendationsRouter } from "../modules/model-recommendations/router.ts";
+import { knowledgeBasesRouter } from "../modules/knowledge-bases/router.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const frontendDistPath = join(__dirname, "../../frontend/dist");
@@ -76,6 +77,7 @@ export function createApp(kernel: EutaxiaMicrokernel) {
   app.route("/api/hardware", hardwareRouter);
   app.route("/api/model-discovery", modelDiscoveryRouter);
   app.route("/api/model-recommendations", modelRecommendationsRouter);
+  app.route("/api/knowledge-bases", knowledgeBasesRouter);
   app.route("/api", attachmentsRouter);
 
   app.use("/*", serveStatic({ root: frontendDistPath }));

@@ -15,6 +15,6 @@ deno install
 
 # The plugin host runs from a self-contained bundle, because the packaged app has no `deno` CLI.
 deno bundle --platform=deno -o generated/plugin-runner.js core/microkernel/external-plugins/plugin-runner.ts
-deno desktop -A --include plugins --include generated/plugin-runner.js --include ../frontend/dist --include infrastructure/db/migrations main.ts
+deno desktop -A --include plugins --include generated/plugin-runner.js --include core/microkernel/bee-plugin.ts --include ../frontend/dist --include infrastructure/db/migrations main.ts
 
 echo "✅ Build finished! The executable is in the new 'dist/' folder at the root (dist/eutaxia)"

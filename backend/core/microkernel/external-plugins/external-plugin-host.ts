@@ -8,7 +8,11 @@ import type {
 } from "../bee-plugin.ts";
 import { getCurrentCallId } from "../step-capture.ts";
 
-import { parseHandshakeLine, resolveRunnerCommand } from "./runner-launcher.ts";
+import {
+  parseHandshakeLine,
+  resolveRunnerCommand,
+  runnerEnv,
+} from "./runner-launcher.ts";
 
 const READY_TIMEOUT_MS = 15_000;
 
@@ -101,6 +105,8 @@ async function getOrStartSharedHost(
     const runner = await resolveRunnerCommand(callbackBaseUrl ?? "");
     const command = new Deno.Command(runner.command, {
       args: runner.args,
+      clearEnv: true,
+      env: runnerEnv(),
       stdout: "piped",
       stderr: "piped",
     });

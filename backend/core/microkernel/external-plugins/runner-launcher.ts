@@ -15,6 +15,22 @@ export interface RunnerCommand {
   args: string[];
 }
 
+/**
+ * Environment variables the desktop runtime sets for its own HTTP server.
+ * `Deno.serve` obeys DENO_SERVE_ADDRESS over its own options, so a runner that
+ * inherits it tries to bind the app's port and dies with AddrInUse.
+ */
+const SERVER_ENV_VARS = ["DENO_SERVE_ADDRESS"];
+
+/** The app's environment without the variables that belong to the app's own server. */
+export function runnerEnv(
+  parentEnv: Record<string, string> = Deno.env.toObject(),
+): Record<string, string> {
+  const env = { ...parentEnv };
+  for (const name of SERVER_ENV_VARS) delete env[name];
+  return env;
+}
+
 /** True when this process is the `deno` CLI itself (development, tests), not a packaged app. */
 function runsOnDenoCli(): boolean {
   const name = basename(Deno.execPath()).toLowerCase().replace(/\.exe$/, "");

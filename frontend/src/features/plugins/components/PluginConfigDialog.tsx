@@ -9,10 +9,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   installedPluginConfigApi,
   type PluginConfigApi,
 } from "../api/pluginConfig";
-import type { PluginConfigFieldValue } from "../types";
+import type { PluginConfigFieldValue, PluginConfigOption } from "../types";
 
 interface PluginConfigDialogProps {
   pluginName: string | null;
@@ -25,6 +32,46 @@ function errorMessage(error: unknown): string {
   const data = (error as { response?: { data?: { errors?: string[] } } })
     ?.response?.data;
   return data?.errors?.[0] ?? (error as Error)?.message ?? "Something went wrong";
+}
+
+/** Saves as soon as a choice is picked. */
+function OptionSelect({
+  label,
+  options,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  options: PluginConfigOption[];
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  // A saved value that is no longer listed (e.g. a deleted base) shows as unset.
+  const placeholder = options.length ? "Not set" : "Nothing to choose from yet";
+  return (
+    <Select
+      value={value || null}
+      onValueChange={(next) => next && onChange(String(next))}
+      disabled={disabled || options.length === 0}
+    >
+      <SelectTrigger aria-label={label}>
+        <SelectValue placeholder={placeholder}>
+          {(v: string | null) =>
+            options.find((o) => o.value === v)?.label ?? placeholder
+          }
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 }
 
 function FieldRow({
@@ -44,12 +91,13 @@ function FieldRow({
 
   const hasValue = field.masked !== null || field.value !== null;
 
-  async function save() {
+  async function save(next = value) {
     setError(null);
     setSaving(true);
     try {
-      await api.set(pluginName, field.key, value);
-      setValue("");
+      await api.set(pluginName, field.key, next);
+      // A secret is never shown again; a plain value stays visible.
+      setValue(field.secret ? "" : next.trim());
       onSaved();
     } catch (e) {
       setError(errorMessage(e));
@@ -76,14 +124,30 @@ function FieldRow({
     <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4">
       <label className="flex flex-col gap-1 text-xs">
         {field.label}
-        <Input
-          type={field.secret ? "password" : "text"}
-          autoComplete="off"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder={field.secret ? field.masked ?? "Not set" : "Not set"}
-        />
+        {field.options ? (
+          <OptionSelect
+            label={field.label}
+            options={field.options}
+            value={value}
+            disabled={saving}
+            onChange={(next) => {
+              setValue(next);
+              void save(next);
+            }}
+          />
+        ) : (
+          <Input
+            type={field.secret ? "password" : "text"}
+            autoComplete="off"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder={field.secret ? field.masked ?? "Not set" : "Not set"}
+          />
+        )}
       </label>
+      {field.description && (
+        <p className="text-xs text-muted-foreground">{field.description}</p>
+      )}
       {field.secret && (
         <p className="text-xs text-muted-foreground">
           Stored encrypted on this device. It is never shown again.
@@ -100,13 +164,15 @@ function FieldRow({
             Clear
           </Button>
         )}
-        <Button
-          size="sm"
-          onClick={save}
-          disabled={saving || !value.trim()}
-        >
-          {saving ? "Saving..." : "Save"}
-        </Button>
+        {!field.options && (
+          <Button
+            size="sm"
+            onClick={() => save()}
+            disabled={saving || !value.trim()}
+          >
+            {saving ? "Saving..." : "Save"}
+          </Button>
+        )}
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ const context: BeeContext = {
   requestApproval: () => Promise.resolve(true),
   reportStep: () => {},
   getConfig: () => Promise.resolve(undefined),
+  searchKnowledge: () => Promise.reject(new Error("Not available in tests.")),
 };
 
 Deno.test("every bundled plugin ships the bee-plugin.ts the loader requires", async () => {

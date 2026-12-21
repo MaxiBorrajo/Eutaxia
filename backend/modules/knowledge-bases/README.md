@@ -1,6 +1,6 @@
 # Knowledge bases (plan)
 
-> Status: **phases 1 and 2 implemented** (shared retrieval code, backend module and API). Phases 3–5 are still a plan. This document is the implementation plan, updated with what implementing it showed.
+> Status: **phases 1–3 implemented** (shared retrieval code, backend module and API, plugin integration). Phases 4 and 5 are still a plan. This document is the implementation plan, updated with what implementing it showed.
 
 A knowledge base is a set of files about one topic (for example, a university subject such as *Concurrent Programming*) that the agent can answer from. Files are grouped into sources with a priority, so the agent answers from the most authoritative material first:
 
@@ -134,7 +134,7 @@ return "no results"
 
 ### `BeeContext.searchKnowledge`
 
-Add to `core/microkernel/bee-plugin.ts`:
+In `core/microkernel/bee-plugin.ts`:
 
 ```ts
 searchKnowledge(
@@ -144,23 +144,43 @@ searchKnowledge(
 ): Promise<KnowledgeSearchResult>;
 ```
 
-- **Bundled plugins:** implemented in `buildContext()` in `core/microkernel/eutaxia-microkernel.ts`.
-- **External plugins:** a new `search-knowledge` callback in `modules/external-plugin-callbacks/`, mirroring `get-config` and `request-approval`, plus its counterpart in `plugin-runner.ts`.
+- `KnowledgeHit` and `KnowledgeSearchResult` are defined in `bee-plugin.ts` too, and `modules/knowledge-bases/types.ts` re-exports them. Every plugin keeps its own copy of `bee-plugin.ts`, which must match the core one, so the types a plugin sees have to live there.
+- `kbId` is text because it comes from the plugin's config. An id that is not a whole number is "Knowledge base not found."
+- It rejects with a readable message (the base was deleted, the embedding model is missing). The plugin passes that message on to the model.
+- **Bundled plugins:** `buildContext()` calls `kernel.searchKnowledge()`. Knowledge bases live in a module, so `main.ts` hands the kernel their search with `kernel.setKnowledgeSearch(createPluginKnowledgeSearch(deps))` (`modules/knowledge-bases/lib/plugin-search.ts`).
+- **External plugins:** `plugin-runner.ts` posts to the `search-knowledge` callback (`modules/external-plugin-callbacks/use-cases/search-knowledge.ts`), which calls the same `kernel.searchKnowledge()`. Unlike `get-config`, a failure reaches the plugin with its message.
 
-### Plugin `plugins/knowledge-search/`
+### Config fields picked from a list
 
-- `configFields`: one `knowledgeBase` field whose value is chosen from a **dropdown of the existing bases**.
-  - `PluginConfigField` on `main` only has `key`, `label` and `secret`. Commit `b8a09d9` added `options`, but it seems to have been lost in a later refactor. Bring it back, and allow the options to be loaded dynamically from the backend.
+`PluginConfigField` gets back what commit `b8a09d9` had, plus a list the app fills in:
+
+- `options`: a fixed list to pick from.
+- `optionsFrom: "knowledge-bases"`: a list the app fills in each time the config is read, so a base created after the plugin loaded can be picked. It has to be a name, not a function, because external plugins send their fields as JSON. Each list is one entry in `modules/plugin-config/option-sources.ts`; a name this version does not know gives an empty list.
+- `description`: one line under the field.
+- Saving checks the value against the list. A saved value that is no longer listed, such as a deleted base, shows as unset.
+- `PluginConfigDialog` shows a field with a list as a dropdown that saves as soon as something is picked.
+
+### Plugin `plugins/knowledge-search/` (`knowledge_search`)
+
+- `configFields`: `KNOWLEDGE_BASE`, picked from `optionsFrom: "knowledge-bases"`. It is read on every call, so changing the base needs no restart.
 - `schema`: `{ query: string }`.
-- `description`: specific enough for Scout to pick it for questions about the subject and not for unrelated ones.
-- Output: tagged excerpts, for example
+- Off on a fresh install (`OFF_BY_DEFAULT_PLUGINS`): it does nothing until a base is chosen, and every active tool is sent with each request.
+- Output, for example:
   ```
-  [High priority · Lecture slides · Class 04 - Semaphores.pdf]
+  Excerpts from the knowledge base for '¿Qué es un rendezvous?':
+
+  [Medium priority · Textbook · Capítulo 7 - Pasaje de mensajes.txt]
   ...excerpt...
+
+  Answer from these excerpts and cite the file each fact comes from, ...
+  No higher-priority source covers this: these excerpts come from a medium-priority source. Say so in your answer.
   ```
-  followed by an instruction to cite the source and to say so when the answer comes from a medium or low priority source.
-- If the base is still being indexed, the plugin answers with what is ready and says the results may be incomplete, like attachments do.
-- `selectionTests` and `executionTests`, like every other plugin.
+  - No hits: says the material does not cover the question, and that an answer given anyway must say it does not come from the material.
+  - Files still indexing: adds a note that the results may be incomplete, naming up to 5 files.
+  - No base chosen, or a failed search: says so and asks the user to choose a base in the plugin's settings.
+- `executionTests` search the base chosen in the settings, so they pass once one is chosen. They accept either excerpts or "nothing about"; the error cases check empty input.
+- **Limitation:** the `description` is fixed, so Scout does not know the subject of the chosen base. It picks the tool when the user mentions their material, notes or slides, but may answer a plain subject question ("¿qué es un semáforo?") from its own knowledge. Naming the base's subject in the description would need the plugin to read the base's name and description, for example through a `getKnowledgeBase(kbId)` in `BeeContext`.
+- LLM eval: 7 routing and abstention cases in `tests/llm-eval/cases.ts`; the routing eval registers the plugin.
 
 ## 6. Export and import (`.eutaxia-kb`)
 
@@ -218,7 +238,7 @@ Follows `frontend/src/DESIGN.md` and the existing shadcn components. No new depe
   - nothing anywhere returns "no results".
 - Indexing resumes after an interruption, and re-uploading an identical file (same `sha256`) is skipped.
 - Exporting and then importing returns the same search results. A missing embedding model gives the expected error. The original files survive the round trip.
-- Plugin: output format and the "still indexing" notice.
+- Plugin: output format and the "still indexing" notice (`tests/unit/plugins/knowledge-search/`). Also covered: config lists, the external callback and the kernel's delegation.
 
 **LLM eval:** add cases to `tests/llm-eval/cases.ts` checking that Scout picks `knowledge-search` for subject questions and abstains otherwise.
 
@@ -235,4 +255,4 @@ Follows `frontend/src/DESIGN.md` and the existing shadcn components. No new depe
 
 Phases 1–3 already make the feature usable through the API. Phase 4 makes it usable for anyone.
 
-**Coordination:** phase 1 touches `core/attachments/`, and phase 3 touches the external plugin host, which is also being changed in `fix/packaged-plugin-host`. Merge that branch first, or coordinate the changes.
+**Coordination:** phase 3 changed `plugin-runner.ts` (a new `searchKnowledge` in its context), which `fix/packaged-plugin-host` also changes (how the callback URL is read). The changes are in different places of the file.

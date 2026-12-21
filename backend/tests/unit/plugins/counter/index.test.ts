@@ -9,6 +9,7 @@ function makeContext(dataDir: string): BeeContext {
     requestApproval: () => Promise.resolve(true),
     reportStep: () => {},
     getConfig: () => Promise.resolve(undefined),
+    searchKnowledge: () => Promise.reject(new Error("Not available in tests.")),
   };
 }
 

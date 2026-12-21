@@ -27,6 +27,7 @@ export class EutaxiaMicrokernel {
   private plugins: Map<string, BeePlugin> = new Map();
   private activePlugins: Set<string> = new Set();
   private pluginStateRepository: PluginStateRepository | undefined;
+  private knowledgeSearch: BeeContext["searchKnowledge"] | undefined;
   private config = new EutaxiaConfig({
     dataDir: "",
     configDir: "",
@@ -54,6 +55,21 @@ export class EutaxiaMicrokernel {
 
   setPluginStateRepository(repository: PluginStateRepository): void {
     this.pluginStateRepository = repository;
+  }
+
+  /** Knowledge bases live in a module, so the app hands the kernel their search. */
+  setKnowledgeSearch(search: BeeContext["searchKnowledge"]): void {
+    this.knowledgeSearch = search;
+  }
+
+  /** What plugins reach through BeeContext.searchKnowledge, bundled or external. */
+  searchKnowledge(
+    ...args: Parameters<BeeContext["searchKnowledge"]>
+  ): ReturnType<BeeContext["searchKnowledge"]> {
+    if (!this.knowledgeSearch) {
+      return Promise.reject(new Error("Knowledge bases are not available."));
+    }
+    return this.knowledgeSearch(...args);
   }
 
   /**
@@ -114,6 +130,7 @@ export class EutaxiaMicrokernel {
       },
       reportStep: (label) => reportPluginStep(label),
       getConfig: (key) => getSecretStore().get(`${pluginName}:${key}`),
+      searchKnowledge: (kbId, query, opts) => this.searchKnowledge(kbId, query, opts),
     };
   }
 

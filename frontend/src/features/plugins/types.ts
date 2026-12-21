@@ -39,12 +39,20 @@ export interface Plugin {
   configFields?: PluginConfigFieldSchema[];
 }
 
+export interface PluginConfigOption {
+  value: string;
+  label: string;
+}
+
 export interface PluginConfigFieldValue {
   key: string;
   label: string;
   secret: boolean;
   masked: string | null;
   value: string | null;
+  /** Present when the value is picked from a list. */
+  options?: PluginConfigOption[];
+  description?: string;
 }
 
 export interface PluginSelectionTestItem extends SelectionTestCase {

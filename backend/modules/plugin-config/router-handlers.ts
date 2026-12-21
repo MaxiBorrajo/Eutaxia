@@ -8,6 +8,7 @@ import { getPluginConfig } from "./use-cases/get-plugin-config.ts";
 import { setPluginConfig } from "./use-cases/set-plugin-config.ts";
 import { deletePluginConfig } from "./use-cases/delete-plugin-config.ts";
 import type { PluginConfigDeps } from "./types.ts";
+import { createOptionLister } from "./option-sources.ts";
 
 function depsFor(
   kernel: EutaxiaMicrokernel,
@@ -18,6 +19,7 @@ function depsFor(
     secrets: getSecretStore(),
     kernel,
     resolveFields,
+    listOptions: createOptionLister(getORM()),
   };
 }
 

@@ -1,6 +1,6 @@
 import { AppError } from "../../../core/api/errors.ts";
 import type { PluginConfigDeps } from "../types.ts";
-import { loadConfigFields } from "../lib.ts";
+import { loadConfigFields, loadFieldOptions } from "../lib.ts";
 import { configId } from "./get-plugin-config.ts";
 
 export async function setPluginConfig(
@@ -20,6 +20,13 @@ export async function setPluginConfig(
 
   const cleanValue = typeof value === "string" ? value.trim() : "";
   if (!cleanValue) throw new AppError("A value is required.", 400);
+  const options = await loadFieldOptions(deps, field);
+  if (options && !options.some((o) => o.value === cleanValue)) {
+    throw new AppError(
+      `'${cleanValue}' is not one of the choices for '${field.label}'.`,
+      400,
+    );
+  }
 
   const id = configId(pluginName, key);
   await deps.secrets.put(id, cleanValue);

@@ -23,6 +23,7 @@ import { retryDocument } from "../../../../modules/knowledge-bases/use-cases/ret
 import { getIndexingStatus } from "../../../../modules/knowledge-bases/use-cases/get-indexing-status.ts";
 import { getKnowledgeBase } from "../../../../modules/knowledge-bases/use-cases/get-knowledge-base.ts";
 import { searchKnowledgeBase } from "../../../../modules/knowledge-bases/use-cases/search-knowledge-base.ts";
+import { createPluginKnowledgeSearch } from "../../../../modules/knowledge-bases/lib/plugin-search.ts";
 
 // One axis per topic, so similarity is decided by what the text talks about.
 const embed = (text: string) =>
@@ -161,6 +162,23 @@ Deno.test("search - embeds the query with the base's model and lists files still
 Deno.test("search - an empty question is refused", async () => {
   const { search } = await setup();
   await assertRejects(() => search("  "), AppError, "Write what to search for");
+});
+
+Deno.test("plugin search - finds the base by the id the plugin's config holds", async () => {
+  const { deps, base, source, addIndexed } = await setup();
+  await addIndexed(await source("Slides", 1), "Clase 04.txt", "Un semáforo cuenta permisos.");
+  const searchKnowledge = createPluginKnowledgeSearch(deps);
+
+  const { hits } = await searchKnowledge(String(base.id), "semáforo", { limit: 1 });
+  assertEquals(hits.map((h) => h.documentName), ["Clase 04.txt"]);
+
+  for (const kbId of ["", "abc", "1.5", "999999"]) {
+    await assertRejects(
+      () => searchKnowledge(kbId, "semáforo"),
+      AppError,
+      "Knowledge base not found.",
+    );
+  }
 });
 
 Deno.test("upload - the same file twice is skipped, naming the copy already there", async () => {

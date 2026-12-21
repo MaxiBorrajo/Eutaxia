@@ -72,19 +72,8 @@ export interface UploadResult {
   skipped: { name: string; reason: string }[];
 }
 
-export interface KnowledgeHit {
-  text: string;
-  priority: Priority;
-  sourceName: string;
-  documentId: number;
-  documentName: string;
-  startChar: number;
-  score: number;
-}
-
-export interface KnowledgeSearchResult {
-  /** Empty when the material has nothing on the question. */
-  hits: KnowledgeHit[];
-  /** Files not fully indexed yet: the results may be missing what they hold. */
-  pendingDocuments: string[];
-}
+// Plugins get search results through BeeContext, so the contract defines them.
+export type {
+  KnowledgeHit,
+  KnowledgeSearchResult,
+} from "../../core/microkernel/bee-plugin.ts";

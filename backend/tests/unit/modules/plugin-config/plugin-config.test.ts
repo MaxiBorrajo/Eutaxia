@@ -229,3 +229,61 @@ Deno.test("a custom field resolver lets unregistered plugins (drafts) be configu
   await deletePluginConfig(deps, "draft_pg", "DATABASE_URL");
   assertEquals(await secrets.get(configId("draft_pg", "DATABASE_URL")), undefined);
 });
+
+Deno.test("plugin config - a field with options only accepts one of them", async () => {
+  const { deps, secrets, dir } = await setup(fakePlugin({
+    configFields: [{
+      key: "SEARCH_PROVIDER",
+      label: "Provider",
+      secret: false,
+      options: [{ value: "brave", label: "Brave" }, { value: "serper", label: "Serper" }],
+      description: "Which provider to try first.",
+    }],
+  }));
+
+  const [field] = await getPluginConfig(deps, "web_search");
+  assertEquals(field.options?.map((o) => o.value), ["brave", "serper"]);
+  assertEquals(field.description, "Which provider to try first.");
+
+  await assertRejects(
+    () => setPluginConfig(deps, "web_search", "SEARCH_PROVIDER", "google"),
+    AppError,
+    "not one of the choices",
+  );
+  await setPluginConfig(deps, "web_search", "SEARCH_PROVIDER", "serper");
+  assertEquals(await secrets.get(configId("web_search", "SEARCH_PROVIDER")), "serper");
+  await Deno.remove(dir, { recursive: true });
+});
+
+Deno.test("plugin config - a field picked from an app list gets the list's current entries", async () => {
+  const { deps, dir } = await setup(fakePlugin({
+    name: "knowledge_search",
+    configFields: [{
+      key: "KNOWLEDGE_BASE",
+      label: "Knowledge base",
+      secret: false,
+      optionsFrom: "knowledge-bases",
+    }],
+  }));
+  let bases = [{ value: "1", label: "Concurrent Programming" }];
+  const listed: string[] = [];
+  deps.listOptions = (source) => {
+    listed.push(source);
+    return Promise.resolve(bases);
+  };
+
+  const [field] = await getPluginConfig(deps, "knowledge_search");
+  assertEquals(field.options, [{ value: "1", label: "Concurrent Programming" }]);
+  assertEquals(listed, ["knowledge-bases"]);
+
+  await setPluginConfig(deps, "knowledge_search", "KNOWLEDGE_BASE", "1");
+  // A base created after the plugin loaded can be picked: the list is read each time.
+  bases = [...bases, { value: "2", label: "Operating Systems" }];
+  await setPluginConfig(deps, "knowledge_search", "KNOWLEDGE_BASE", "2");
+  await assertRejects(
+    () => setPluginConfig(deps, "knowledge_search", "KNOWLEDGE_BASE", "3"),
+    AppError,
+    "not one of the choices",
+  );
+  await Deno.remove(dir, { recursive: true });
+});

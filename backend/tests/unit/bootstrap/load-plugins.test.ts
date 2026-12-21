@@ -4,8 +4,8 @@ import {
   shouldActivateByDefault,
 } from "../../../bootstrap/load-plugins.ts";
 
-Deno.test("default activation - counter and current_datetime start off on a fresh install", () => {
-  assertEquals([...OFF_BY_DEFAULT_PLUGINS].sort(), ["counter", "current_datetime"]);
+Deno.test("default activation - counter, current_datetime and knowledge_search start off on a fresh install", () => {
+  assertEquals([...OFF_BY_DEFAULT_PLUGINS].sort(), ["counter", "current_datetime", "knowledge_search"]);
   assertEquals(shouldActivateByDefault("counter", undefined), false);
   assertEquals(shouldActivateByDefault("current_datetime", undefined), false);
 });

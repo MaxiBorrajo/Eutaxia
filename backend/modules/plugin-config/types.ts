@@ -1,6 +1,10 @@
 import type { SecretStore } from "../../core/secrets/secret-store.ts";
 import type { EutaxiaMicrokernel } from "../../core/microkernel/eutaxia-microkernel.ts";
-import type { PluginConfigField } from "../../core/microkernel/bee-plugin.ts";
+import type {
+  PluginConfigField,
+  PluginConfigOption,
+  PluginConfigOptionsSource,
+} from "../../core/microkernel/bee-plugin.ts";
 import type { PluginConfigRepository } from "../../infrastructure/db/repositories/plugin-config-repository.ts";
 
 export interface PluginConfigDeps {
@@ -15,6 +19,10 @@ export interface PluginConfigDeps {
   resolveFields?: (
     pluginName: string,
   ) => Promise<PluginConfigField[] | undefined>;
+  /** Fills in the choices of fields declared with `optionsFrom`. */
+  listOptions?: (
+    source: PluginConfigOptionsSource,
+  ) => Promise<PluginConfigOption[]>;
 }
 
 export interface PluginConfigFieldDto {
@@ -23,4 +31,7 @@ export interface PluginConfigFieldDto {
   secret: boolean;
   masked: string | null;
   value: string | null;
+  /** Present when the value is picked from a list. */
+  options?: PluginConfigOption[];
+  description?: string;
 }

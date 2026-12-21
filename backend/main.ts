@@ -24,6 +24,7 @@ import { loadPlugins } from "./bootstrap/load-plugins.ts";
 import { EVAL_PROFILE_COMMAND } from "./modules/models/use-cases/eval-profile-jobs.ts";
 import { createKnowledgeBaseDeps } from "./modules/knowledge-bases/lib/deps.ts";
 import { resumeIndexing } from "./modules/knowledge-bases/lib/indexing.ts";
+import { createPluginKnowledgeSearch } from "./modules/knowledge-bases/lib/plugin-search.ts";
 
 globalThis.addEventListener("unhandledrejection", (event) => {
   event.preventDefault();
@@ -67,6 +68,8 @@ setSecretResolver((keyId) => getSecretStore().get(keyId));
 const apiKeyRepository = new ApiKeyRepository(db);
 setKeyAliasResolver(async (keyId) => (await apiKeyRepository.findById(keyId))?.alias);
 setUsageRecorder(new ModelUsageRepository(db));
+const knowledgeBaseDeps = createKnowledgeBaseDeps(db, kernel.getConfig().get("dataDir"));
+kernel.setKnowledgeSearch(createPluginKnowledgeSearch(knowledgeBaseDeps));
 
 const server = Deno.serve({ port: 0 }, createApp(kernel).fetch);
 const port = (server.addr as Deno.NetAddr).port;
@@ -97,7 +100,7 @@ await migrateLegacyAutostart().catch((error) =>
 await loadPlugins(kernel, join(__dirname, "plugins"));
 
 // Knowledge base files whose indexing a restart cut short, or that failed.
-await resumeIndexing(createKnowledgeBaseDeps(db, kernel.getConfig().get("dataDir")))
+await resumeIndexing(knowledgeBaseDeps)
   .catch((error) => console.error("[Knowledge bases] Could not resume indexing:", error));
 
 // After the plugins: a due run that needs one would otherwise fail on start-up.

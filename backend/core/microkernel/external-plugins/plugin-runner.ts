@@ -75,6 +75,25 @@ function buildContext(pluginDir: string, pluginName: string): BeeContext {
         return undefined;
       }
     },
+    searchKnowledge: async (kbId, query, opts) => {
+      if (!callbackBaseUrl) {
+        throw new Error("Knowledge bases are not available.");
+      }
+      // Unlike the calls above, a failure reaches the plugin: the reason
+      // (e.g. the base was deleted) is what it should tell the model.
+      const res = await fetch(`${callbackBaseUrl}/search-knowledge`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kbId, query, limit: opts?.limit }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          body.errors?.[0] ?? `Knowledge search failed (HTTP ${res.status}).`,
+        );
+      }
+      return body.data;
+    },
   };
 }
 

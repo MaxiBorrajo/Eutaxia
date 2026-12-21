@@ -10,6 +10,7 @@ import FileReadPlugin from "../../plugins/file-read/index.ts";
 import WebSearchPlugin from "../../plugins/web-search/index.ts";
 import FileOpsPlugin from "../../plugins/file-ops/index.ts";
 import ExcelWritePlugin from "../../plugins/excel-write/index.ts";
+import KnowledgeSearchPlugin from "../../plugins/knowledge-search/index.ts";
 import { AttachmentRepository } from "../../infrastructure/db/repositories/attachment-repository.ts";
 import {
   generatedFilesStorage,
@@ -31,6 +32,7 @@ const AVAILABLE_PLUGINS = [
   WebSearchPlugin,
   FileOpsPlugin,
   ExcelWritePlugin,
+  KnowledgeSearchPlugin,
 ];
 const MAX_TOOL_CALLS = 5;
 const SCOUT_RECURSION_LIMIT = MAX_TOOL_CALLS * 2;

@@ -38,7 +38,7 @@ interface PluginListViewProps {
   onEditPlugin: (plugin: Plugin) => void;
   onConfigurePlugin: (plugin: Plugin) => void;
   isImporting: boolean;
-  onOpenDraft: (name: string) => void;
+  onOpenDraft: (name: string, startInEdit?: boolean) => void;
 }
 
 export function PluginListView({

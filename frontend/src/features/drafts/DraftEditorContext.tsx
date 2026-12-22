@@ -14,8 +14,8 @@ interface DraftEditorContextValue {
   openPlugin: OpenPlugin | null;
   /** Opens the plugin editor (view mode unless `startInEdit`). */
   openEditor: (plugin: OpenPlugin) => void;
-  /** Shortcut for opening a draft. */
-  openDraft: (name: string) => void;
+  /** Shortcut for opening a draft (in edit mode when `startInEdit`). */
+  openDraft: (name: string, startInEdit?: boolean) => void;
   closeDraft: () => void;
   pluginsVersion: number;
   notifyPluginImported: () => void;
@@ -32,7 +32,8 @@ export function DraftEditorProvider({ children }: { children: ReactNode }) {
       value={{
         openPlugin,
         openEditor: setOpenPlugin,
-        openDraft: (name) => setOpenPlugin({ name, kind: "draft" }),
+        openDraft: (name, startInEdit) =>
+          setOpenPlugin({ name, kind: "draft", startInEdit }),
         closeDraft: () => setOpenPlugin(null),
         pluginsVersion,
         notifyPluginImported: () => setPluginsVersion((v) => v + 1),

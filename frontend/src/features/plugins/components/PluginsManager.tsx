@@ -113,9 +113,9 @@ export function PluginsManager() {
         onEditPlugin={handleEditPlugin}
         onConfigurePlugin={(plugin) => setConfiguringPlugin(plugin.name)}
         isImporting={isImporting}
-        onOpenDraft={(name) => {
+        onOpenDraft={(name, startInEdit) => {
           setIsModalOpen(false);
-          openDraft(name);
+          openDraft(name, startInEdit);
         }}
       />
       <PluginConfigDialog

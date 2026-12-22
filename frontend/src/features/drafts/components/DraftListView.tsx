@@ -10,7 +10,7 @@ import {
 } from "@/features/drafts/api/drafts";
 
 interface DraftListViewProps {
-  onOpenDraft: (name: string) => void;
+  onOpenDraft: (name: string, startInEdit?: boolean) => void;
 }
 
 export function DraftListView({ onOpenDraft }: DraftListViewProps) {
@@ -36,7 +36,8 @@ export function DraftListView({ onOpenDraft }: DraftListViewProps) {
       setNewName("");
       setIsCreating(false);
       refresh();
-      onOpenDraft(draft.name);
+      // A new draft is an empty scaffold: go straight to editing it.
+      onOpenDraft(draft.name, true);
       reportSuccess(`Draft '${draft.name}' created.`);
     } catch (e) {
       const message =

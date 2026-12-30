@@ -56,6 +56,10 @@ export async function deleteDocumentFiles(
   }
 }
 
+export async function deleteExtractedText(dataDir: string, extractedTextPath: string): Promise<void> {
+  await removeIfPresent(join(dataDir, extractedTextPath));
+}
+
 export async function deleteBaseFiles(dataDir: string, kbId: number): Promise<void> {
   await removeIfPresent(join(dataDir, baseDir(kbId)), true);
 }

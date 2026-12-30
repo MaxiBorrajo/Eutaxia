@@ -210,6 +210,15 @@ export class KnowledgeBaseRepository {
       .where(eq(knowledgeDocuments.id, id));
   }
 
+  /** Back to how an upload leaves it: no text, no chunks, nothing indexed. */
+  async resetIndexing(id: number): Promise<void> {
+    await this.db.delete(knowledgeChunks).where(eq(knowledgeChunks.documentId, id));
+    await this.db
+      .update(knowledgeDocuments)
+      .set({ extractedTextPath: null, scan: null, totalChunks: null, indexedAt: null, error: null })
+      .where(eq(knowledgeDocuments.id, id));
+  }
+
   async countChunks(documentId: number): Promise<number> {
     const [{ total }] = await this.db
       .select({ total: count() })

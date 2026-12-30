@@ -1,6 +1,6 @@
 # Knowledge bases (plan)
 
-> Status: **phases 1–3 implemented** (shared retrieval code, backend module and API, plugin integration). Phases 4 and 5 are still a plan. This document is the implementation plan, updated with what implementing it showed.
+> Status: **phases 1–4 implemented** (shared retrieval code, backend module and API, plugin integration, frontend). Phase 5 is still a plan. This document is the implementation plan, updated with what implementing it showed.
 
 A knowledge base is a set of files about one topic (for example, a university subject such as *Concurrent Programming*) that the agent can answer from. Files are grouped into sources with a priority, so the agent answers from the most authoritative material first:
 
@@ -69,6 +69,8 @@ Attachments already chunk, embed and search files, but that code is tied to a ch
 
 All existing attachment tests must keep passing after this step.
 
+**PDFs made with LaTeX.** Beamer slides come out of the text layer with accents as glyphs of their own ("sem´aforo d´ebil"), the footline after every slide ("Programaci´on concurrente Sem´aforos", 379 times in one base) and every overlay step of a slide as one more page. `extraction/pdf-cleanup.ts` joins the accents and leaves out running headers and footers (the same line opening or closing more than half the pages, and bare page numbers). It also drops pages whose every line is on the next page too, which loses no text. On 14 course PDFs this cut 93 chunks to 62. Attachments get the same cleanup. Files indexed before it get it with `POST /:id/reindex` (the ⟳ button in the base's header).
+
 **As implemented:** `core/retrieval/` holds `chunking.ts`, `indexing.ts` (`indexText()` and the one indexing queue), `ranking.ts`, `serial-queue.ts` and `extraction/`. `extraction/` has the MIME types, the PDF/Office/Excel extractors, scanned content, `extractDocument()` / `documentText()`, and OCR with one shared Tesseract queue. Attachments are thin wrappers over it.
 
 ## 3. Backend module
@@ -105,6 +107,7 @@ Routes, mounted at `/api/knowledge-bases` in `bootstrap/create-app.ts`:
 | `POST` | `/documents/:id/retry` | Queue a failed file again (for example once Ollama is running) |
 | `DELETE` | `/documents/:id` | Remove a file and its chunks |
 | `GET` | `/:id/status` | Indexing progress per document (chunks done / total) |
+| `POST` | `/:id/reindex` | Read and embed every file again from its original; refused while one is still indexing |
 | `POST` | `/:id/search` | Run a search (used by the UI's search preview) |
 | `POST` | `/:id/export` | Write a `.eutaxia-kb` file to Downloads |
 | `POST` | `/import` | Import a `.eutaxia-kb` file |
@@ -115,16 +118,21 @@ Upload saves the files and returns right away. Each file is listed as added or s
 
 ```
 noise = median similarity of the query to up to 300 random chunks of the base
+words = for each chunk of the base, the share of the query's rare-word weight it holds
 for priority in 1, 2, 3:
   score each chunk of that priority: its similarity minus the noise
-  if any chunk scores at least MIN_SCORE (0.085):
-    return the top k chunks of this priority and stop
+  a chunk matches if its score is at least MIN_SCORE (0.10)
+                  or its words share is at least MIN_COVERAGE (0.5)
+  if any chunk matches:
+    return the top k matches of this priority, ordered by both rankings, and stop
 return "no results"
 ```
 
 - **Why the noise, not a fixed threshold.** With `nomic-embed-text`, unrelated Spanish text scores about 0.50–0.61 against any question, and real matches 0.66–0.84. A question in English about Spanish material matched at 0.58, below some unrelated questions. A fixed threshold either lets everything through, which stops the cascade at priority 1, or drops answers. Measured on course material with 14 matching and 8 unrelated questions, matches stood at least 0.10 above the base's median and unrelated questions at most 0.07. With fewer than 8 chunks the median is meaningless, so a fixed noise level of 0.57, measured for this model, is used instead.
 - Padding the median with unrelated reference passages was tried and made it worse: those passages pull the noise down, so any chunk from the same field clears it.
-- Keyword overlap does not count here. In Spanish, common words such as "cómo" or "funciona" match on their own. Attachments keep their own scoring unchanged.
+- **Why words too.** Meaning alone misses a slide that differs from its neighbors by a word or two. In a base of 14 slide decks and practice sheets on concurrency, "¿qué es un semáforo fuerte y uno débil?" ranked the slide on strong and weak semaphores 10th, below exercise sheets that say "semáforo" all over. Nothing cleared the threshold, so the search answered "no results". The words "fuerte" and "débil" find it. Plain keyword overlap had been dropped because in Spanish common words such as "cómo" or "funciona" match on their own. So each word weighs by how few chunks of the base have it (`core/retrieval/lexical.ts`): "concurrente", which is on every slide, weighs almost nothing. Grammar and the way people phrase a question about their course ("en la materia", "explicame la diferencia") are left out. A query word no chunk has weighs the most, so a question about something the material lacks ("¿qué es el algoritmo de Dijkstra?") stays below the threshold even when some of its words match. Matching ignores accents, case and plurals.
+- **Why 0.10, not 0.085.** At 0.085, exercise sheets about everyday things (a bathroom, a ferry, a club door) matched unrelated questions such as "¿quién ganó el mundial?". Words now find what meaning alone misses, so meaning can be held to more. Measured on that base, with the agent's real queries, 16 other course questions and 10 unrelated ones: before, 11 of 18 found and 4 of 10 false hits; now, 17 of 18 found and 2 of 10 false hits. Both remaining false hits only just clear the threshold, and one of them ("Dijkstra") is from the same field.
+- Matches are ordered by reciprocal rank fusion of the two rankings (k = 60), within their priority. A hit's `score` is still its meaning's margin over the noise, so one found by its words alone can be below MIN_SCORE, or negative. Attachments keep their own scoring unchanged.
 - "No results" is returned explicitly so the plugin can tell the model the material does not cover the question, instead of letting it make something up.
 - Each hit carries `{ text, priority, sourceName, documentId, documentName, startChar, score }`. `score` is how far above the noise the hit is. `documentId` lets the UI open the original file a hit came from. The result also lists `pendingDocuments`, the files not fully indexed yet.
 - Similarity is computed in JS over all chunks of a priority, as attachments do today. That is enough for a few thousand chunks per base. If it gets slow, add an FTS5 prefilter.
@@ -220,6 +228,8 @@ types.ts
 ```
 
 Follows `frontend/src/DESIGN.md` and the existing shadcn components. No new dependencies.
+
+**As implemented:** knowledge bases are a third view in the `ViewSwitcher`, next to chats and executions. The sidebar lists the bases (rename and delete from there), and with none selected the view shows the form that creates one. `KnowledgeBasesContext` holds the list, like `ExecutionsContext`. The detail has two tabs, *Sources* (the three priorities, each source with its files and drop zone) and *Try a search* (`SearchPreview`). Files can be chosen or dropped one by one or as a whole folder, subfolders included (`lib/pickFiles.ts`). Before anything is uploaded, `UploadReviewDialog` lists them, each named after its path inside the folder (`Unidad 1/Clase 04.pdf`), and any name can be changed; the extension stays. Types that cannot be read are left out there, and the upload goes in requests of at most 10 files and 100MB. `hooks/useKnowledgeBase.ts` loads the base and polls `/status` every 2 s while a file is pending. `DocumentPreviewDialog` shows PDFs, images and text inside the app; other files download. Import and export wait for phase 5.
 
 ## 8. Embedding model
 

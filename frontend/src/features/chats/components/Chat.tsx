@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GaugeIcon } from "lucide-react";
+import { FileDownIcon, GaugeIcon } from "lucide-react";
 import { Button } from "../../../components/ui/button.tsx";
 import { ConversationUsagePanel } from "./ConversationUsagePanel.tsx";
 import { ScrollArea } from "../../../components/ui/scroll-area.tsx";
@@ -8,6 +8,8 @@ import { ChatMessage } from "./ChatMessage.tsx";
 import { Logo, LogoLoader } from "../../../components/Logo.tsx";
 import { InteractionDialog } from "../../interactions/components/InteractionDialog.tsx";
 import { formatDuration } from "@/lib/formatUsage";
+import { downloadFile } from "@/lib/download";
+import { chatTranscript, transcriptFilename } from "../lib/chatTranscript.ts";
 import type { ChatStep, Message } from "../types.ts";
 import type { LiveToolCall } from "../api/sendMessage.ts";
 import type { AttachmentDto } from "../api/attachments.ts";
@@ -123,7 +125,7 @@ export function Chat({ active = true }: { active?: boolean }) {
     send,
     stop,
   } = useChatSession(active);
-  const { activeChatId } = useChats();
+  const { activeChatId, chats } = useChats();
   const [input, setInput] = useState("");
   const [usageOpen, setUsageOpen] = useState(false);
   const [attachments, setAttachments] = useState<AttachmentDto[]>([]);
@@ -227,7 +229,22 @@ export function Chat({ active = true }: { active?: boolean }) {
           </div>
         ) : (
           <>
-            <div className="flex justify-end border-b border-border px-6 py-1.5">
+            <div className="flex justify-end gap-1 border-b border-border px-6 py-1.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-xs text-muted-foreground"
+                title="Save the conversation as a text file in Downloads"
+                onClick={() =>
+                  downloadFile(
+                    transcriptFilename(chats.find((c) => c.id === activeChatId)?.title),
+                    chatTranscript(messages),
+                  )
+                }
+              >
+                <FileDownIcon className="size-3.5" />
+                Export
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"

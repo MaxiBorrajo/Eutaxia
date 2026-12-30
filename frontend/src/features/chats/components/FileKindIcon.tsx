@@ -3,7 +3,13 @@ import type { AttachmentDto } from "../api/attachments";
 import { extensionOf, fileKind, KIND_STYLES } from "../lib/fileKind";
 
 /** A colored tile with the file's extension, like a document icon. */
-export function FileKindIcon({ attachment, className }: { attachment: AttachmentDto; className?: string }) {
+export function FileKindIcon({
+  attachment,
+  className,
+}: {
+  attachment: Pick<AttachmentDto, "originalName" | "mimeType">;
+  className?: string;
+}) {
   const kind = fileKind(attachment.originalName, attachment.mimeType);
   const extension = extensionOf(attachment.originalName).slice(0, 4) || "file";
   return (

@@ -19,6 +19,7 @@ import { downloadDocument } from "./use-cases/download-document.ts";
 import { retryDocument } from "./use-cases/retry-document.ts";
 import { getIndexingStatus } from "./use-cases/get-indexing-status.ts";
 import { searchKnowledgeBase } from "./use-cases/search-knowledge-base.ts";
+import { reindexKnowledgeBase } from "./use-cases/reindex-knowledge-base.ts";
 import type { KnowledgeBaseDeps } from "./types.ts";
 
 export const knowledgeBasesRouter = new Hono<{
@@ -120,6 +121,12 @@ knowledgeBasesRouter.post("/:id/sources", async (c) => {
 knowledgeBasesRouter.get("/:id/status", async (c) =>
   ResponseBuilder.success(
     await getIndexingStatus(depsFor(c.get("kernel")), parseId(c.req.param("id"))),
+  ),
+);
+
+knowledgeBasesRouter.post("/:id/reindex", async (c) =>
+  ResponseBuilder.success(
+    await reindexKnowledgeBase(depsFor(c.get("kernel")), parseId(c.req.param("id"))),
   ),
 );
 

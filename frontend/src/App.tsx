@@ -1,6 +1,6 @@
 import { ThemeProvider } from "next-themes";
 import { useRef, useState } from "react";
-import { FilePlus, MessageSquare, Upload, Workflow } from "lucide-react";
+import { BookOpen, FilePlus, MessageSquare, Upload, Workflow } from "lucide-react";
 import { ImportFlowDialog } from "@/features/executions/components/ImportFlowDialog";
 import { ErrorDetailsDialog } from "@/components/ErrorDetailsDialog";
 import {
@@ -30,6 +30,11 @@ import {
   useDraftEditor,
 } from "@/features/drafts/DraftEditorContext";
 import { PluginEditorPage } from "@/features/drafts/components/PluginEditorPage";
+import {
+  KnowledgeBasesProvider,
+  useKnowledgeBases,
+} from "@/features/knowledge-bases/KnowledgeBasesContext";
+import { KnowledgeBasesMain } from "@/features/knowledge-bases/components/KnowledgeBasesMain";
 import { DeleteConfirmationDialog } from "@/components/DeleteConfirmationDialog";
 import { RenameDialog } from "@/components/RenameDialog";
 import {
@@ -76,6 +81,16 @@ function AppContent() {
     refreshExecutions,
     selectExecution: selectImportedExecution,
   } = useExecutions();
+
+  const {
+    knowledgeBases,
+    activeKnowledgeBaseId,
+    isLoadingKnowledgeBases,
+    selectKnowledgeBase,
+    startNewKnowledgeBase,
+    deleteKnowledgeBase,
+    renameKnowledgeBase,
+  } = useKnowledgeBases();
 
   async function handleImportFileChosen(
     event: React.ChangeEvent<HTMLInputElement>,
@@ -145,7 +160,37 @@ function AppContent() {
     setRenameTarget,
   );
 
-  const sidebarProps = currentView === "chat" ? chatProps : executionProps;
+  const knowledgeProps = buildSidebarProps(
+    {
+      entityName: "Knowledge base",
+      sidebarTitle: "Knowledge bases",
+      itemIcon: BookOpen,
+      loadingMessage: "Loading knowledge bases...",
+      newTitle: "New knowledge base",
+      emptyTitle: "No knowledge bases yet",
+      items: knowledgeBases,
+      toSidebarItem: (base) => ({
+        id: base.id,
+        title: base.name,
+        createdAt: base.createdAt,
+        updatedAt: base.updatedAt,
+      }),
+      activeId: activeKnowledgeBaseId,
+      isLoading: isLoadingKnowledgeBases,
+      selectItem: selectKnowledgeBase,
+      startNew: startNewKnowledgeBase,
+      deleteItem: deleteKnowledgeBase,
+      renameItem: renameKnowledgeBase,
+    },
+    setDeleteTarget,
+    setRenameTarget,
+  );
+
+  const sidebarProps = {
+    chat: chatProps,
+    executions: executionProps,
+    knowledge: knowledgeProps,
+  }[currentView];
 
   return (
     <>
@@ -206,6 +251,11 @@ function AppContent() {
             <ExecutionsMain active={executionsActive} />
           </div>
         )}
+        {currentView === "knowledge" && (
+          <div className="flex flex-1 min-w-0">
+            <KnowledgeBasesMain />
+          </div>
+        )}
 
         <input
           ref={importInputRef}
@@ -260,9 +310,11 @@ function App() {
           <DownloadsProvider>
             <ChatsProvider>
               <ExecutionsProvider>
-                <DraftEditorProvider>
-                  <AppContent />
-                </DraftEditorProvider>
+                <KnowledgeBasesProvider>
+                  <DraftEditorProvider>
+                    <AppContent />
+                  </DraftEditorProvider>
+                </KnowledgeBasesProvider>
               </ExecutionsProvider>
             </ChatsProvider>
           </DownloadsProvider>

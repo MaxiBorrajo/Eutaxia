@@ -23,6 +23,7 @@ import { retryDocument } from "../../../../modules/knowledge-bases/use-cases/ret
 import { getIndexingStatus } from "../../../../modules/knowledge-bases/use-cases/get-indexing-status.ts";
 import { getKnowledgeBase } from "../../../../modules/knowledge-bases/use-cases/get-knowledge-base.ts";
 import { searchKnowledgeBase } from "../../../../modules/knowledge-bases/use-cases/search-knowledge-base.ts";
+import { reindexKnowledgeBase } from "../../../../modules/knowledge-bases/use-cases/reindex-knowledge-base.ts";
 import { createPluginKnowledgeSearch } from "../../../../modules/knowledge-bases/lib/plugin-search.ts";
 
 // One axis per topic, so similarity is decided by what the text talks about.
@@ -157,6 +158,21 @@ Deno.test("search - embeds the query with the base's model and lists files still
   assertEquals(hits.length, 1);
   assertEquals(pendingDocuments, ["pendiente.txt"]);
   assert(embeddedWith.every((model) => model === EMBEDDING_MODEL));
+});
+
+Deno.test("search - the question's rare words find the slide that meaning alone does not single out", async () => {
+  const { source, addIndexed, search } = await setup();
+  const slides = await source("Slides", 1);
+  // Every slide is about semaphores, so by meaning they all look the same.
+  for (let i = 0; i < 8; i++) {
+    await addIndexed(slides, `ejercicio-${i}.txt`, `Ejercicio ${i}: resolver con semáforos.`);
+  }
+  await addIndexed(slides, "Clase 04.txt", "Semáforos fuertes: usan una cola, así que no hay starvation.");
+
+  const { hits } = await search("¿Qué es un semáforo fuerte?");
+
+  assertEquals(hits.map((h) => h.documentName), ["Clase 04.txt"]);
+  assertEquals(await search("¿Qué es el algoritmo de Dijkstra?"), { hits: [], pendingDocuments: [] });
 });
 
 Deno.test("search - an empty question is refused", async () => {
@@ -299,6 +315,25 @@ Deno.test("retry - a failed file is queued again; one that did not fail is refus
   useEmbed(embed);
   const ready = await addIndexed(slides, "b.txt", "Otro semáforo.");
   await assertRejects(() => retryDocument(deps, ready.id), AppError, "nothing to retry");
+});
+
+Deno.test("reindex - every file is read again from its original; refused while one is indexing", async () => {
+  const { deps, base, repo, dataDir, source, upload, addIndexed, scheduled, status } = await setup();
+  const slides = await source("Slides", 1);
+  const document = await addIndexed(slides, "Clase 04.docx", await docx("Un semáforo."));
+  const { extractedTextPath } = (await repo.findDocument(document.id))!;
+  scheduled.indexing.length = 0;
+
+  const documents = await reindexKnowledgeBase(deps, base.id);
+
+  assertEquals(documents.map((d) => [d.status, d.chunks]), [["pending", { done: 0, total: null }]]);
+  assertEquals(scheduled.indexing, [document.id]);
+  await assertRejects(() => Deno.stat(join(dataDir, extractedTextPath!)), Deno.errors.NotFound);
+  await indexDocument(deps, document.id);
+  assertEquals((await status(document.id)).status, "ready");
+
+  await upload(slides, "pendiente.txt", "Otro semáforo.");
+  await assertRejects(() => reindexKnowledgeBase(deps, base.id), AppError, "still being indexed");
 });
 
 Deno.test("resume - files not fully indexed are queued again on start-up", async () => {
